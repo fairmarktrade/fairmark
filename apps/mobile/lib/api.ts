@@ -1,0 +1,238 @@
+import { DEFAULT_API_BASE_URL } from '@/constants/app-config'
+import { getStoredApiUrl } from '@/lib/storage'
+
+export interface MarketSessionStatus {
+  phase: 'US_REGULAR' | 'EXTENDED_23_5' | 'DAILY_PAUSE' | 'WEEKEND_GAP'
+  label: string
+  detail: string
+  tradFiOpen: boolean
+  solanaAlwaysOpen: true
+  etTimeLabel: string
+}
+
+export interface RwaMarketRow {
+  id: string
+  symbol: string
+  name: string
+  assetType: string
+  image: string | null
+  priceUsd: number | null
+  marketCapUsd: number | null
+  volume24hUsd: number | null
+  change24hPct: number | null
+  lastUpdated: string | null
+}
+
+export interface MarketsResponse {
+  session: MarketSessionStatus
+  coingeckoMode: string
+  count: number
+  markets: RwaMarketRow[]
+  attribution: string
+}
+
+export interface NormalizedVenue {
+  market: string
+  exchangeId: string
+  symbol: string
+  price: number
+  index: number | null
+  recomputedBasisBps: number | null
+  openInterestUsd: number
+  volume24hUsd: number
+  deviationBps: number
+  stale: boolean
+  fakeLiquidityTrap: boolean
+  trapReason: string | null
+}
+
+export interface RankedSolanaMint {
+  tokenId: string
+  symbol: string
+  name: string
+  issuerId: string
+  issuerName: string
+  solanaMint: string
+  chainCount: number
+  priceUsd: number | null
+  bpsVsConsensus: number | null
+  estimatedSlippageBps: number | null
+  netEdgeBps: number | null
+  liquidityUsd: number | null
+  volume24hUsd: number | null
+  topPoolDex: string | null
+  topPoolName: string | null
+  symbolCollision: boolean
+  verdict: 'BEST_MINT' | 'LIQUID' | 'THIN_DEPTH' | 'UNPRICED' | 'COLLISION_RISK'
+  verdictLabel: string
+  priceSource: string
+}
+
+export interface RwaReconciliationResponse {
+  id: string
+  symbol: string
+  name: string
+  assetType: string
+  image: string | null
+  session: MarketSessionStatus
+  coingeckoMode: string
+  tokenizedSummary: {
+    currentPriceUsd: number | null
+    marketCapUsd: number | null
+    volume24hUsd: number | null
+    change24hPct: number | null
+    lastUpdated: string | null
+  }
+  reconciliation: {
+    consensusMarkUsd: number
+    consensusMethod: string
+    dispersionPct: number
+    minHealthyVenueUsd: number | null
+    maxHealthyVenueUsd: number | null
+    healthyVenueCount: number
+    totalVenueCount: number
+    trapVenueCount: number
+    venues: NormalizedVenue[]
+    trapVenues: NormalizedVenue[]
+    solanaMints: RankedSolanaMint[]
+    bestSolanaMint: RankedSolanaMint | null
+    totalIssuerTokenCount: number
+    solanaMintCount: number
+    symbolCollisions: Array<{ symbol: string; count: number; issuers: string[] }>
+    headlineStat: string
+  }
+  sparkline: Array<{ ts: number; price: number }>
+  methodologyNote: string
+  attribution: string
+}
+
+export interface ResolvedTextResponse {
+  rawInput: string
+  extractedTicker: string | null
+  extractedMint: string | null
+  matchedRwa: { id: string; symbol: string; name: string; asset_type: string } | null
+  candidates: Array<{ id: string; symbol: string; name: string; asset_type: string }>
+}
+
+export interface SeekerIdentityResponse {
+  address: string
+  skrDomain: string | null
+  hasSgt: boolean
+  skrBalance: number
+}
+
+export interface WalletRwasResponse {
+  wallet: string
+  identity: SeekerIdentityResponse
+  coingeckoMode: string
+  available: boolean
+  balances: Array<{
+    tokenAddress: string
+    symbol: string
+    name: string
+    network: string
+    balance: number
+    priceUsd: number | null
+    valueUsd: number | null
+  }>
+  totalValueUsd: number
+  note?: string
+  attribution: string
+}
+
+export interface SwapQuoteResponse {
+  inputMint: string
+  outputMint: string
+  inAmount: string
+  outAmount: string
+  priceImpactPct: string
+  slippageBps: number
+  routeLabels: string[]
+  rawQuote: Record<string, unknown>
+}
+
+export const USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
+export const SOL_MINT = 'So11111111111111111111111111111111111111112'
+
+async function resolveBaseUrl(): Promise<string> {
+  const custom = await getStoredApiUrl()
+  return (custom || DEFAULT_API_BASE_URL).replace(/\/$/, '')
+}
+
+async function apiGet<T>(path: string): Promise<T> {
+  const base = await resolveBaseUrl()
+  const res = await fetch(`${base}${path}`, {
+    headers: { accept: 'application/json' },
+  })
+  if (!res.ok) {
+    const body = await res.text().catch(() => '')
+    throw new Error(`API ${res.status}: ${body.slice(0, 140)}`)
+  }
+  return (await res.json()) as T
+}
+
+export async function fetchMarkets(q = '', type = 'all'): Promise<MarketsResponse> {
+  const params = new URLSearchParams()
+  if (q.trim()) params.set('q', q.trim())
+  if (type !== 'all') params.set('type', type)
+  const qs = params.toString()
+  return apiGet<MarketsResponse>(`/api/markets${qs ? `?${qs}` : ''}`)
+}
+
+export async function fetchRwaDetail(id: string): Promise<RwaReconciliationResponse> {
+  return apiGet<RwaReconciliationResponse>(`/api/rwa/${encodeURIComponent(id)}`)
+}
+
+export async function resolveSharedText(text: string): Promise<ResolvedTextResponse> {
+  return apiGet<ResolvedTextResponse>(`/api/resolve?text=${encodeURIComponent(text)}`)
+}
+
+export async function fetchWalletRwas(wallet: string): Promise<WalletRwasResponse> {
+  return apiGet<WalletRwasResponse>(`/api/wallet/${encodeURIComponent(wallet)}/rwas`)
+}
+
+export async function fetchSwapQuote(params: {
+  inputMint: string
+  outputMint: string
+  amount: string
+  slippageBps?: number
+}): Promise<SwapQuoteResponse> {
+  const qs = new URLSearchParams({
+    inputMint: params.inputMint,
+    outputMint: params.outputMint,
+    amount: params.amount,
+    slippageBps: String(params.slippageBps ?? 100),
+  })
+  return apiGet<SwapQuoteResponse>(`/api/swap/quote?${qs.toString()}`)
+}
+
+export async function buildSwapTransaction(params: {
+  userPublicKey: string
+  quoteResponse: Record<string, unknown>
+}): Promise<{ swapTransaction: string; lastValidBlockHeight: number }> {
+  const base = await resolveBaseUrl()
+  const res = await fetch(`${base}/api/swap/build`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', accept: 'application/json' },
+    body: JSON.stringify(params),
+  })
+  if (!res.ok) {
+    const body = await res.text().catch(() => '')
+    throw new Error(`Swap build ${res.status}: ${body.slice(0, 140)}`)
+  }
+  return (await res.json()) as { swapTransaction: string; lastValidBlockHeight: number }
+}
+
+export function formatUsd(n: number | null | undefined, digits = 2): string {
+  if (n === null || n === undefined || !Number.isFinite(n)) return '—'
+  if (Math.abs(n) >= 1e9) return `$${(n / 1e9).toFixed(2)}B`
+  if (Math.abs(n) >= 1e6) return `$${(n / 1e6).toFixed(2)}M`
+  if (Math.abs(n) >= 1e3 && digits === 0) return `$${(n / 1e3).toFixed(1)}K`
+  return `$${n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`
+}
+
+export function formatBps(bps: number | null | undefined): string {
+  if (bps === null || bps === undefined || !Number.isFinite(bps)) return '—'
+  const sign = bps > 0 ? '+' : ''
+  return `${sign}${bps.toFixed(1)} bps`
+}
