@@ -77,7 +77,7 @@ export function TradeSheet(props: TradeSheetProps) {
   const securitySummary = formatSecuritySummary(activeMint?.security)
 
   return (
-    <View style={[StyleSheet.absoluteFillObject, styles.backdrop]}>
+    <View style={[StyleSheet.absoluteFill, styles.backdrop]}>
       <Pressable style={styles.dismissArea} onPress={onClose} />
       <View style={styles.sheet}>
         <View style={styles.handle} />
