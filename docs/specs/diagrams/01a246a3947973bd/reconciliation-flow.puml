@@ -1,0 +1,31 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName sans-serif
+
+actor "Seeker User" as User
+participant "FairMark Mobile" as App
+participant "FairMark API" as API
+participant "CoinGecko API" as CG
+participant "Seed Vault / RPC" as Sol
+
+User -> App : Share "$NVDA" or tap asset
+App -> API : GET /api/rwa/:id
+API -> CG : GET /rwas/:id (tokens & mints)
+API -> CG : GET /derivatives?rwa_ids=:id
+API -> CG : GET /coins/markets + onchain pools
+CG --> API : Issuer census, 70+ venues, DEX liquidity
+
+API -> API : Compute OI-weighted trimmed median
+API -> API : Recompute basis = (mark - index) / index
+API -> API : Exclude stale & fake-OI trap venues
+API -> API : Flag colliding symbols & rank Solana mints
+API --> App : Consensus Mark + Ranked Mints + Traps
+
+User -> App : Tap Swap (Mainnet) or Proof (Devnet)
+App -> API : POST /api/swap/quote (if swap)
+API --> App : Compact Version 0 transaction
+App -> Sol : Seeker Connect sign & send
+Sol --> App : Confirmed Solana signature
+@enduml

@@ -1,0 +1,30 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam defaultFontName sans-serif
+
+actor "Seeker Trader" as User
+
+rectangle "Solana Seeker Device" {
+  component "Android OS Surfaces\n(Home Widget, Share Sheet,\nText Selection, Clipboard)" as OS
+  component "FairMark Mobile\n(Expo / React Native)" as Mobile
+  component "Seeker Seed Vault\n(Seeker Connect / MWA)" as Vault
+}
+
+component "FairMark Proxy API\n(Hono + TTL Cache)" as Proxy
+
+cloud "External Services" {
+  component "CoinGecko API\n(RWA, Derivatives,\nOnchain Pools, Wallet)" as CG
+  component "Jupiter Swap API\n& Solana RPC" as Sol
+}
+
+User --> OS : Share tweet / Tap widget
+OS --> Mobile : Deep link fairmark://resolve
+User --> Mobile : Browse & compare mints
+Mobile --> Proxy : HTTPS JSON (zero API keys)
+Proxy --> CG : Server-side API key + SWR cache
+Proxy --> Sol : Quote, swap TX, .skr & SGT lookup
+Mobile --> Vault : Sign V0 swap or Memo proof
+Vault --> Sol : Broadcast signed transaction
+@enduml

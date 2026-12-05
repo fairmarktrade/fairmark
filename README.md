@@ -1,0 +1,118 @@
+# FairMark - Skyscanner for Tokenized Stocks on Solana Seeker
+
+[![Expo SDK 58](https://img.shields.io/badge/Expo-SDK_58-000020?logo=expo&logoColor=white)](https://expo.dev)
+[![React Native 0.88](https://img.shields.io/badge/React_Native-0.88-61DAFB?logo=react&logoColor=black)](https://reactnative.dev)
+[![Solana Kit](https://img.shields.io/badge/Solana_Kit-Seeker_Connect-9945FF?logo=solana&logoColor=white)](https://docs.solanamobile.com)
+[![Hono API](https://img.shields.io/badge/Proxy-Hono_TypeScript-E36002?logo=hono&logoColor=white)](https://hono.dev)
+[![CoinGecko API](https://img.shields.io/badge/Data-CoinGecko_API-8DC63F?logo=coingecko&logoColor=white)](https://www.coingecko.com/en/api)
+
+> **Find the real, cheapest, deepest Solana mint across 34 RWA issuers and 70+ global derivative venues. Swap in one tap via Seeker Seed Vault.**
+
+Built for **Long Tail: Seeker Mobile Apps with Coingecko Data** (Solana Mobile x CoinGecko API x Superteam Earn).
+
+*Data by Coingecko API* -- attributed on every data-bearing screen and the native Android home-screen widget.
+
+Architecture specs, PlantUML diagrams, and delivery learning stories live in [docs/index.md](./docs/index.md).
+
+---
+
+## Why FairMark Exists
+
+"NVIDIA" on Solana is not one token. On CoinGecko's live RWA registry, NVIDIA spans **14 global tokens across issuers** -- only **4 live on Solana** (`NVDAON`, `NVDAX`, Backpack `NVDA`, Securitize `NVDA`) -- with **4 separate issuers printing the identical symbol `nvda`**. During off-hours and weekend gaps (and across Nasdaq/NYSE's 23/5 trading rollout), simultaneous quotes diverge by **over 4%** across 70+ venues, thin Solana mints can trade **+393 bps above global consensus**, and low-OI venues advertise millions in 24h volume atop $500 of actual open interest.
+
+FairMark turns that cross-venue microstructure signal into a **phone-native Seeker utility**:
+
+1. **Android Home-Screen Widget (`FairMarkWidgetProvider`):** Pins live Global Consensus vs Best Solana Mint bps directly on the Seeker home screen.
+2. **Android Share Sheet (`ACTION_SEND`) and Text Selection (`ACTION_PROCESS_TEXT`):** Share any X post, Telegram call, or highlight `$NVDA` anywhere on Android to launch `fairmark://resolve` and rank every Solana mint immediately.
+3. **Clipboard Auto-Detect and Haptics:** Copies `$NVDA` or a base58 Solana mint address for one-tap lookup with tactile feedback.
+4. **One-Tap Seed Vault Execution and On-Chain Consensus Proof:** Swaps into the verified cheapest liquid Solana mint via Jupiter on Mainnet, or stamps an immutable FairMark Consensus Proof via Solana Memo on Mainnet or Devnet (verifiable out of the box with Seeker Seed Vault and Devnet Fake Wallet).
+
+### Why This Is Not a Starter Recipe Reskin
+
+Unlike the `rwa-analytics` starter recipe (which renders a static issuer table in a browser), FairMark computes an **OI-weighted trimmed-median Global Consensus Mark** across 70+ derivative venues, **recomputes basis directly from `(mark - index) / index`** (avoiding raw venue funding/basis scale mismatches), **automatically excludes fake-OI traps**, **flags colliding ticker symbols**, ranks Solana mints by **net slippage-adjusted edge**, and executes **native Android Share Sheet -> Home Widget -> Seeker Connect Seed Vault swaps and on-chain proofs**.
+
+---
+
+## How Coingecko API Is Used
+
+All CoinGecko calls run exclusively through `apps/api` (Hono proxy backend with TTL + stale-while-revalidate caching). **Zero CoinGecko API keys ship inside the Android APK or repository.**
+
+- `GET /rwas/markets` -- Live catalog of tokenized stocks, ETFs, and commodities (`apps/api/src/lib/coingecko.ts`).
+- `GET /rwas/list` -- Full 1,909-asset catalog backing Android Share Sheet and clipboard `$TICKER` resolution.
+- `GET /rwas/{id}?tokens=true&tokenized_market_data=true&perps_market_data=true` -- Single-call issuer and Solana SPL mint census per underlying, powering colliding-symbol detection.
+- `GET /derivatives?rwa_ids={id}&contract_type=perpetual&order=open_interest_desc` -- Multi-venue perpetual mark, index, OI, and 24h volume used to compute FairMark's Global Consensus Mark and detect fake-OI traps.
+- `GET /rwas/{id}/market_chart` -- 7-day price sparkline per tokenized asset.
+- `GET /coins/markets?ids=...` + Analyst Pro `/onchain/simple/networks/solana/token_price/{addresses}` and `/onchain/networks/solana/tokens/{address}/pools` -- Distinct per-mint Solana prices, DEX pool reserves, and liquidity depth for slippage-adjusted ranking.
+- `GET /onchain/wallets/{address}/balances?networks=solana` -- CoinGecko Solana Wallet API for live connected wallet balance display.
+
+---
+
+## How Solana Mobile Is Used
+
+- **Scaffolded from official Solana Mobile CLI:** `npx solana-mobile@latest create mobile --template expo-kit-minimal`.
+- **Seeker Connect (`@solana-mobile/seeker-connect-react-native`):** Official native `SeekerConnectButton` + local-WebSocket MWA session directly into Seeker Seed Vault (with automatic fallback to Fake Wallet on Android emulators).
+- **Solana Kit (`@solana/kit`) and Memo Program (`@solana-program/memo`):** Builds compact Version 0 transactions for both Mainnet Jupiter swaps (`sendBase64Transaction`) and Devnet/Mainnet on-chain FairMark Consensus Proof attestations (`sendTransactions`).
+- **`.skr` Domain and Seeker Genesis Token (SGT):** Server-side resolution via `@solana-mobile/skr-domain` and Token-2022 SGT mint-authority verification (`/api/identity/:address`) displaying hardware-verified Seeker status and `SKR` balance.
+- **Native Android OS Integrations (`apps/mobile/plugins/with-fairmark-android.js`):**
+  - `FairMarkWidgetProvider.kt` -- Native Android home-screen widget.
+  - `ACTION_SEND` and `ACTION_PROCESS_TEXT` intent filters forwarding shared text to `fairmark://resolve`.
+
+---
+
+## Setup and Local Run
+
+### Prerequisites
+
+- Node.js 22+
+- Java 17 + Android SDK (`npx solana-mobile@latest doctor`)
+- A Solana Seeker, Android device, or Android emulator with Fake Wallet
+
+### 1. Start the CoinGecko Proxy Backend (`apps/api`)
+
+```bash
+cd apps/api
+cp .env.example .env
+# Add your COINGECKO_API_KEY (Analyst plan) to apps/api/.env
+npm install
+npm test
+npm run dev
+```
+
+### 2. Connect Physical Seeker (USB) or Emulator to Local Proxy
+
+```bash
+adb reverse tcp:8789 tcp:8789
+```
+
+### 3. Build and Install Native Android App (`apps/mobile`)
+
+```bash
+cd apps/mobile
+cp .env.example .env
+npm install
+npm test
+npm run android
+```
+
+### Installable APK
+
+Build a standalone release APK locally and attach it to GitHub Releases:
+
+```bash
+cd apps/mobile
+npx expo prebuild -p android
+cd android
+./gradlew assembleRelease
+```
+
+---
+
+## Documentation
+
+- [Documentation Index](./docs/index.md)
+- [RWA Reconciliation Architecture Spec](./docs/specs/01a246a3947973bd-fairmark-rwa-reconciliation.md)
+- [Seeker MVP Delivery Story](./docs/stories/01a246a3948c78b9-seeker-mvp-delivery.md)
+
+## Screenshots and Demo
+
+*(Add 2-4 physical Seeker screenshots / GIFs and a <=3-minute demo video link here before final Superteam submission.)*
