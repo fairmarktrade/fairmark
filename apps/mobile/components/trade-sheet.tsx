@@ -195,7 +195,7 @@ export function TradeSheet(props: TradeSheetProps) {
                     </Text>
                   </View>
                 ) : null}
-                {savingsUsd !== null && savingsUsd >= 0.05 ? (
+                {!isOverpriced && savingsUsd !== null && savingsUsd >= 0.05 ? (
                   <View style={[styles.line, styles.savingsLine]}>
                     <Text style={styles.savingsKey}>Est. Savings vs Worst Mint</Text>
                     <Text style={[styles.savingsVal, monoNum]}>+{formatUsd(savingsUsd, 2)}</Text>

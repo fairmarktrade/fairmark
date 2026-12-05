@@ -1,7 +1,7 @@
 import React from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { CoinGeckoBadge } from '@/components/coingecko-badge'
-import { colors, radii } from '@/constants/theme'
+import { colors } from '@/constants/theme'
 
 export type HomeTab = 'markets' | 'watchlist' | 'seeker'
 

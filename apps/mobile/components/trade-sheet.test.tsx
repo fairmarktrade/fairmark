@@ -75,6 +75,7 @@ describe('TradeSheet', () => {
     )
 
     expect(screen.getByText('OVERPRICED / THIN MINT GUARDRAIL')).toBeTruthy()
+    expect(screen.queryByText('Est. Savings vs Worst Mint')).toBeNull()
     const switchBtn = screen.getByText('Switch to #1 NVDAX (-6.0 bps)')
     await fireEvent.press(switchBtn)
     expect(onSwitchToBestMint).toHaveBeenCalledTimes(1)
