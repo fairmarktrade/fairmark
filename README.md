@@ -67,7 +67,11 @@ All CoinGecko calls run exclusively through `apps/api` (Hono proxy backend with 
 - Java 17 + Android SDK (`npx solana-mobile@latest doctor`)
 - A Solana Seeker, Android device, or Android emulator with Fake Wallet
 
-### 1. Start the CoinGecko Proxy Backend (`apps/api`)
+### Hosted Proxy (Zero Local Setup Required)
+
+The standalone release APK defaults to our hosted FairMark CoinGecko proxy at `https://fairmark.maikers.com` (non-root Node 22 container behind Cloudflare Edge TLS; health check at `https://fairmark.maikers.com/health`). You can also override the API URL in-app under the **Seeker** tab or self-host `apps/api/Dockerfile`.
+
+### 1. Self-Host the CoinGecko Proxy Backend (`apps/api`)
 
 ```bash
 cd apps/api
@@ -75,10 +79,18 @@ cp .env.example .env
 # Add your COINGECKO_API_KEY (Analyst plan) to apps/api/.env
 npm install
 npm test
+npm run build
 npm run dev
 ```
 
-### 2. Connect Physical Seeker (USB) or Emulator to Local Proxy
+Or run via Docker:
+
+```bash
+docker build -t fairmark-api ./apps/api
+docker run --rm -p 8789:8789 --env-file ./apps/api/.env fairmark-api
+```
+
+### 2. Optional Local Proxy Tunnel (USB Dev Only)
 
 ```bash
 adb reverse tcp:8789 tcp:8789
