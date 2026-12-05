@@ -113,6 +113,12 @@ cd android
 - [RWA Reconciliation Architecture Spec](./docs/specs/01a246a3947973bd-fairmark-rwa-reconciliation.md)
 - [Seeker MVP Delivery Story](./docs/stories/01a246a3948c78b9-seeker-mvp-delivery.md)
 
-## Screenshots and Demo
+## Screenshots (Physical Solana Seeker)
 
-*(Add 2-4 physical Seeker screenshots / GIFs and a <=3-minute demo video link here before final Superteam submission.)*
+Captured live on a physical Solana Seeker device (`com.fairmark.seeker`, standalone release APK):
+
+| Markets & Weekend Gap | Android Share Sheet Resolver | Global Consensus & Ranked Mints | Seed Vault & Fake-OI Trap Filter |
+| :---: | :---: | :---: | :---: |
+| ![FairMark Markets on Seeker](./docs/screenshots/seeker-markets.png) | ![Android Share Sheet Resolver](./docs/screenshots/seeker-share-resolver.png) | ![NVDA Consensus and Solana Mints](./docs/screenshots/seeker-nvda-consensus.png) | ![Seed Vault and Fake-OI Traps](./docs/screenshots/seeker-nvda-execution.png) |
+
+*(Record and link a <=3-minute physical Seeker walkthrough video showing Seed Vault signing and Home-Screen Widget before final Superteam submission.)*
