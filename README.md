@@ -10,7 +10,7 @@
 
 Built for **Long Tail: Seeker Mobile Apps with Coingecko Data** (Solana Mobile x CoinGecko API x Superteam Earn).
 
-*Data by Coingecko API* -- attributed on every data-bearing screen and the native Android home-screen widget.
+*Data by Coingecko API* -- attributed on every data-bearing screen and the native Android home-screen widget. All consensus marks, mint rankings, savings figures, and risk/trap labels are computed by FairMark (not CoinGecko fields) and explicitly disclosed in-app.
 
 Architecture specs, PlantUML diagrams, and delivery learning stories live in [docs/index.md](./docs/index.md).
 
@@ -42,16 +42,17 @@ All CoinGecko calls run exclusively through `apps/api` (Hono proxy backend with 
 - `GET /rwas/{id}?tokens=true&tokenized_market_data=true&perps_market_data=true` -- Single-call issuer and Solana SPL mint census per underlying, powering colliding-symbol detection.
 - `GET /derivatives?rwa_ids={id}&contract_type=perpetual&order=open_interest_desc` -- Multi-venue perpetual mark, index, OI, and 24h volume used to compute FairMark's Global Consensus Mark and detect fake-OI traps.
 - `GET /rwas/{id}/market_chart` -- 7-day price sparkline per tokenized asset.
-- `GET /coins/markets?ids=...` + Analyst Pro `/onchain/simple/networks/solana/token_price/{addresses}` and `/onchain/networks/solana/tokens/{address}/pools` -- Distinct per-mint Solana prices, DEX pool reserves, and liquidity depth for slippage-adjusted ranking.
-- `GET /onchain/wallets/{address}/balances?networks=solana` -- CoinGecko Solana Wallet API for live connected wallet balance display.
+- `GET /coins/markets?ids=...` + `/onchain/simple/networks/solana/token_price/{addresses}` and `/onchain/networks/solana/tokens/{address}/pools` (Demo & Analyst+) -- Distinct per-mint Solana prices, DEX pool reserves, and liquidity depth for slippage-adjusted ranking.
+- `GET /onchain/networks/solana/tokens/{address}/info` (Demo & Analyst+) -- Solana onchain token security signals (`gt_score`, `mint_authority`, `freeze_authority`, `holders.count`) surfaced directly on each `MintCard` and inside `TradeSheet` pre-trade guardrails.
+- `GET /onchain/wallets/{address}/balances?networks=solana` + `GET /onchain/wallets/{address}/pnl?networks=solana` (Analyst+) + `GET /onchain/networks/solana/tokens/multi/{addresses}` (Demo & Analyst+) -- Connected Seeker wallet holdings, realized/unrealized PnL per Solana token (masked in Privacy Mode), and batch token logos (normalizing native SOL `11111111111111111111111111111111` to wrapped SOL).
 
 ---
 
-## How Solana Mobile Is Used
+## How Solana Is Used
 
-- **Scaffolded from official Solana Mobile CLI:** `npx solana-mobile@latest create mobile --template expo-kit-minimal`.
-- **Seeker Connect (`@solana-mobile/seeker-connect-react-native`):** Official native `SeekerConnectButton` + local-WebSocket MWA session directly into Seeker Seed Vault (with automatic fallback to Fake Wallet on Android emulators).
+- **Solana SPL RWA Mint Reconciliation & Jupiter V0 Swaps:** Ranks multiple competing SPL mints per underlying RWA (`NVDAON`, `NVDAX`, Backpack `NVDA`, Securitize `NVDA`), guards against thin/overpriced mints (`> 100 bps`), and executes 1-tap Version 0 swaps through Jupiter (`/api/swap/quote` + `/api/swap/build`) signed natively via Seed Vault.
 - **Solana Kit (`@solana/kit`) and Memo Program (`@solana-program/memo`):** Builds compact Version 0 transactions for both Mainnet Jupiter swaps (`sendBase64Transaction`) and Devnet/Mainnet on-chain FairMark Consensus Proof attestations (`sendTransactions`).
+- **Solana Mobile Seeker Connect (`@solana-mobile/seeker-connect-react-native`):** Scaffolded from `npx solana-mobile@latest create mobile --template expo-kit-minimal` with official `SeekerConnectButton` + local-WebSocket MWA sessions directly into Seeker Seed Vault (and Fake Wallet support on emulators).
 - **`.skr` Domain and Seeker Genesis Token (SGT):** Server-side resolution via `@solana-mobile/skr-domain` and Token-2022 SGT mint-authority verification (`/api/identity/:address`) displaying hardware-verified Seeker status and `SKR` balance.
 - **Native Android OS Integrations (`apps/mobile/plugins/with-fairmark-android.js`):**
   - `FairMarkWidgetProvider.kt` -- Native Android home-screen widget.
@@ -72,6 +73,8 @@ All CoinGecko calls run exclusively through `apps/api` (Hono proxy backend with 
 The standalone release APK defaults to our hosted FairMark CoinGecko proxy at `https://fairmark.maikers.com` (non-root Node 22 container behind Cloudflare Edge TLS; health check at `https://fairmark.maikers.com/health`). You can also override the API URL in-app under the **Seeker** tab or self-host `apps/api/Dockerfile`.
 
 ### 1. Self-Host the CoinGecko Proxy Backend (`apps/api`)
+
+See the root [`.env.example`](./.env.example) (or per-app templates `apps/api/.env.example` and `apps/mobile/.env.example`) for all supported environment variables.
 
 ```bash
 cd apps/api
