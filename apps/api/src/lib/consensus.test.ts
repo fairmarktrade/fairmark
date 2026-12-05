@@ -175,4 +175,70 @@ describe("FairMark Consensus & Mint Ranking Engine", () => {
     const sun2130 = getMarketSessionStatus(new Date("2026-12-07T02:30:00Z"));
     expect(sun2130.phase).toBe("EXTENDED_23_5");
   });
+
+  it("excludes unit-scale mismatched tokens (e.g. 1g VNXAU vs 1oz Gold) from BEST_MINT", () => {
+    const now = Math.floor(Date.now() / 1000);
+    const result = reconcileRwaMarket({
+      rwaName: "Gold",
+      rwaSymbol: "XAU",
+      aggregateTokenizedPriceUsd: 3785,
+      derivatives: [
+        {
+          market: "Hyperliquid",
+          symbol: "XAU-PERP",
+          price: 3785,
+          index: 3785,
+          open_interest: 12_000_000,
+          volume_24h: 30_000_000,
+          last_traded_at: now,
+        },
+      ],
+      tokens: [
+        {
+          id: "vnx-gold",
+          symbol: "vnxau",
+          name: "VNX Gold (1g)",
+          platforms: { solana: "9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R" },
+          issuer_details: { id: "vnx", name: "VNX" },
+          tokenized_market_data: { current_price: 119.2, total_volume: 450_000 },
+        },
+        {
+          id: "tether-gold-xaut0",
+          symbol: "xaut0",
+          name: "Tether Gold (1oz)",
+          platforms: { solana: "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P" },
+          issuer_details: { id: "tether", name: "Tether" },
+          tokenized_market_data: { current_price: 3740, total_volume: 1_200_000 },
+        },
+      ],
+      onchainByMint: {
+        "9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R": {
+          mint: "9TPL8droGJ7jThsq4momaoz6uhTcvX2SeMqipoPmNa8R",
+          priceUsd: 119.2,
+          liquidityUsd: 800_000,
+          volume24hUsd: 450_000,
+          topPoolName: "VNXAU/USDC",
+          topPoolDex: "orca",
+          topPoolAddress: "p1",
+          priceChange24hPct: 0,
+          source: "coingecko_onchain",
+        },
+        "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P": {
+          mint: "AymATz4TCL9sWNEEV9Kvyz45CHVhDZ6kUgjTJPzLpU9P",
+          priceUsd: 3740,
+          liquidityUsd: 500_000,
+          volume24hUsd: 1_200_000,
+          topPoolName: "XAUT0/USDC",
+          topPoolDex: "raydium",
+          topPoolAddress: "p2",
+          priceChange24hPct: 0,
+          source: "coingecko_onchain",
+        },
+      },
+    });
+
+    expect(result.bestSolanaMint?.symbol).toBe("XAUT0");
+    const vnx = result.solanaMints.find((m) => m.symbol === "VNXAU");
+    expect(vnx?.verdictLabel).toBe("Unit/Scale Mismatch");
+  });
 });

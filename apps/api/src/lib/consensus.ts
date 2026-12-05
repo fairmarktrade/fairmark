@@ -320,11 +320,15 @@ export function reconcileRwaMarket(params: {
 
     const symbolCollision = collidingSet.has((t.symbol || "").trim().toLowerCase());
 
+    const unitMismatch = bpsVsConsensus !== null && Math.abs(bpsVsConsensus) > 3500;
     let verdict: MintVerdict = "LIQUID";
     let verdictLabel = "Verified Solana Mint";
     if (tokenPrice === null) {
       verdict = "UNPRICED";
       verdictLabel = "No Live Quote";
+    } else if (unitMismatch) {
+      verdict = "THIN_DEPTH";
+      verdictLabel = "Unit/Scale Mismatch";
     } else if (liquidityUsd !== null && liquidityUsd < 25_000) {
       verdict = "THIN_DEPTH";
       verdictLabel = `Thin Depth ($${Math.round(liquidityUsd).toLocaleString()})`;
@@ -360,6 +364,7 @@ export function reconcileRwaMarket(params: {
   rankedMints.sort((a, b) => {
     const scoreTier = (m: RankedSolanaMint) => {
       if (m.priceUsd === null) return 0;
+      if (m.bpsVsConsensus !== null && Math.abs(m.bpsVsConsensus) > 3500) return 0.5;
       if (m.verdict === "THIN_DEPTH") return 1;
       if (m.liquidityUsd !== null && m.liquidityUsd >= 100_000) return 3;
       return 2;
@@ -372,7 +377,12 @@ export function reconcileRwaMarket(params: {
     return (b.liquidityUsd ?? b.volume24hUsd ?? 0) - (a.liquidityUsd ?? a.volume24hUsd ?? 0);
   });
 
-  const bestSolanaMint = rankedMints.find((m) => m.priceUsd !== null) ?? null;
+  const bestSolanaMint =
+    rankedMints.find(
+      (m) => m.priceUsd !== null && (m.bpsVsConsensus === null || Math.abs(m.bpsVsConsensus) <= 3500)
+    ) ??
+    rankedMints.find((m) => m.priceUsd !== null) ??
+    null;
   if (bestSolanaMint) {
     bestSolanaMint.verdict = "BEST_MINT";
     bestSolanaMint.verdictLabel =

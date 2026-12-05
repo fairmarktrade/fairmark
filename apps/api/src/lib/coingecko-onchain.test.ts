@@ -6,6 +6,7 @@ import {
   parseSolanaMultiLogos,
   parseSolanaTokenInfo,
   parseSolanaWalletPnl,
+  parseWalletBalancesPayload,
 } from "./coingecko-onchain.js";
 
 describe("coingecko-onchain parsers", () => {
@@ -108,5 +109,43 @@ describe("coingecko-onchain parsers", () => {
       unrealizedPnlPct: 11.83,
     });
     expect(pnl.byToken["0x1234"]).toBeUndefined();
+  });
+
+  it("parses CoinGecko data.attributes.balances payload for Solana native and SPL RWA tokens", () => {
+    const balances = parseWalletBalancesPayload({
+      data: {
+        id: "86xCnPeV69n6t3DnyGvkKobf9FdN2H9oiVDdaMpo2MMY",
+        type: "wallet_balance",
+        attributes: {
+          total_value_usd: "100000",
+          balances: [
+            {
+              network: "solana",
+              address: NATIVE_SOL_WALLET_ADDRESS,
+              name: "Solana",
+              symbol: "SOL",
+              balance: "10",
+              price_usd: "60",
+              value_usd: "600",
+            },
+            {
+              network: "solana",
+              address: "SPCXxcqXj6e5dJDVNovHN8744zkbhM2bYudU45BimGb",
+              name: "SpaceX - Backpack Securities",
+              symbol: "SPCX",
+              balance: "20",
+              price_usd: "130",
+              value_usd: "2600",
+            },
+          ],
+        },
+      },
+    });
+
+    expect(balances).toHaveLength(2);
+    expect(balances[0].symbol).toBe("SPCX");
+    expect(balances[0].valueUsd).toBe(2600);
+    expect(balances[1].symbol).toBe("SOL");
+    expect(balances[1].tokenAddress).toBe(NATIVE_SOL_WALLET_ADDRESS);
   });
 });

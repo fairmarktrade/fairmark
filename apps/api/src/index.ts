@@ -222,7 +222,24 @@ app.get("/api/resolve", async (c) => {
         asset_type: m.asset_type,
       }));
     });
-    const resolved = resolveSharedTextToRwa(text, catalog);
+    let resolved = resolveSharedTextToRwa(text, catalog);
+    if (!resolved.matchedRwa && resolved.extractedMint) {
+      const tokenMeta = await cg.getSolanaTokenIdentity(resolved.extractedMint).catch(() => null);
+      if (tokenMeta) {
+        const metaQuery = [tokenMeta.symbol, tokenMeta.name, tokenMeta.coingeckoCoinId]
+          .filter(Boolean)
+          .join(" ");
+        const byMeta = resolveSharedTextToRwa(metaQuery, catalog);
+        if (byMeta.matchedRwa) {
+          resolved = {
+            ...byMeta,
+            rawInput: text,
+            extractedMint: resolved.extractedMint,
+            extractedTicker: tokenMeta.symbol?.toUpperCase() ?? byMeta.extractedTicker,
+          };
+        }
+      }
+    }
     return c.json({
       ...resolved,
       attribution: "Data by Coingecko API",

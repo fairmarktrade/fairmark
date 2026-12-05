@@ -237,11 +237,18 @@ export interface WalletBalanceEnriched {
 }
 
 export function parseWalletBalancesPayload(resp: Record<string, unknown>): WalletBalanceEnriched[] {
-  const rawItems = Array.isArray((resp as { data?: unknown[] }).data)
-    ? (resp as { data: Array<Record<string, unknown>> }).data
-    : Array.isArray((resp as { balances?: unknown[] }).balances)
-      ? (resp as { balances: Array<Record<string, unknown>> }).balances
+  const dataObj = (resp as { data?: unknown }).data;
+  const nestedBalances =
+    dataObj && typeof dataObj === "object" && !Array.isArray(dataObj)
+      ? ((dataObj as { attributes?: { balances?: unknown[] } }).attributes?.balances ?? [])
       : [];
+  const rawItems = Array.isArray(nestedBalances) && nestedBalances.length > 0
+    ? (nestedBalances as Array<Record<string, unknown>>)
+    : Array.isArray(dataObj)
+      ? (dataObj as Array<Record<string, unknown>>)
+      : Array.isArray((resp as { balances?: unknown[] }).balances)
+        ? ((resp as { balances: Array<Record<string, unknown>> }).balances)
+        : [];
 
   return rawItems
     .map((item) => {
@@ -266,6 +273,27 @@ export function parseWalletBalancesPayload(resp: Record<string, unknown>): Walle
     })
     .filter((b) => b.tokenAddress && b.balance > 0)
     .sort((a, b) => (b.valueUsd ?? 0) - (a.valueUsd ?? 0));
+}
+
+export async function fetchSolanaTokenIdentity(
+  requester: OnchainRequester,
+  mint: string
+): Promise<{ symbol: string | null; name: string | null; coingeckoCoinId: string | null } | null> {
+  try {
+    const raw = await requester<{ data?: { attributes?: Record<string, unknown> } }>(
+      `/onchain/networks/solana/tokens/${encodeURIComponent(mint)}/info`,
+      10 * 60_000
+    );
+    const attrs = raw?.data?.attributes;
+    if (!attrs) return null;
+    return {
+      symbol: typeof attrs.symbol === "string" ? attrs.symbol : null,
+      name: typeof attrs.name === "string" ? attrs.name : null,
+      coingeckoCoinId: typeof attrs.coingecko_coin_id === "string" ? attrs.coingecko_coin_id : null,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export async function fetchSolanaWalletPnl(

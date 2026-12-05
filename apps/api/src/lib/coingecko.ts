@@ -1,5 +1,6 @@
 import { TtlCache } from "./cache.js";
 import {
+  fetchSolanaTokenIdentity,
   fetchSolanaTokenLogos,
   fetchSolanaTokenSecurityMap,
   fetchSolanaWalletPnl,
@@ -336,6 +337,11 @@ export class CoinGeckoClient {
   async getSolanaTokenSecurity(mints: string[]): Promise<Record<string, SolanaTokenSecurity>> {
     if (!this.apiKey) return {};
     return fetchSolanaTokenSecurityMap((p, ttl) => this.request(p, ttl), mints);
+  }
+
+  async getSolanaTokenIdentity(mint: string) {
+    if (!this.apiKey) return null;
+    return fetchSolanaTokenIdentity((p, ttl) => this.request(p, ttl), mint);
   }
 
   /**
