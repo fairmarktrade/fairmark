@@ -53,6 +53,9 @@ export function VenueBreakdown({
               ))}
             </>
           )}
+          <Text style={styles.methodology}>
+            Trap flags and consensus marks are computed by FairMark from Coingecko API market data.
+          </Text>
         </View>
       ) : (
         <View style={styles.card}>
@@ -75,7 +78,9 @@ export function VenueBreakdown({
               </View>
             ))
           )}
-          <Text style={styles.methodology}>{methodologyNote}</Text>
+          <Text style={styles.methodology}>
+            {methodologyNote} Scores, rankings, and risk labels are computed by FairMark, not Coingecko API fields.
+          </Text>
         </View>
       )}
     </View>

@@ -89,7 +89,18 @@ describe('TradeSheet', () => {
     expect(onSwitchToBestMint).toHaveBeenCalledTimes(1)
   })
 
-  it('displays positive dollar savings when best mint is selected', async () => {
+  it('displays positive dollar savings, token safety summary, and FairMark computed-label disclosure', async () => {
+    const securedBest: RankedSolanaMint = {
+      ...bestMint,
+      security: {
+        gtScore: 88.4,
+        mintAuthorityActive: false,
+        freezeAuthorityActive: true,
+        holdersCount: 9500,
+        top10HolderPct: 30,
+        imageUrl: null,
+      },
+    }
     const screen = await render(
       <TradeSheet
         visible
@@ -98,8 +109,8 @@ describe('TradeSheet', () => {
         clusterLabel="Mainnet"
         isDevnet={false}
         onToggleCluster={vi.fn()}
-        activeMint={bestMint}
-        bestMint={bestMint}
+        activeMint={securedBest}
+        bestMint={securedBest}
         worstMintBps={369.0}
         presets={presets}
         selectedPresetIdx={0}
@@ -122,5 +133,10 @@ describe('TradeSheet', () => {
     expect(screen.queryByText('OVERPRICED / THIN MINT GUARDRAIL')).toBeNull()
     expect(screen.getByText('Est. Savings vs Worst Mint')).toBeTruthy()
     expect(screen.getByText('+$1.88')).toBeTruthy()
+    expect(screen.getByText('Token Safety')).toBeTruthy()
+    expect(screen.getByText('GT 88 · Freeze auth · Mint revoked')).toBeTruthy()
+    expect(
+      screen.getByText('Data by Coingecko API · Mint rankings, savings & guardrails computed by FairMark.'),
+    ).toBeTruthy()
   })
 })

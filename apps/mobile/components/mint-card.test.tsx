@@ -58,4 +58,25 @@ describe('MintCard', () => {
     expect(screen.getByText('Securitize · Colliding ticker')).toBeTruthy()
     expect(screen.getByText('No 24h DEX vol')).toBeTruthy()
   })
+
+  it('renders GT score, authority badges, and holder count when onchain security metadata is present', async () => {
+    const securedMint: RankedSolanaMint = {
+      ...bestMint,
+      security: {
+        gtScore: 91.4,
+        mintAuthorityActive: false,
+        freezeAuthorityActive: true,
+        holdersCount: 14250,
+        top10HolderPct: 28.5,
+        imageUrl: null,
+      },
+    }
+
+    const screen = await render(<MintCard mint={securedMint} rank={1} selected onSelect={vi.fn()} />)
+
+    expect(screen.getByText('GT 91')).toBeTruthy()
+    expect(screen.getByText('Freeze Auth')).toBeTruthy()
+    expect(screen.getByText('Mint Revoked')).toBeTruthy()
+    expect(screen.getByText('14,250 holders')).toBeTruthy()
+  })
 })

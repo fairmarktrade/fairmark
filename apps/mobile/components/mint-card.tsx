@@ -30,6 +30,23 @@ export function MintCard({
           : colors.amber
 
   const selectedStyle = selected ? (isThin ? styles.mintCardSelectedRisk : styles.mintCardSelected) : undefined
+  const sec = mint.security
+  const gtColor =
+    sec?.gtScore == null
+      ? colors.textSecondary
+      : sec.gtScore >= 75
+        ? colors.emerald
+        : sec.gtScore >= 50
+          ? colors.amber
+          : colors.crimson
+  const gtBg =
+    sec?.gtScore == null
+      ? colors.surfaceElevated
+      : sec.gtScore >= 75
+        ? colors.emeraldBg
+        : sec.gtScore >= 50
+          ? colors.amberBg
+          : colors.crimsonBg
 
   return (
     <Pressable
@@ -63,6 +80,29 @@ export function MintCard({
           <Text style={[styles.mintBps, monoNum, { color: bpsColor }]}>{formatBps(mint.bpsVsConsensus)}</Text>
         </View>
       </View>
+
+      {sec && (sec.gtScore !== null || sec.freezeAuthorityActive !== null || sec.mintAuthorityActive !== null) ? (
+        <View style={styles.safetyRow}>
+          {sec.gtScore !== null ? (
+            <Text style={[styles.safetyPill, monoNum, { color: gtColor, backgroundColor: gtBg }]}>
+              GT {Math.round(sec.gtScore)}
+            </Text>
+          ) : null}
+          {sec.freezeAuthorityActive === true ? (
+            <Text style={[styles.safetyPill, styles.safetyWarn]}>Freeze Auth</Text>
+          ) : sec.freezeAuthorityActive === false ? (
+            <Text style={[styles.safetyPill, styles.safetyOk]}>No Freeze</Text>
+          ) : null}
+          {sec.mintAuthorityActive === true ? (
+            <Text style={[styles.safetyPill, styles.safetyWarn]}>Mint Auth</Text>
+          ) : sec.mintAuthorityActive === false ? (
+            <Text style={[styles.safetyPill, styles.safetyOk]}>Mint Revoked</Text>
+          ) : null}
+          {sec.holdersCount !== null ? (
+            <Text style={[styles.holdersText, monoNum]}>{sec.holdersCount.toLocaleString()} holders</Text>
+          ) : null}
+        </View>
+      ) : null}
 
       <View style={styles.mintFooter}>
         <Pressable
@@ -137,6 +177,18 @@ const styles = StyleSheet.create({
   savingsHint: { color: colors.emerald, fontSize: 11, fontWeight: '700', marginTop: 2 },
   mintPrice: { color: colors.text, fontSize: 16, fontWeight: '800' },
   mintBps: { fontSize: 12, fontWeight: '800' },
+  safetyRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 },
+  safetyPill: {
+    fontSize: 10,
+    fontWeight: '800',
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: radii.pill,
+    overflow: 'hidden',
+  },
+  safetyOk: { color: colors.emerald, backgroundColor: colors.emeraldBg },
+  safetyWarn: { color: colors.amber, backgroundColor: colors.amberBg },
+  holdersText: { color: colors.textMuted, fontSize: 10, fontWeight: '600', marginLeft: 'auto' },
   mintFooter: {
     flexDirection: 'row',
     alignItems: 'center',

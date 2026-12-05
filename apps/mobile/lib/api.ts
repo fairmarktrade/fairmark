@@ -29,6 +29,7 @@ export interface MarketsResponse {
   count: number
   markets: RwaMarketRow[]
   attribution: string
+  computedDisclaimer?: string
 }
 
 export interface NormalizedVenue {
@@ -44,6 +45,15 @@ export interface NormalizedVenue {
   stale: boolean
   fakeLiquidityTrap: boolean
   trapReason: string | null
+}
+
+export interface SolanaTokenSecurity {
+  gtScore: number | null
+  mintAuthorityActive: boolean | null
+  freezeAuthorityActive: boolean | null
+  holdersCount: number | null
+  top10HolderPct: number | null
+  imageUrl: string | null
 }
 
 export interface RankedSolanaMint {
@@ -66,6 +76,7 @@ export interface RankedSolanaMint {
   verdict: 'BEST_MINT' | 'LIQUID' | 'THIN_DEPTH' | 'UNPRICED' | 'COLLISION_RISK'
   verdictLabel: string
   priceSource: string
+  security?: SolanaTokenSecurity | null
 }
 
 export interface RwaReconciliationResponse {
@@ -104,6 +115,7 @@ export interface RwaReconciliationResponse {
   sparkline: Array<{ ts: number; price: number }>
   methodologyNote: string
   attribution: string
+  computedDisclaimer?: string
 }
 
 export interface ResolvedTextResponse {
@@ -126,7 +138,7 @@ export interface WalletRwasResponse {
   identity: SeekerIdentityResponse
   coingeckoMode: string
   available: boolean
-  balances: Array<{
+  balances: {
     tokenAddress: string
     symbol: string
     name: string
@@ -134,10 +146,17 @@ export interface WalletRwasResponse {
     balance: number
     priceUsd: number | null
     valueUsd: number | null
-  }>
+    imageUrl?: string | null
+    realizedPnlUsd?: number | null
+    unrealizedPnlUsd?: number | null
+    unrealizedPnlPct?: number | null
+  }[]
   totalValueUsd: number
+  totalRealizedPnlUsd?: number | null
+  totalUnrealizedPnlUsd?: number | null
   note?: string
   attribution: string
+  computedDisclaimer?: string
 }
 
 export interface SwapQuoteResponse {
@@ -254,6 +273,23 @@ export function formatUsd(n: number | null | undefined, digits = 2): string {
   if (Math.abs(n) >= 1e6) return `$${(n / 1e6).toFixed(2)}M`
   if (Math.abs(n) >= 1e3 && digits === 0) return `$${(n / 1e3).toFixed(1)}K`
   return `$${n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`
+}
+
+export function formatSignedUsd(n: number | null | undefined, digits = 2): string {
+  if (n === null || n === undefined || !Number.isFinite(n)) return '—'
+  const sign = n > 0 ? '+' : n < 0 ? '-' : ''
+  return `${sign}${formatUsd(Math.abs(n), digits)}`
+}
+
+export function formatSecuritySummary(sec?: SolanaTokenSecurity | null): string | null {
+  if (!sec) return null
+  const parts: string[] = []
+  if (sec.gtScore !== null) parts.push(`GT ${Math.round(sec.gtScore)}`)
+  if (sec.freezeAuthorityActive === true) parts.push('Freeze auth')
+  else if (sec.freezeAuthorityActive === false) parts.push('No freeze')
+  if (sec.mintAuthorityActive === true) parts.push('Mint auth')
+  else if (sec.mintAuthorityActive === false) parts.push('Mint revoked')
+  return parts.length > 0 ? parts.join(' · ') : null
 }
 
 export function formatBps(bps: number | null | undefined): string {

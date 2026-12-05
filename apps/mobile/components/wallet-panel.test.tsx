@@ -45,9 +45,13 @@ describe('WalletPanel', () => {
               balance: 10,
               priceUsd: 133.8,
               valueUsd: 1338,
+              imageUrl: 'https://coin-images.coingecko.com/nvdax.png',
+              unrealizedPnlUsd: 142.2,
+              unrealizedPnlPct: 11.8,
             },
           ],
           totalValueUsd: 1338,
+          totalUnrealizedPnlUsd: 142.2,
           attribution: 'Data by Coingecko API',
         }}
         walletLoading={false}
@@ -68,9 +72,12 @@ describe('WalletPanel', () => {
     expect(screen.getByText('soona.skr')).toBeTruthy()
     expect(screen.getByText('SGT VERIFIED SEEKER')).toBeTruthy()
     expect(screen.getAllByText('$1,338.00').length).toBeGreaterThan(0)
+    expect(screen.getByText('Unrealized PnL +$142.20')).toBeTruthy()
+    expect(screen.getByText('+$142.20 (+11.8%)')).toBeTruthy()
 
     await fireEvent.press(screen.getByText('Hide'))
     expect(screen.queryByText('$1,338.00')).toBeNull()
+    expect(screen.queryByText('+$142.20 (+11.8%)')).toBeNull()
     expect(screen.getAllByText('••••••').length).toBeGreaterThan(0)
 
     await fireEvent.press(screen.getByText('Open ▾'))

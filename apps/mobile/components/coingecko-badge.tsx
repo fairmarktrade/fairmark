@@ -4,11 +4,14 @@ import { colors } from '@/constants/theme'
 import type { MarketSessionStatus } from '@/lib/api'
 
 export function CoinGeckoBadge({ mode, compact = false }: { mode?: string; compact?: boolean }) {
+  const modeLabel = mode === 'analyst_pro' ? 'ANALYST PRO' : mode === 'demo_key' ? 'DEMO KEY' : 'PUBLIC FEED'
   return (
     <View style={[styles.attributionRow, compact && styles.attributionCompact]}>
       <View style={styles.dot} />
-      <Text style={styles.attributionText}>Data by Coingecko API</Text>
-      {mode ? <Text style={styles.modeTag}>{mode === 'analyst_pro' ? 'ANALYST PRO' : 'PUBLIC FEED'}</Text> : null}
+      <Text style={styles.attributionText} numberOfLines={1}>
+        {compact ? 'Data by Coingecko API · Labels by FairMark' : 'Data by Coingecko API · Scores & labels by FairMark'}
+      </Text>
+      {mode ? <Text style={styles.modeTag}>{modeLabel}</Text> : null}
     </View>
   )
 }

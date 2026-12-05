@@ -5,7 +5,14 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import type { SeekerWalletAccount } from '@/components/seeker-wallet-provider'
 import { TokenAvatar } from '@/components/token-avatar'
 import { colors, monoNum, radii } from '@/constants/theme'
-import { computeSavingsUsd, formatBps, formatUsd, type RankedSolanaMint, type SwapQuoteResponse } from '@/lib/api'
+import {
+  computeSavingsUsd,
+  formatBps,
+  formatSecuritySummary,
+  formatUsd,
+  type RankedSolanaMint,
+  type SwapQuoteResponse,
+} from '@/lib/api'
 
 export interface SwapPreset {
   label: string
@@ -47,57 +54,29 @@ interface TradeSheetProps {
 }
 
 export function TradeSheet(props: TradeSheetProps) {
-  const {
-    visible,
-    onClose,
-    symbol,
-    image,
-    clusterLabel,
-    isDevnet,
-    onToggleCluster,
-    account,
-    activeMint,
-    bestMint,
-    worstMintBps,
-    presets,
-    selectedPresetIdx,
-    slippageBps,
-    quoteLoading,
-    quoteData,
-    txStage,
-    txError,
-    lastTxSig,
-    onSwitchToBestMint,
-    onSelectPreset,
-    onCycleSlippage,
-    onConnect,
-    onJupiterSwap,
-    onAttest,
-    onDevnetAirdrop,
-    getExplorerUrl,
-  } = props
-
+  const { activeMint, bestMint, presets, selectedPresetIdx, quoteData, txStage, isDevnet, clusterLabel } = props
   const preset = presets[selectedPresetIdx]
   const txBusy = txStage === 'signing' || txStage === 'confirming'
   const isOverpriced =
     Boolean(activeMint) && (activeMint!.verdict === 'THIN_DEPTH' || (activeMint!.bpsVsConsensus ?? 0) > 100)
   const canSwitchBest = Boolean(isOverpriced && bestMint && activeMint && bestMint.solanaMint !== activeMint.solanaMint)
-  const savingsUsd = computeSavingsUsd(activeMint?.bpsVsConsensus, worstMintBps, preset.notionalUsd)
+  const savingsUsd = computeSavingsUsd(activeMint?.bpsVsConsensus, props.worstMintBps, preset.notionalUsd)
   const extraCostPer100 = computeSavingsUsd(bestMint?.bpsVsConsensus ?? 0, activeMint?.bpsVsConsensus, 100)
   const impactPct = quoteData ? Number(quoteData.priceImpactPct) * 100 : null
+  const securitySummary = formatSecuritySummary(activeMint?.security)
 
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal visible={props.visible} transparent animationType="slide" onRequestClose={props.onClose}>
       <View style={styles.backdrop}>
-        <Pressable style={styles.dismissArea} onPress={onClose} />
+        <Pressable style={styles.dismissArea} onPress={props.onClose} />
         <View style={styles.sheet}>
           <View style={styles.handle} />
 
           <View style={styles.header}>
-            <TokenAvatar uri={image} symbol={activeMint?.symbol ?? symbol} size={36} />
+            <TokenAvatar uri={props.image} symbol={activeMint?.symbol ?? props.symbol} size={36} />
             <View style={styles.headerTitleCol}>
               <Text style={styles.title}>
-                {activeMint ? `${activeMint.symbol} · ${activeMint.issuerName}` : symbol}
+                {activeMint ? `${activeMint.symbol} · ${activeMint.issuerName}` : props.symbol}
               </Text>
               <Text style={[styles.subAddr, monoNum]}>
                 {activeMint
@@ -105,10 +84,10 @@ export function TradeSheet(props: TradeSheetProps) {
                   : 'Memo Attestation'}
               </Text>
             </View>
-            <Pressable onPress={onToggleCluster} style={styles.clusterPill}>
+            <Pressable onPress={props.onToggleCluster} style={styles.clusterPill}>
               <Text style={styles.clusterPillText}>{clusterLabel} ▾</Text>
             </Pressable>
-            <Pressable onPress={onClose} accessibilityLabel="Close trade sheet" style={styles.closeBtn}>
+            <Pressable onPress={props.onClose} accessibilityLabel="Close trade sheet" style={styles.closeBtn}>
               <Text style={styles.closeText}>✕</Text>
             </Pressable>
           </View>
@@ -125,7 +104,7 @@ export function TradeSheet(props: TradeSheetProps) {
                     : '.'}
                 </Text>
                 {canSwitchBest && bestMint ? (
-                  <Pressable onPress={onSwitchToBestMint} style={styles.switchBestBtn}>
+                  <Pressable onPress={props.onSwitchToBestMint} style={styles.switchBestBtn}>
                     <Text style={styles.switchBestText}>
                       Switch to #1 {bestMint.symbol} ({formatBps(bestMint.bpsVsConsensus)})
                     </Text>
@@ -140,7 +119,7 @@ export function TradeSheet(props: TradeSheetProps) {
                   {presets.map((p, idx) => (
                     <Pressable
                       key={p.label}
-                      onPress={() => onSelectPreset(idx)}
+                      onPress={() => props.onSelectPreset(idx)}
                       style={[styles.presetPill, selectedPresetIdx === idx && styles.presetPillActive]}
                     >
                       <Text style={[styles.presetText, selectedPresetIdx === idx && styles.presetTextActive]}>
@@ -154,7 +133,7 @@ export function TradeSheet(props: TradeSheetProps) {
                   <View style={styles.line}>
                     <Text style={styles.lineKey}>Jupiter Route</Text>
                     <Text style={[styles.lineVal, monoNum]} numberOfLines={1}>
-                      {quoteLoading
+                      {props.quoteLoading
                         ? 'Fetching quote...'
                         : quoteData
                           ? quoteData.routeLabels.join(' → ') || 'Jupiter Direct'
@@ -186,12 +165,26 @@ export function TradeSheet(props: TradeSheetProps) {
                       {impactPct !== null ? `${impactPct.toFixed(2)}%` : '—'}
                     </Text>
                   </View>
-                  <Pressable onPress={onCycleSlippage} style={styles.line}>
+                  <Pressable onPress={props.onCycleSlippage} style={styles.line}>
                     <Text style={styles.lineKey}>Slippage Guard (tap)</Text>
                     <Text style={[styles.lineVal, monoNum, { color: colors.cyan }]}>
-                      Auto {(slippageBps / 100).toFixed(1)}%
+                      Auto {(props.slippageBps / 100).toFixed(1)}%
                     </Text>
                   </Pressable>
+                  {securitySummary ? (
+                    <View style={styles.line}>
+                      <Text style={styles.lineKey}>Token Safety</Text>
+                      <Text
+                        style={[
+                          styles.lineVal,
+                          monoNum,
+                          { color: activeMint.security?.freezeAuthorityActive ? colors.amber : colors.emerald },
+                        ]}
+                      >
+                        {securitySummary}
+                      </Text>
+                    </View>
+                  ) : null}
                   {savingsUsd !== null && savingsUsd >= 0.05 ? (
                     <View style={[styles.line, styles.savingsLine]}>
                       <Text style={styles.savingsKey}>Est. Savings vs Worst Mint</Text>
@@ -213,25 +206,25 @@ export function TradeSheet(props: TradeSheetProps) {
                         ? 'Confirmed on Solana'
                         : 'Transaction Not Completed'}
                 </Text>
-                {txError ? <Text style={styles.stageSub}>{txError}</Text> : null}
-                {txStage === 'confirmed' && lastTxSig ? (
+                {props.txError ? <Text style={styles.stageSub}>{props.txError}</Text> : null}
+                {txStage === 'confirmed' && props.lastTxSig ? (
                   <Pressable
-                    onPress={() => WebBrowser.openBrowserAsync(getExplorerUrl(`tx/${lastTxSig}`))}
+                    onPress={() => WebBrowser.openBrowserAsync(props.getExplorerUrl(`tx/${props.lastTxSig}`))}
                     style={styles.explorerBtn}
                   >
-                    <Text style={[styles.explorerText, monoNum]}>{lastTxSig.slice(0, 16)}… View Explorer ↗</Text>
+                    <Text style={[styles.explorerText, monoNum]}>{props.lastTxSig.slice(0, 16)}… View Explorer ↗</Text>
                   </Pressable>
                 ) : null}
               </View>
             ) : null}
 
-            {!account ? (
-              <SeekerConnectButton onPress={onConnect} style={{ height: 56, width: '100%' }} />
+            {!props.account ? (
+              <SeekerConnectButton onPress={props.onConnect} style={{ height: 56, width: '100%' }} />
             ) : (
               <View style={styles.actionStack}>
                 {!isDevnet && activeMint ? (
                   <Pressable
-                    onPress={onJupiterSwap}
+                    onPress={props.onJupiterSwap}
                     disabled={txBusy || !quoteData}
                     style={[
                       styles.primaryPill,
@@ -246,7 +239,7 @@ export function TradeSheet(props: TradeSheetProps) {
                 ) : null}
 
                 <Pressable
-                  onPress={onAttest}
+                  onPress={props.onAttest}
                   disabled={txBusy}
                   style={[isDevnet ? styles.primaryPill : styles.ghostPill, txBusy && { opacity: 0.45 }]}
                 >
@@ -256,12 +249,15 @@ export function TradeSheet(props: TradeSheetProps) {
                 </Pressable>
 
                 {isDevnet ? (
-                  <Pressable onPress={onDevnetAirdrop} disabled={txBusy} style={styles.ghostPill}>
+                  <Pressable onPress={props.onDevnetAirdrop} disabled={txBusy} style={styles.ghostPill}>
                     <Text style={styles.ghostText}>Request 1 Devnet SOL Faucet</Text>
                   </Pressable>
                 ) : null}
               </View>
             )}
+            <Text style={styles.disclaimer}>
+              Data by Coingecko API · Mint rankings, savings & guardrails computed by FairMark.
+            </Text>
           </ScrollView>
         </View>
       </View>
@@ -392,4 +388,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   ghostText: { color: colors.text, fontSize: 13, fontWeight: '700' },
+  disclaimer: { color: colors.textMuted, fontSize: 10, textAlign: 'center', lineHeight: 14 },
 })
