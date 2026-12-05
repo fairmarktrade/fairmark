@@ -7,6 +7,7 @@ import { FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View 
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { BottomNav, type HomeTab } from '@/components/bottom-nav'
 import { DislocationCarousel } from '@/components/dislocation-carousel'
+import { HomeHeader } from '@/components/home-header'
 import { MarketRow } from '@/components/market-row'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
 import { MarketsSkeleton } from '@/components/skeleton-loader'
@@ -134,56 +135,25 @@ export default function HomeScreen() {
   }
 
   const shortAddr = account?.address ? `${account.address.slice(0, 4)}…${account.address.slice(-4)}` : null
-  const session = marketsQuery.data?.session
-  const isGap = session?.phase === 'WEEKEND_GAP' || session?.phase === 'DAILY_PAUSE'
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
-      <View style={styles.header}>
-        <View style={styles.brandCol}>
-          <Text style={styles.brand}>FAIRMARK</Text>
-          {session ? (
-            <View style={styles.sessionPill}>
-              <View style={[styles.dot, { backgroundColor: isGap ? colors.amber : colors.emerald }]} />
-              <Text style={[styles.sessionText, { color: isGap ? colors.amber : colors.emerald }]}>
-                {session.label.toUpperCase()} · {session.etTimeLabel}
-              </Text>
-            </View>
-          ) : (
-            <Text style={styles.tagline}>Solana RWA execution terminal</Text>
-          )}
-        </View>
-
-        <View style={styles.headerActions}>
-          {tab === 'markets' ? (
-            <Pressable
-              onPress={() => {
-                Haptics.selectionAsync().catch(() => {})
-                setSearchOpen((prev) => !prev)
-                if (searchOpen) setSearch('')
-              }}
-              accessibilityRole="button"
-              accessibilityLabel="Toggle asset search"
-              style={[styles.iconBtn, (searchOpen || search.length > 0) && styles.iconBtnActive]}
-            >
-              <Text style={styles.iconBtnText}>{searchOpen ? '✕' : '⌕'}</Text>
-            </Pressable>
-          ) : null}
-
-          <Pressable
-            onPress={() => {
-              Haptics.selectionAsync().catch(() => {})
-              setTab('seeker')
-            }}
-            accessibilityRole="button"
-            accessibilityLabel="Open Seeker wallet"
-            style={styles.walletChip}
-          >
-            <View style={[styles.dot, { backgroundColor: account ? colors.emerald : colors.amber }]} />
-            <Text style={styles.walletChipText}>{walletQuery.data?.identity?.skrDomain || shortAddr || 'Connect'}</Text>
-          </Pressable>
-        </View>
-      </View>
+      <HomeHeader
+        session={marketsQuery.data?.session}
+        showSearchToggle={tab === 'markets'}
+        searchActive={searchOpen || search.length > 0}
+        walletConnected={Boolean(account)}
+        walletLabel={walletQuery.data?.identity?.skrDomain || shortAddr || 'Connect'}
+        onToggleSearch={() => {
+          Haptics.selectionAsync().catch(() => {})
+          setSearchOpen((prev) => !prev)
+          if (searchOpen) setSearch('')
+        }}
+        onPressWallet={() => {
+          Haptics.selectionAsync().catch(() => {})
+          setTab('seeker')
+        }}
+      />
 
       {tab === 'markets' ? (
         <View style={styles.flex}>
@@ -295,10 +265,8 @@ export default function HomeScreen() {
           walletConnectBusy={walletConnectBusy}
           networks={networks}
           selectedNetwork={selectedNetwork}
-          alerts={alerts}
           attestations={attestations}
           apiUrlInput={apiUrlInput}
-          coingeckoMode={marketsQuery.data?.coingeckoMode}
           onConnect={() => void handleConnect()}
           onDisconnect={() => {
             void disconnect()
@@ -307,10 +275,6 @@ export default function HomeScreen() {
           onSelectNetwork={(net) => {
             setSelectedNetwork(net)
             showToast(`Switched to ${net.label}`, 'info')
-          }}
-          onOpenRwa={openRwa}
-          onRemoveAlert={(rwaId) => {
-            void removeAlertRule(rwaId).then(setAlerts)
           }}
           onChangeApiUrl={setApiUrlInput}
           onSaveApiUrl={() => void handleSaveApiUrl()}
@@ -336,45 +300,6 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   flex: { flex: 1 },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingTop: 6,
-    paddingBottom: 10,
-  },
-  brandCol: { gap: 3 },
-  brand: { color: colors.text, fontSize: 19, fontWeight: '900', letterSpacing: 1.4 },
-  tagline: { color: colors.textSecondary, fontSize: 11, fontWeight: '600' },
-  sessionPill: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  sessionText: { fontSize: 10, fontWeight: '800', letterSpacing: 0.4 },
-  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  iconBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iconBtnActive: { backgroundColor: colors.surfaceElevated, borderColor: colors.emeraldBorder },
-  iconBtnText: { color: colors.text, fontSize: 17, fontWeight: '700' },
-  walletChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    paddingHorizontal: 12,
-    height: 38,
-    borderRadius: radii.pill,
-  },
-  dot: { width: 6, height: 6, borderRadius: 3 },
-  walletChipText: { color: colors.text, fontSize: 12, fontWeight: '700' },
   controls: { paddingHorizontal: 16, gap: 10, paddingBottom: 10 },
   searchInput: {
     backgroundColor: colors.surface,

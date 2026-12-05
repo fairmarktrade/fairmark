@@ -4,7 +4,7 @@ import React, { useEffect } from 'react'
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { CoinGeckoBadge } from '@/components/coingecko-badge'
-import { colors } from '@/constants/theme'
+import { colors, radii } from '@/constants/theme'
 import { resolveSharedText } from '@/lib/api'
 
 export default function ResolveSharedScreen() {
@@ -67,33 +67,33 @@ export default function ResolveSharedScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg, justifyContent: 'center', padding: 16 },
   box: {
-    backgroundColor: colors.surface,
+    backgroundColor: colors.surfaceElevated,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 16,
-    padding: 18,
-    gap: 12,
+    borderColor: colors.hairlineStrong,
+    borderRadius: radii.lg,
+    padding: 20,
+    gap: 14,
   },
   kicker: { color: colors.emerald, fontSize: 11, fontWeight: '800', letterSpacing: 0.8 },
-  sharedText: { color: colors.text, fontSize: 14, fontStyle: 'italic' },
+  sharedText: { color: colors.text, fontSize: 15, fontWeight: '600' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  muted: { color: colors.textSecondary, fontSize: 13 },
+  muted: { color: colors.textSecondary, fontSize: 13, lineHeight: 18 },
   candidate: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    backgroundColor: colors.surfaceElevated,
-    padding: 12,
-    borderRadius: 10,
+    backgroundColor: colors.surface,
+    padding: 13,
+    borderRadius: radii.md,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.hairline,
   },
   candSym: { color: colors.emerald, fontWeight: '800', fontSize: 14 },
   candName: { color: colors.text, fontSize: 13 },
   btn: {
     backgroundColor: colors.emerald,
-    paddingVertical: 12,
-    borderRadius: 10,
+    paddingVertical: 13,
+    borderRadius: radii.pill,
     alignItems: 'center',
   },
-  btnText: { color: '#051B11', fontWeight: '900', fontSize: 13 },
+  btnText: { color: colors.emeraldInk, fontWeight: '900', fontSize: 14 },
 })

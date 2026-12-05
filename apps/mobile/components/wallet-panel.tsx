@@ -1,13 +1,13 @@
 import { SeekerConnectButton } from '@solana-mobile/seeker-connect-react-native'
 import { SolanaCluster } from '@wallet-ui/react-native-kit'
 import * as WebBrowser from 'expo-web-browser'
-import React from 'react'
+import React, { useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
-import { CoinGeckoBadge } from '@/components/coingecko-badge'
 import type { SeekerWalletAccount } from '@/components/seeker-wallet-provider'
-import { colors, monoNum } from '@/constants/theme'
+import { TokenAvatar } from '@/components/token-avatar'
+import { colors, monoNum, radii } from '@/constants/theme'
 import { formatUsd, type WalletRwasResponse } from '@/lib/api'
-import type { AttestationRecord, SpreadAlertRule } from '@/lib/storage'
+import type { AttestationRecord } from '@/lib/storage'
 
 interface WalletPanelProps {
   account?: SeekerWalletAccount
@@ -17,15 +17,11 @@ interface WalletPanelProps {
   walletConnectBusy: boolean
   networks: SolanaCluster[]
   selectedNetwork: SolanaCluster
-  alerts: SpreadAlertRule[]
   attestations: AttestationRecord[]
   apiUrlInput: string
-  coingeckoMode?: string
   onConnect: () => void
   onDisconnect: () => void
   onSelectNetwork: (net: SolanaCluster) => void
-  onOpenRwa: (id: string) => void
-  onRemoveAlert: (rwaId: string) => void
   onChangeApiUrl: (url: string) => void
   onSaveApiUrl: () => void
   getExplorerUrl: (path: string) => string
@@ -40,42 +36,73 @@ export function WalletPanel(props: WalletPanelProps) {
     walletConnectBusy,
     networks,
     selectedNetwork,
-    alerts,
     attestations,
     apiUrlInput,
-    coingeckoMode,
     onConnect,
     onDisconnect,
     onSelectNetwork,
-    onOpenRwa,
-    onRemoveAlert,
     onChangeApiUrl,
     onSaveApiUrl,
     getExplorerUrl,
   } = props
 
+  const [privacyMode, setPrivacyMode] = useState(false)
+  const [advancedOpen, setAdvancedOpen] = useState(false)
+
+  const mask = (formatted: string) => (privacyMode ? '••••••' : formatted)
+
   return (
-    <ScrollView contentContainerStyle={styles.walletScroll}>
-      <View style={styles.panel}>
-        <Text style={styles.panelTitle}>Seeker Wallet & Hardware Identity</Text>
-        {account ? (
-          <View style={styles.connectedBox}>
-            <Text style={styles.connectedPrimary}>{walletData?.identity?.skrDomain || shortAddr}</Text>
-            <Text style={[styles.addrFull, monoNum]}>{account.address}</Text>
-            <View style={styles.badgeRow}>
-              <Text style={[styles.hwBadge, walletData?.identity?.hasSgt && styles.hwBadgeActive]}>
-                {walletData?.identity?.hasSgt ? 'SGT VERIFIED SEEKER' : 'STANDARD MWA WALLET'}
-              </Text>
-              <Text style={styles.hwBadge}>SKR: {(walletData?.identity?.skrBalance ?? 0).toFixed(1)}</Text>
-            </View>
-            <Pressable onPress={onDisconnect} style={styles.secondaryBtn}>
-              <Text style={styles.secondaryBtnText}>Disconnect</Text>
+    <ScrollView contentContainerStyle={styles.scroll}>
+      <View style={styles.passCard}>
+        <View style={styles.passHeader}>
+          <View style={styles.passBrandRow}>
+            <View style={[styles.dot, { backgroundColor: account ? colors.emerald : colors.amber }]} />
+            <Text style={styles.passKicker}>SOLANA SEEKER PASS · {selectedNetwork.label.toUpperCase()}</Text>
+          </View>
+          {account ? (
+            <Pressable
+              onPress={() => setPrivacyMode((p) => !p)}
+              accessibilityRole="button"
+              accessibilityLabel="Toggle balance privacy mode"
+              style={styles.privacyPill}
+            >
+              <Text style={styles.privacyText}>{privacyMode ? 'Show' : 'Hide'}</Text>
             </Pressable>
+          ) : null}
+        </View>
+
+        {account ? (
+          <View style={styles.connectedWrap}>
+            <Text style={styles.identityTitle}>{walletData?.identity?.skrDomain || shortAddr}</Text>
+            <Text style={[styles.addrSub, monoNum]} numberOfLines={1}>
+              {account.address.slice(0, 12)}…{account.address.slice(-10)}
+            </Text>
+
+            <View style={styles.totalBlock}>
+              <Text style={styles.totalLabel}>SOLANA HOLDINGS</Text>
+              <Text style={[styles.totalValue, monoNum]}>
+                {walletLoading ? 'Loading…' : mask(formatUsd(walletData?.totalValueUsd ?? 0, 2))}
+              </Text>
+            </View>
+
+            <View style={styles.badgeRow}>
+              <Text style={[styles.hwBadge, walletData?.identity?.hasSgt && styles.hwBadgeVerified]}>
+                {walletData?.identity?.hasSgt ? 'SGT VERIFIED SEEKER' : 'MWA SELF-CUSTODY'}
+              </Text>
+              <Text style={[styles.hwBadge, monoNum]}>
+                SKR {mask((walletData?.identity?.skrBalance ?? 0).toFixed(1))}
+              </Text>
+              <Pressable onPress={onDisconnect} style={styles.disconnectPill}>
+                <Text style={styles.disconnectText}>Disconnect</Text>
+              </Pressable>
+            </View>
           </View>
         ) : (
-          <View style={styles.connectArea}>
+          <View style={styles.connectWrap}>
+            <Text style={styles.connectHeadline}>Hardware-Backed Execution</Text>
             <Text style={styles.mutedDesc}>
-              Connect Seed Vault directly via Seeker Connect (or Fake Wallet on Devnet emulator).
+              Connect your Seeker Seed Vault or Solana mobile wallet for 1-tap verified RWA swaps and on-chain consensus
+              proofs.
             </Text>
             <SeekerConnectButton
               onPress={onConnect}
@@ -86,219 +113,235 @@ export function WalletPanel(props: WalletPanelProps) {
         )}
       </View>
 
-      <View style={styles.panel}>
-        <Text style={styles.panelTitle}>Solana Cluster</Text>
-        <Text style={styles.mutedDesc}>
-          Mainnet runs live Jupiter swaps into verified RWA mints. Devnet enables risk-free Consensus Attestation TXs
-          for Fake Wallet judging.
-        </Text>
-        <View style={styles.clusterRow}>
-          {networks.map((net) => {
-            const active = net.id === selectedNetwork.id
-            return (
-              <Pressable
-                key={net.id}
-                onPress={() => onSelectNetwork(net)}
-                style={[styles.clusterBtn, active && styles.clusterBtnActive]}
-              >
-                <Text style={[styles.clusterText, active && styles.clusterTextActive]}>{net.label}</Text>
-              </Pressable>
-            )
-          })}
-        </View>
-      </View>
-
       {account ? (
         <View style={styles.panel}>
-          <Text style={styles.panelTitle}>Solana Wallet Holdings (CoinGecko Wallet API)</Text>
+          <Text style={styles.kicker}>PORTFOLIO BALANCES</Text>
           {walletLoading ? (
             <ActivityIndicator color={colors.emerald} />
           ) : walletData?.available && walletData.balances.length > 0 ? (
             walletData.balances.slice(0, 8).map((b) => (
               <View key={b.tokenAddress} style={styles.holdingRow}>
-                <View>
+                <TokenAvatar symbol={b.symbol} size={34} />
+                <View style={styles.flex}>
                   <Text style={styles.holdingSym}>{b.symbol}</Text>
-                  <Text style={styles.holdingName}>{b.name}</Text>
+                  <Text style={styles.holdingName} numberOfLines={1}>
+                    {b.name}
+                  </Text>
                 </View>
-                <View style={{ alignItems: 'flex-end' }}>
-                  <Text style={[styles.holdingVal, monoNum]}>{formatUsd(b.valueUsd, 2)}</Text>
-                  <Text style={[styles.holdingAmt, monoNum]}>{b.balance.toFixed(4)}</Text>
+                <View style={styles.rightCol}>
+                  <Text style={[styles.holdingVal, monoNum]}>{mask(formatUsd(b.valueUsd, 2))}</Text>
+                  <Text style={[styles.holdingAmt, monoNum]}>{mask(b.balance.toFixed(4))}</Text>
                 </View>
               </View>
             ))
           ) : (
             <Text style={styles.mutedDesc}>
-              {walletData?.note || 'No Solana token balances returned for this address yet.'}
+              {walletData?.note || 'No Solana token holdings indexed for this wallet yet.'}
             </Text>
           )}
         </View>
       ) : null}
 
       <View style={styles.panel}>
-        <Text style={styles.panelTitle}>Spread Alert Rules ({alerts.length})</Text>
-        {alerts.length === 0 ? (
-          <Text style={styles.mutedDesc}>
-            Open any ticker and tap “Set Spread Alert” to watch for cheap Solana mints.
-          </Text>
-        ) : (
-          alerts.map((al) => (
-            <View key={al.rwaId} style={styles.alertRow}>
-              <Pressable onPress={() => onOpenRwa(al.rwaId)} style={{ flex: 1 }}>
-                <Text style={styles.holdingSym}>${al.symbol}</Text>
-                <Text style={styles.mutedDesc}>Alert when mint ≤ {al.maxBpsPremium} bps vs global consensus</Text>
-              </Pressable>
-              <Pressable onPress={() => onRemoveAlert(al.rwaId)} style={styles.removeBtn}>
-                <Text style={styles.removeText}>Remove</Text>
-              </Pressable>
-            </View>
-          ))
-        )}
-      </View>
-
-      <View style={styles.panel}>
-        <Text style={styles.panelTitle}>On-Chain FairMark Proofs ({attestations.length})</Text>
+        <Text style={styles.kicker}>ON-CHAIN CONSENSUS PROOFS ({attestations.length})</Text>
         {attestations.length === 0 ? (
           <Text style={styles.mutedDesc}>
-            Stamp any ticker&apos;s live consensus mark on Solana from its detail screen.
+            Stamp any asset reconciliation via Solana Memo to keep a verifiable pre-trade audit trail.
           </Text>
         ) : (
-          attestations.slice(0, 6).map((att) => (
+          attestations.slice(0, 8).map((at) => (
             <Pressable
-              key={att.signature}
-              onPress={() => WebBrowser.openBrowserAsync(getExplorerUrl(`tx/${att.signature}`))}
-              style={styles.attRow}
+              key={at.signature}
+              onPress={() => WebBrowser.openBrowserAsync(getExplorerUrl(`tx/${at.signature}`))}
+              style={styles.proofRow}
             >
-              <Text style={styles.holdingSym}>
-                {att.symbol} · {formatUsd(att.consensusMarkUsd, 2)} → {att.bestMintSymbol}
-              </Text>
-              <Text style={[styles.addrFull, monoNum]}>
-                {att.signature.slice(0, 14)}… ({att.cluster}) ↗
-              </Text>
+              <View style={styles.flex}>
+                <Text style={styles.holdingSym}>
+                  ${at.symbol} · {formatUsd(at.consensusMarkUsd, 2)} → {at.bestMintSymbol}
+                </Text>
+                <Text style={[styles.proofSig, monoNum]}>
+                  {at.cluster} · {at.signature.slice(0, 14)}…
+                </Text>
+              </View>
+              <Text style={styles.explorerArrow}>↗</Text>
             </Pressable>
           ))
         )}
       </View>
 
       <View style={styles.panel}>
-        <Text style={styles.panelTitle}>FairMark Proxy Backend URL</Text>
-        <Text style={styles.mutedDesc}>
-          CoinGecko API keys stay exclusively on this proxy — zero keys ship inside the APK.
-        </Text>
-        <TextInput
-          value={apiUrlInput}
-          onChangeText={onChangeApiUrl}
-          placeholder="http://127.0.0.1:8789"
-          placeholderTextColor={colors.textMuted}
-          style={styles.searchInput}
-          autoCapitalize="none"
-          autoCorrect={false}
-        />
-        <Pressable onPress={onSaveApiUrl} style={styles.primaryBtn}>
-          <Text style={styles.primaryBtnText}>Save & Reconnect Proxy</Text>
+        <Pressable
+          onPress={() => setAdvancedOpen((p) => !p)}
+          accessibilityRole="button"
+          accessibilityLabel="Toggle network and advanced settings"
+          style={styles.accordionHead}
+        >
+          <View>
+            <Text style={styles.kicker}>NETWORK & ADVANCED</Text>
+            <Text style={styles.accordionSub}>Cluster: {selectedNetwork.label} · Custom Proxy</Text>
+          </View>
+          <Text style={styles.accordionCaret}>{advancedOpen ? 'Hide ▴' : 'Open ▾'}</Text>
         </Pressable>
-      </View>
 
-      <CoinGeckoBadge mode={coingeckoMode} />
+        {advancedOpen ? (
+          <View style={styles.advancedBody}>
+            <Text style={styles.mutedDesc}>
+              Mainnet routes live Jupiter swaps into verified RWA mints. Devnet runs zero-cost on-chain Memo
+              attestations.
+            </Text>
+            <View style={styles.clusterRow}>
+              {networks.map((net) => {
+                const active = net.id === selectedNetwork.id
+                return (
+                  <Pressable
+                    key={net.id}
+                    onPress={() => onSelectNetwork(net)}
+                    style={[styles.clusterBtn, active && styles.clusterBtnActive]}
+                  >
+                    <Text style={[styles.clusterText, active && styles.clusterTextActive]}>{net.label}</Text>
+                  </Pressable>
+                )
+              })}
+            </View>
+
+            <View style={styles.apiRow}>
+              <TextInput
+                value={apiUrlInput}
+                onChangeText={onChangeApiUrl}
+                style={styles.apiInput}
+                autoCapitalize="none"
+                autoCorrect={false}
+                placeholder="https://fairmark.maikers.com"
+                placeholderTextColor={colors.textMuted}
+              />
+              <Pressable onPress={onSaveApiUrl} style={styles.saveBtn}>
+                <Text style={styles.saveText}>Save</Text>
+              </Pressable>
+            </View>
+          </View>
+        ) : null}
+      </View>
     </ScrollView>
   )
 }
 
 const styles = StyleSheet.create({
-  walletScroll: { padding: 16, gap: 14, paddingBottom: 32 },
+  scroll: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 24, gap: 14 },
+  flex: { flex: 1 },
+  rightCol: { alignItems: 'flex-end' },
+  passCard: {
+    backgroundColor: colors.surfaceElevated,
+    borderWidth: 1,
+    borderColor: colors.hairlineStrong,
+    borderRadius: radii.lg,
+    padding: 18,
+    gap: 14,
+  },
+  passHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  passBrandRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  dot: { width: 7, height: 7, borderRadius: 4 },
+  passKicker: { color: colors.textSecondary, fontSize: 10, fontWeight: '800', letterSpacing: 0.7 },
+  privacyPill: {
+    backgroundColor: colors.surfaceInteractive,
+    borderRadius: radii.pill,
+    paddingHorizontal: 11,
+    paddingVertical: 5,
+  },
+  privacyText: { color: colors.text, fontSize: 11, fontWeight: '700' },
+  connectedWrap: { gap: 8 },
+  identityTitle: { color: colors.text, fontSize: 22, fontWeight: '900', letterSpacing: -0.4 },
+  addrSub: { color: colors.textMuted, fontSize: 11 },
+  totalBlock: { paddingTop: 6, gap: 2 },
+  totalLabel: { color: colors.textMuted, fontSize: 10, fontWeight: '800', letterSpacing: 0.7 },
+  totalValue: { color: colors.text, fontSize: 30, fontWeight: '900', letterSpacing: -0.8 },
+  badgeRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, paddingTop: 4 },
+  hwBadge: {
+    color: colors.textSecondary,
+    backgroundColor: colors.surface,
+    fontSize: 10,
+    fontWeight: '800',
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    borderRadius: radii.pill,
+    overflow: 'hidden',
+  },
+  hwBadgeVerified: { color: colors.emerald, backgroundColor: colors.emeraldBg },
+  disconnectPill: {
+    marginLeft: 'auto',
+    backgroundColor: colors.surfaceInteractive,
+    borderRadius: radii.pill,
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+  },
+  disconnectText: { color: colors.textSecondary, fontSize: 11, fontWeight: '700' },
+  connectWrap: { gap: 10 },
+  connectHeadline: { color: colors.text, fontSize: 18, fontWeight: '800' },
   panel: {
     backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 14,
-    padding: 14,
+    borderColor: colors.hairline,
+    borderRadius: radii.md,
+    padding: 15,
     gap: 10,
   },
-  panelTitle: { color: colors.text, fontSize: 14, fontWeight: '800' },
-  mutedDesc: { color: colors.textSecondary, fontSize: 12, lineHeight: 17 },
-  connectArea: { gap: 12 },
-  connectedBox: { gap: 8 },
-  connectedPrimary: { color: colors.emerald, fontSize: 18, fontWeight: '900' },
-  addrFull: { color: colors.textMuted, fontSize: 11 },
-  badgeRow: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
-  hwBadge: {
-    color: colors.textSecondary,
-    backgroundColor: colors.surfaceElevated,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
-    fontSize: 10,
-    fontWeight: '800',
-    overflow: 'hidden',
+  kicker: { color: colors.textSecondary, fontSize: 11, fontWeight: '800', letterSpacing: 0.7 },
+  mutedDesc: { color: colors.textSecondary, fontSize: 12, lineHeight: 18 },
+  holdingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingVertical: 6,
+    borderTopWidth: 1,
+    borderTopColor: colors.borderSubtle,
   },
-  hwBadgeActive: { color: colors.emerald, backgroundColor: colors.emeraldBg },
+  holdingSym: { color: colors.text, fontSize: 14, fontWeight: '800' },
+  holdingName: { color: colors.textMuted, fontSize: 11 },
+  holdingVal: { color: colors.text, fontSize: 14, fontWeight: '800' },
+  holdingAmt: { color: colors.textMuted, fontSize: 11 },
+  proofRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingVertical: 8,
+    borderTopWidth: 1,
+    borderTopColor: colors.borderSubtle,
+  },
+  proofSig: { color: colors.cyan, fontSize: 11, marginTop: 2 },
+  explorerArrow: { color: colors.textSecondary, fontSize: 15, fontWeight: '800' },
+  accordionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  accordionSub: { color: colors.textMuted, fontSize: 12, marginTop: 2 },
+  accordionCaret: { color: colors.textSecondary, fontSize: 12, fontWeight: '700' },
+  advancedBody: { gap: 10, paddingTop: 4 },
   clusterRow: { flexDirection: 'row', gap: 8 },
   clusterBtn: {
     flex: 1,
     paddingVertical: 10,
-    borderRadius: 10,
+    borderRadius: radii.pill,
     borderWidth: 1,
-    borderColor: colors.border,
-    alignItems: 'center',
+    borderColor: colors.hairline,
     backgroundColor: colors.surfaceElevated,
+    alignItems: 'center',
   },
   clusterBtnActive: { backgroundColor: colors.emeraldBg, borderColor: colors.emeraldBorder },
   clusterText: { color: colors.textSecondary, fontSize: 12, fontWeight: '700' },
   clusterTextActive: { color: colors.emerald, fontWeight: '800' },
-  holdingRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    paddingVertical: 8,
-    borderTopWidth: 1,
-    borderTopColor: colors.borderSubtle,
-  },
-  holdingSym: { color: colors.text, fontSize: 13, fontWeight: '800' },
-  holdingName: { color: colors.textMuted, fontSize: 11 },
-  holdingVal: { color: colors.text, fontSize: 13, fontWeight: '800' },
-  holdingAmt: { color: colors.textMuted, fontSize: 11 },
-  alertRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 8,
-    borderTopWidth: 1,
-    borderTopColor: colors.borderSubtle,
-  },
-  removeBtn: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
-    backgroundColor: colors.crimsonBg,
-  },
-  removeText: { color: colors.crimson, fontSize: 11, fontWeight: '700' },
-  attRow: {
-    paddingVertical: 8,
-    borderTopWidth: 1,
-    borderTopColor: colors.borderSubtle,
-    gap: 2,
-  },
-  searchInput: {
+  apiRow: { flexDirection: 'row', gap: 8 },
+  apiInput: {
+    flex: 1,
     backgroundColor: colors.bg,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    borderColor: colors.hairlineStrong,
+    borderRadius: radii.sm,
+    paddingHorizontal: 10,
+    paddingVertical: 9,
     color: colors.text,
-    fontSize: 13,
+    fontSize: 12,
   },
-  primaryBtn: {
+  saveBtn: {
     backgroundColor: colors.emerald,
-    paddingVertical: 12,
-    borderRadius: 10,
-    alignItems: 'center',
+    borderRadius: radii.pill,
+    paddingHorizontal: 16,
+    justifyContent: 'center',
   },
-  primaryBtnText: { color: '#051B11', fontSize: 13, fontWeight: '900' },
-  secondaryBtn: {
-    backgroundColor: colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingVertical: 10,
-    borderRadius: 10,
-    alignItems: 'center',
-  },
-  secondaryBtnText: { color: colors.textSecondary, fontSize: 12, fontWeight: '700' },
+  saveText: { color: colors.emeraldInk, fontSize: 12, fontWeight: '900' },
 })
