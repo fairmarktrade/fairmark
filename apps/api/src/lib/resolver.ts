@@ -112,6 +112,12 @@ export function resolveSharedTextToRwa(
           c.name.toLowerCase().includes(aliasTarget)
       );
       if (byName) return byName;
+      return {
+        id: aliasTarget,
+        symbol: (stripped || clean).toUpperCase(),
+        name: aliasTarget,
+        asset_type: "stock",
+      };
     }
     if (byId.has(clean)) return byId.get(clean)!;
     const exactSym = bySymbol.get(clean);

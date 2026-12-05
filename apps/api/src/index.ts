@@ -192,7 +192,15 @@ app.get("/api/resolve", async (c) => {
     return c.json({ error: "Missing text query parameter" }, 400);
   }
   try {
-    const catalog = await cg.getRwaList();
+    const catalog = await cg.getRwaList().catch(async () => {
+      const markets = await cg.getRwaMarkets(80, 1).catch(() => []);
+      return markets.map((m) => ({
+        id: m.id,
+        symbol: m.symbol,
+        name: m.name,
+        asset_type: m.asset_type,
+      }));
+    });
     const resolved = resolveSharedTextToRwa(text, catalog);
     return c.json({
       ...resolved,

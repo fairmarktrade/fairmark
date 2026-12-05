@@ -156,6 +156,9 @@ describe("FairMark Consensus & Mint Ranking Engine", () => {
     );
     expect(r1.matchedRwa?.id).toBe("nvidia");
     expect(r1.extractedMint).toBe("Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh");
+
+    const r2 = resolveSharedTextToRwa("Check out $NVDA weekend spread", []);
+    expect(r2.matchedRwa?.id).toBe("nvidia");
   });
 
   it("classifies 23/5 TradFi market session phases accurately", () => {
