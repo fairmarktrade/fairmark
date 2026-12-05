@@ -129,8 +129,8 @@ cd android
 
 Captured live on a physical Solana Seeker device (`com.fairmark.seeker`, standalone release APK):
 
-| Markets & Weekend Gap | Android Share Sheet Resolver | Global Consensus & Ranked Mints | Seed Vault & Fake-OI Trap Filter |
+| Markets (Obsidian v2) | Consensus Spread Ruler & Ranked Mints | Fake-OI Traps Excluded | Seeker Hardware Pass |
 | :---: | :---: | :---: | :---: |
-| ![FairMark Markets on Seeker](./docs/screenshots/seeker-markets.png) | ![Android Share Sheet Resolver](./docs/screenshots/seeker-share-resolver.png) | ![NVDA Consensus and Solana Mints](./docs/screenshots/seeker-nvda-consensus.png) | ![Seed Vault and Fake-OI Traps](./docs/screenshots/seeker-nvda-execution.png) |
+| ![FairMark Markets on Seeker](./docs/screenshots/seeker-markets.png) | ![NVDA Consensus Spread Ruler and Ranked Mints](./docs/screenshots/seeker-nvda-consensus.png) | ![Fake-OI Traps Excluded](./docs/screenshots/seeker-nvda-execution.png) | ![Solana Seeker Hardware Pass](./docs/screenshots/seeker-pass.png) |
 
 *(Record and link a <=3-minute physical Seeker walkthrough video showing Seed Vault signing and Home-Screen Widget before final Superteam submission.)*
