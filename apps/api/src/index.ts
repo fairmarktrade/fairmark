@@ -1,0 +1,322 @@
+import fs from "node:fs";
+import path from "node:path";
+import { serve } from "@hono/node-server";
+import { Hono } from "hono";
+import { cors } from "hono/cors";
+import { z } from "zod";
+import { CoinGeckoClient } from "./lib/coingecko.js";
+import {
+  reconcileRwaMarket,
+  type OnchainMintMetrics,
+} from "./lib/consensus.js";
+import { resolveSharedTextToRwa } from "./lib/resolver.js";
+import { getMarketSessionStatus } from "./lib/session.js";
+import {
+  buildJupiterSwapTx,
+  fetchJupiterQuote,
+  lookupSeekerIdentity,
+  SOL_MINT,
+  USDC_MINT,
+} from "./lib/solana.js";
+
+// Zero-dependency .env loader (never commits secrets; reads apps/api/.env)
+function loadLocalEnv() {
+  const envPath = path.resolve(process.cwd(), ".env");
+  if (!fs.existsSync(envPath)) return;
+  for (const line of fs.readFileSync(envPath, "utf8").split("\n")) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const eq = trimmed.indexOf("=");
+    if (eq === -1) continue;
+    const k = trimmed.slice(0, eq).trim();
+    const v = trimmed.slice(eq + 1).trim().replace(/^["']|["']$/g, "");
+    if (!process.env[k] && v) process.env[k] = v;
+  }
+}
+loadLocalEnv();
+
+const cg = new CoinGeckoClient();
+const app = new Hono();
+
+app.use("*", cors());
+
+const FEATURED_WIDGET_IDS = ["nvidia", "tesla", "gold"];
+
+app.get("/health", (c) => {
+  return c.json({
+    ok: true,
+    service: "fairmark-api",
+    coingeckoMode: cg.getMode(),
+    session: getMarketSessionStatus(),
+    cache: cg.cacheStats(),
+    attribution: "Data by Coingecko API",
+  });
+});
+
+app.get("/api/markets", async (c) => {
+  const q = (c.req.query("q") || "").trim().toLowerCase();
+  const assetType = (c.req.query("type") || "all").toLowerCase();
+  try {
+    const markets = await cg.getRwaMarkets(80, 1);
+    const filtered = markets.filter((m) => {
+      if (assetType !== "all" && m.asset_type?.toLowerCase() !== assetType) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        m.name.toLowerCase().includes(q) ||
+        m.symbol.toLowerCase().includes(q) ||
+        m.id.toLowerCase().includes(q)
+      );
+    });
+
+    return c.json({
+      session: getMarketSessionStatus(),
+      coingeckoMode: cg.getMode(),
+      count: filtered.length,
+      markets: filtered.map((m) => ({
+        id: m.id,
+        symbol: m.symbol.toUpperCase(),
+        name: m.name,
+        assetType: m.asset_type,
+        image: m.image ?? null,
+        priceUsd: m.tokenized_market_data?.current_price ?? null,
+        marketCapUsd: m.tokenized_market_data?.market_cap ?? null,
+        volume24hUsd: m.tokenized_market_data?.total_volume ?? null,
+        change24hPct: m.tokenized_market_data?.price_change_percentage_24h ?? null,
+        lastUpdated: m.tokenized_market_data?.last_updated ?? null,
+      })),
+      attribution: "Data by Coingecko API",
+    });
+  } catch (err) {
+    return c.json(
+      { error: err instanceof Error ? err.message : "Failed to fetch RWA markets" },
+      502
+    );
+  }
+});
+
+async function buildRwaReconciliation(id: string) {
+  const [detail, derivatives, chart] = await Promise.all([
+    cg.getRwaDetail(id),
+    cg.getRwaDerivatives(id).catch(() => []),
+    cg.getRwaChart(id, 7),
+  ]);
+
+  const tokens = detail.tokens ?? [];
+  const solanaTokens = tokens.filter(
+    (t) => typeof t.platforms?.solana === "string" && t.platforms.solana.trim().length > 20
+  );
+  const solanaMints = solanaTokens.map((t) => t.platforms!.solana.trim());
+  const solanaCoinIds = solanaTokens.map((t) => t.id);
+
+  const [onchainByMint, perTokenMarkets] = await Promise.all([
+    cg.getSolanaMintOnchainMetrics(solanaMints),
+    cg.getCoinMarketsByIds(solanaCoinIds),
+  ]);
+
+  const enrichedTokens = tokens.map((t) => {
+    const mkt = perTokenMarkets[t.id];
+    if (!mkt) return t;
+    return {
+      ...t,
+      tokenized_market_data: {
+        current_price: mkt.current_price ?? t.tokenized_market_data?.current_price ?? null,
+        market_cap: mkt.market_cap ?? t.tokenized_market_data?.market_cap ?? null,
+        total_volume: mkt.total_volume ?? t.tokenized_market_data?.total_volume ?? null,
+        price_change_percentage_24h:
+          mkt.price_change_percentage_24h ??
+          t.tokenized_market_data?.price_change_percentage_24h ??
+          null,
+      },
+    };
+  });
+
+  const reconciliation = reconcileRwaMarket({
+    rwaName: detail.name,
+    rwaSymbol: detail.symbol,
+    aggregateTokenizedPriceUsd: detail.tokenized_market_data?.current_price ?? null,
+    derivatives,
+    tokens: enrichedTokens,
+    onchainByMint,
+  });
+
+  const img =
+    typeof detail.image === "string"
+      ? detail.image
+      : detail.image?.large ?? detail.image?.small ?? null;
+
+  return {
+    id: detail.id,
+    symbol: detail.symbol.toUpperCase(),
+    name: detail.name,
+    assetType: detail.asset_type,
+    image: img,
+    session: getMarketSessionStatus(),
+    coingeckoMode: cg.getMode(),
+    tokenizedSummary: {
+      currentPriceUsd: detail.tokenized_market_data?.current_price ?? null,
+      marketCapUsd: detail.tokenized_market_data?.market_cap ?? null,
+      volume24hUsd: detail.tokenized_market_data?.total_volume ?? null,
+      change24hPct: detail.tokenized_market_data?.price_change_percentage_24h ?? null,
+      lastUpdated: detail.tokenized_market_data?.last_updated ?? null,
+    },
+    reconciliation,
+    sparkline: chart.slice(-36).map(([ts, price]) => ({ ts, price })),
+    methodologyNote:
+      "Global Consensus Mark uses an OI-weighted trimmed median across healthy active CoinGecko derivative venues. Basis is recomputed directly from (mark - index) / index rather than displaying raw venue basis fields.",
+    attribution: "Data by Coingecko API",
+  };
+}
+
+app.get("/api/rwa/:id", async (c) => {
+  const id = c.req.param("id");
+  try {
+    const payload = await buildRwaReconciliation(id);
+    return c.json(payload);
+  } catch (err) {
+    return c.json(
+      { error: err instanceof Error ? err.message : `Failed to load RWA ${id}` },
+      502
+    );
+  }
+});
+
+app.get("/api/resolve", async (c) => {
+  const text = (c.req.query("text") || "").trim();
+  if (!text) {
+    return c.json({ error: "Missing text query parameter" }, 400);
+  }
+  try {
+    const catalog = await cg.getRwaList();
+    const resolved = resolveSharedTextToRwa(text, catalog);
+    return c.json({
+      ...resolved,
+      attribution: "Data by Coingecko API",
+    });
+  } catch (err) {
+    return c.json(
+      { error: err instanceof Error ? err.message : "Resolution failed" },
+      502
+    );
+  }
+});
+
+app.get("/api/widget/summary", async (c) => {
+  const rawIds = (c.req.query("ids") || FEATURED_WIDGET_IDS.join(","))
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean)
+    .slice(0, 4);
+
+  const items = await Promise.all(
+    rawIds.map(async (id) => {
+      try {
+        const data = await buildRwaReconciliation(id);
+        return {
+          id: data.id,
+          symbol: data.symbol,
+          name: data.name,
+          consensusMarkUsd: data.reconciliation.consensusMarkUsd,
+          dispersionPct: data.reconciliation.dispersionPct,
+          venueCount: data.reconciliation.healthyVenueCount,
+          bestMintSymbol: data.reconciliation.bestSolanaMint?.symbol ?? null,
+          bestMintIssuer: data.reconciliation.bestSolanaMint?.issuerName ?? null,
+          bestMintBps: data.reconciliation.bestSolanaMint?.bpsVsConsensus ?? null,
+          bestMintAddress: data.reconciliation.bestSolanaMint?.solanaMint ?? null,
+        };
+      } catch {
+        return null;
+      }
+    })
+  );
+
+  return c.json({
+    session: getMarketSessionStatus(),
+    updatedAt: new Date().toISOString(),
+    items: items.filter(Boolean),
+    attribution: "Data by Coingecko API",
+  });
+});
+
+app.get("/api/identity/:address", async (c) => {
+  const wallet = c.req.param("address");
+  const identity = await lookupSeekerIdentity(wallet);
+  return c.json(identity);
+});
+
+app.get("/api/wallet/:address/rwas", async (c) => {
+  const wallet = c.req.param("address");
+  const [walletData, identity] = await Promise.all([
+    cg.getSolanaWalletBalances(wallet),
+    lookupSeekerIdentity(wallet),
+  ]);
+
+  return c.json({
+    wallet,
+    identity,
+    coingeckoMode: cg.getMode(),
+    ...walletData,
+    attribution: "Data by Coingecko API",
+  });
+});
+
+const quoteQuerySchema = z.object({
+  inputMint: z.string().default(USDC_MINT),
+  outputMint: z.string().min(32),
+  amount: z.string().regex(/^\d+$/),
+  slippageBps: z.coerce.number().int().min(10).max(1500).default(100),
+});
+
+app.get("/api/swap/quote", async (c) => {
+  const parsed = quoteQuerySchema.safeParse({
+    inputMint: c.req.query("inputMint") || USDC_MINT,
+    outputMint: c.req.query("outputMint"),
+    amount: c.req.query("amount"),
+    slippageBps: c.req.query("slippageBps") || 100,
+  });
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.flatten() }, 400);
+  }
+  try {
+    const quote = await fetchJupiterQuote(parsed.data);
+    return c.json({
+      ...quote,
+      supportedPayMints: { SOL: SOL_MINT, USDC: USDC_MINT },
+    });
+  } catch (err) {
+    return c.json(
+      { error: err instanceof Error ? err.message : "Jupiter quote failed" },
+      502
+    );
+  }
+});
+
+const swapBuildSchema = z.object({
+  userPublicKey: z.string().min(32),
+  quoteResponse: z.record(z.unknown()),
+});
+
+app.post("/api/swap/build", async (c) => {
+  const body = await c.req.json().catch(() => null);
+  const parsed = swapBuildSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.flatten() }, 400);
+  }
+  try {
+    const tx = await buildJupiterSwapTx(parsed.data);
+    return c.json(tx);
+  } catch (err) {
+    return c.json(
+      { error: err instanceof Error ? err.message : "Swap build failed" },
+      502
+    );
+  }
+});
+
+const port = Number(process.env.PORT || 8789);
+serve({ fetch: app.fetch, port, hostname: "0.0.0.0" }, (info) => {
+  console.log(
+    `[fairmark-api] listening on http://0.0.0.0:${info.port} (coingecko=${cg.getMode()})`
+  );
+});

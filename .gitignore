@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.local
+.env.*.local
+dist/
+build/
+.expo/
+android/app/build/
+android/.gradle/
+*.keystore
+*.jks
+.DS_Store
+.agents/
+skills-lock.json
