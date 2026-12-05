@@ -3,15 +3,9 @@ import React, { useEffect } from 'react'
 import { BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import type { SeekerWalletAccount } from '@/components/seeker-wallet-provider'
 import { TokenAvatar } from '@/components/token-avatar'
+import { TradeReceipt } from '@/components/trade-receipt'
 import { colors, monoNum, radii } from '@/constants/theme'
-import {
-  computeSavingsUsd,
-  formatBps,
-  formatSecuritySummary,
-  formatUsd,
-  type RankedSolanaMint,
-  type SwapQuoteResponse,
-} from '@/lib/api'
+import { computeSavingsUsd, formatBps, formatUsd, type RankedSolanaMint, type SwapQuoteResponse } from '@/lib/api'
 
 export interface SwapPreset {
   label: string
@@ -73,8 +67,6 @@ export function TradeSheet(props: TradeSheetProps) {
   const canSwitchBest = Boolean(isOverpriced && bestMint && activeMint && bestMint.solanaMint !== activeMint.solanaMint)
   const savingsUsd = computeSavingsUsd(activeMint?.bpsVsConsensus, props.worstMintBps, preset.notionalUsd)
   const extraCostPer100 = computeSavingsUsd(bestMint?.bpsVsConsensus ?? 0, activeMint?.bpsVsConsensus, 100)
-  const impactPct = quoteData ? Number(quoteData.priceImpactPct) * 100 : null
-  const securitySummary = formatSecuritySummary(activeMint?.security)
 
   return (
     <View style={[StyleSheet.absoluteFill, styles.backdrop]}>
@@ -139,69 +131,17 @@ export function TradeSheet(props: TradeSheetProps) {
                 ))}
               </View>
 
-              <View style={styles.receiptBox}>
-                <View style={styles.line}>
-                  <Text style={styles.lineKey}>Jupiter Route</Text>
-                  <Text style={[styles.lineVal, monoNum]} numberOfLines={1}>
-                    {props.quoteLoading
-                      ? 'Fetching quote...'
-                      : quoteData
-                        ? quoteData.routeLabels.join(' → ') || 'Jupiter Direct'
-                        : 'Unavailable'}
-                  </Text>
-                </View>
-                <View style={styles.line}>
-                  <Text style={styles.lineKey}>Consensus Delta</Text>
-                  <Text style={[styles.lineVal, monoNum, { color: isOverpriced ? colors.crimson : colors.emerald }]}>
-                    {formatBps(activeMint.bpsVsConsensus)}
-                  </Text>
-                </View>
-                <View style={styles.line}>
-                  <Text style={styles.lineKey}>Price Impact</Text>
-                  <Text
-                    style={[
-                      styles.lineVal,
-                      monoNum,
-                      {
-                        color:
-                          impactPct !== null && impactPct > 2
-                            ? colors.crimson
-                            : impactPct !== null && impactPct > 1
-                              ? colors.amber
-                              : colors.text,
-                      },
-                    ]}
-                  >
-                    {impactPct !== null ? `${impactPct.toFixed(2)}%` : '—'}
-                  </Text>
-                </View>
-                <Pressable onPress={props.onCycleSlippage} style={styles.line}>
-                  <Text style={styles.lineKey}>Slippage Guard (tap)</Text>
-                  <Text style={[styles.lineVal, monoNum, { color: colors.cyan }]}>
-                    Auto {(props.slippageBps / 100).toFixed(1)}%
-                  </Text>
-                </Pressable>
-                {securitySummary ? (
-                  <View style={styles.line}>
-                    <Text style={styles.lineKey}>Token Safety</Text>
-                    <Text
-                      style={[
-                        styles.lineVal,
-                        monoNum,
-                        { color: activeMint.security?.freezeAuthorityActive ? colors.amber : colors.emerald },
-                      ]}
-                    >
-                      {securitySummary}
-                    </Text>
-                  </View>
-                ) : null}
-                {!isOverpriced && savingsUsd !== null && savingsUsd >= 0.05 ? (
-                  <View style={[styles.line, styles.savingsLine]}>
-                    <Text style={styles.savingsKey}>Est. Savings vs Worst Mint</Text>
-                    <Text style={[styles.savingsVal, monoNum]}>+{formatUsd(savingsUsd, 2)}</Text>
-                  </View>
-                ) : null}
-              </View>
+              <TradeReceipt
+                activeMint={activeMint}
+                payLabel={preset.label}
+                notionalUsd={preset.notionalUsd}
+                isOverpriced={isOverpriced}
+                slippageBps={props.slippageBps}
+                quoteLoading={props.quoteLoading}
+                quoteData={quoteData}
+                savingsUsd={savingsUsd}
+                onCycleSlippage={props.onCycleSlippage}
+              />
             </>
           ) : null}
 
@@ -349,25 +289,6 @@ const styles = StyleSheet.create({
   presetPillActive: { backgroundColor: colors.emeraldBg, borderColor: colors.emeraldBorder },
   presetText: { color: colors.textSecondary, fontSize: 12, fontWeight: '700' },
   presetTextActive: { color: colors.emerald, fontWeight: '800' },
-  receiptBox: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    padding: 14,
-    gap: 9,
-  },
-  line: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 },
-  lineKey: { color: colors.textSecondary, fontSize: 12, fontWeight: '600' },
-  lineVal: { color: colors.text, fontSize: 12, fontWeight: '800', flexShrink: 1, textAlign: 'right' },
-  savingsLine: {
-    borderTopWidth: 1,
-    borderTopColor: colors.borderSubtle,
-    paddingTop: 9,
-    marginTop: 2,
-  },
-  savingsKey: { color: colors.emerald, fontSize: 12, fontWeight: '800' },
-  savingsVal: { color: colors.emerald, fontSize: 13, fontWeight: '900' },
   stageBox: {
     backgroundColor: colors.emeraldBg,
     borderWidth: 1,

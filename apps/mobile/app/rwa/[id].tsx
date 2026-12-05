@@ -274,6 +274,10 @@ export default function RwaDetailScreen() {
               healthyVenueCount={rec.healthyVenueCount}
               minHealthyVenueUsd={rec.minHealthyVenueUsd}
               maxHealthyVenueUsd={rec.maxHealthyVenueUsd}
+              change24hPct={data.tokenizedSummary.change24hPct}
+              volume24hUsd={data.tokenizedSummary.volume24hUsd}
+              marketCapUsd={data.tokenizedSummary.marketCapUsd}
+              sparkline={data.sparkline}
               solanaMints={rec.solanaMints}
               symbolCollisions={rec.symbolCollisions}
               onHaptic={() => {
@@ -299,6 +303,7 @@ export default function RwaDetailScreen() {
                     rank={idx + 1}
                     selected={activeMint?.solanaMint === m.solanaMint}
                     savingsPer100={idx === 0 ? bestSavingsPer100 : null}
+                    maxLiquidityUsd={Math.max(0, ...rec.solanaMints.map((x) => x.liquidityUsd ?? 0)) || null}
                     onSelect={() => {
                       Haptics.selectionAsync().catch(() => {})
                       setSelectedMint(m)

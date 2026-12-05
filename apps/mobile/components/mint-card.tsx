@@ -8,6 +8,7 @@ export function MintCard({
   rank,
   selected,
   savingsPer100,
+  maxLiquidityUsd,
   onSelect,
   onCopyMint,
 }: {
@@ -15,6 +16,7 @@ export function MintCard({
   rank: number
   selected: boolean
   savingsPer100?: number | null
+  maxLiquidityUsd?: number | null
   onSelect: () => void
   onCopyMint?: (mint: RankedSolanaMint) => void
 }) {
@@ -42,6 +44,11 @@ export function MintCard({
         : gtInt >= 50
           ? colors.amberBg
           : colors.crimsonBg
+
+  const depthPct =
+    mint.liquidityUsd && maxLiquidityUsd && maxLiquidityUsd > 0
+      ? Math.max(4, Math.min(100, Math.round((mint.liquidityUsd / maxLiquidityUsd) * 100)))
+      : 0
 
   return (
     <Pressable
@@ -76,7 +83,11 @@ export function MintCard({
         </View>
       </View>
 
-      {sec && (sec.gtScore !== null || sec.freezeAuthorityActive !== null || sec.mintAuthorityActive !== null) ? (
+      {sec &&
+      (sec.gtScore !== null ||
+        sec.freezeAuthorityActive !== null ||
+        sec.mintAuthorityActive !== null ||
+        (sec.top10HolderPct !== null && sec.top10HolderPct >= 80)) ? (
         <View style={styles.safetyRow}>
           {sec.gtScore !== null ? (
             <Text style={[styles.safetyPill, monoNum, { color: gtColor, backgroundColor: gtBg }]}>
@@ -92,6 +103,13 @@ export function MintCard({
             <Text style={[styles.safetyPill, styles.safetyWarn]}>Mint Auth</Text>
           ) : sec.mintAuthorityActive === false ? (
             <Text style={[styles.safetyPill, styles.safetyOk]}>Mint Revoked</Text>
+          ) : null}
+          {sec.top10HolderPct !== null && sec.top10HolderPct >= 80 ? (
+            <Text
+              style={[styles.safetyPill, monoNum, sec.top10HolderPct >= 90 ? styles.safetyDanger : styles.safetyWarn]}
+            >
+              Top10 {Math.round(sec.top10HolderPct)}%
+            </Text>
           ) : null}
           {sec.holdersCount !== null ? (
             <Text style={[styles.holdersText, monoNum]}>{sec.holdersCount.toLocaleString()} holders</Text>
@@ -120,6 +138,16 @@ export function MintCard({
               : 'No 24h DEX vol'}
         </Text>
       </View>
+      {depthPct > 0 ? (
+        <View style={styles.depthTrack}>
+          <View
+            style={[
+              styles.depthFill,
+              { width: `${depthPct}%`, backgroundColor: isBest ? colors.emerald : colors.cyan },
+            ]}
+          />
+        </View>
+      ) : null}
     </Pressable>
   )
 }
@@ -183,7 +211,15 @@ const styles = StyleSheet.create({
   },
   safetyOk: { color: colors.emerald, backgroundColor: colors.emeraldBg },
   safetyWarn: { color: colors.amber, backgroundColor: colors.amberBg },
+  safetyDanger: { color: colors.crimson, backgroundColor: colors.crimsonBg },
   holdersText: { color: colors.textMuted, fontSize: 10, fontWeight: '600', marginLeft: 'auto' },
+  depthTrack: {
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: colors.surfaceElevated,
+    overflow: 'hidden',
+  },
+  depthFill: { height: 3, borderRadius: 2, opacity: 0.78 },
   mintFooter: {
     flexDirection: 'row',
     alignItems: 'center',

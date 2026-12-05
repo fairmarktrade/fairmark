@@ -38,6 +38,14 @@ const ASSET_FILTERS = [
   { id: 'commodity', label: 'Commodities' },
 ]
 
+const SORT_MODES = [
+  { id: 'vol', label: 'Vol ▾' },
+  { id: 'cap', label: 'Cap ▾' },
+  { id: 'movers', label: '24h ▾' },
+] as const
+
+type SortMode = (typeof SORT_MODES)[number]['id']
+
 export default function HomeScreen() {
   const router = useRouter()
   const { account, connect, disconnect } = useSeekerWallet()
@@ -47,6 +55,8 @@ export default function HomeScreen() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [assetType, setAssetType] = useState('all')
+  const [sortIdx, setSortIdx] = useState(0)
+  const sortMode: SortMode = SORT_MODES[sortIdx].id
   const [clipboardHit, setClipboardHit] = useState<{ text: string; rwaId: string; symbol: string } | null>(null)
   const [pinned, setPinned] = useState<string[]>(['nvidia', 'tesla', 'gold'])
   const [alerts, setAlerts] = useState<SpreadAlertRule[]>([])
@@ -181,18 +191,31 @@ export default function HomeScreen() {
             ) : null}
 
             <View style={styles.filterRow}>
-              {ASSET_FILTERS.map((f) => (
-                <Pressable
-                  key={f.id}
-                  onPress={() => {
-                    Haptics.selectionAsync().catch(() => {})
-                    setAssetType(f.id)
-                  }}
-                  style={[styles.filterPill, assetType === f.id && styles.filterPillActive]}
-                >
-                  <Text style={[styles.filterText, assetType === f.id && styles.filterTextActive]}>{f.label}</Text>
-                </Pressable>
-              ))}
+              <View style={styles.filterGroup}>
+                {ASSET_FILTERS.map((f) => (
+                  <Pressable
+                    key={f.id}
+                    onPress={() => {
+                      Haptics.selectionAsync().catch(() => {})
+                      setAssetType(f.id)
+                    }}
+                    style={[styles.filterPill, assetType === f.id && styles.filterPillActive]}
+                  >
+                    <Text style={[styles.filterText, assetType === f.id && styles.filterTextActive]}>{f.label}</Text>
+                  </Pressable>
+                ))}
+              </View>
+              <Pressable
+                onPress={() => {
+                  Haptics.selectionAsync().catch(() => {})
+                  setSortIdx((prev) => (prev + 1) % SORT_MODES.length)
+                }}
+                accessibilityRole="button"
+                accessibilityLabel="Cycle market sort order"
+                style={styles.sortPill}
+              >
+                <Text style={styles.sortText}>{SORT_MODES[sortIdx].label}</Text>
+              </Pressable>
             </View>
           </View>
 
@@ -213,7 +236,11 @@ export default function HomeScreen() {
             </View>
           ) : (
             <FlatList
-              data={marketsQuery.data?.markets ?? []}
+              data={[...(marketsQuery.data?.markets ?? [])].sort((a, b) => {
+                if (sortMode === 'cap') return (b.marketCapUsd ?? 0) - (a.marketCapUsd ?? 0)
+                if (sortMode === 'movers') return Math.abs(b.change24hPct ?? 0) - Math.abs(a.change24hPct ?? 0)
+                return (b.volume24hUsd ?? 0) - (a.volume24hUsd ?? 0)
+              })}
               keyExtractor={(item) => item.id}
               ListHeaderComponent={
                 !search.trim() && assetType === 'all' ? (
@@ -322,9 +349,10 @@ const styles = StyleSheet.create({
   },
   clipboardTitle: { color: colors.cyan, fontSize: 11, fontWeight: '800', letterSpacing: 0.5 },
   clipboardSub: { color: colors.text, fontSize: 12, fontWeight: '600' },
-  filterRow: { flexDirection: 'row', gap: 6 },
+  filterRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
+  filterGroup: { flexDirection: 'row', gap: 5, flexShrink: 1 },
   filterPill: {
-    paddingHorizontal: 13,
+    paddingHorizontal: 11,
     paddingVertical: 7,
     borderRadius: radii.pill,
     backgroundColor: colors.surface,
@@ -332,7 +360,16 @@ const styles = StyleSheet.create({
   filterPillActive: { backgroundColor: colors.emeraldBg },
   filterText: { color: colors.textSecondary, fontSize: 12, fontWeight: '700' },
   filterTextActive: { color: colors.emerald, fontWeight: '800' },
-  listContent: { paddingHorizontal: 16, paddingBottom: 16, gap: 8 },
+  sortPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: radii.pill,
+    backgroundColor: colors.surfaceElevated,
+    borderWidth: 1,
+    borderColor: colors.hairline,
+  },
+  sortText: { color: colors.text, fontSize: 11, fontWeight: '800' },
+  listContent: { paddingBottom: 16 },
   errorBox: {
     margin: 16,
     padding: 18,

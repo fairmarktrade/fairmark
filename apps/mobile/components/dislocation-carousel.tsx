@@ -71,7 +71,14 @@ export function DislocationCarousel({
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 8, marginBottom: 14 },
+  wrap: {
+    gap: 8,
+    marginBottom: 10,
+    paddingHorizontal: 16,
+    paddingBottom: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.hairline,
+  },
   headerRow: {
     flexDirection: 'row',
     alignItems: 'center',

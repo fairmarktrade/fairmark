@@ -67,16 +67,19 @@ describe('MintCard', () => {
         mintAuthorityActive: false,
         freezeAuthorityActive: true,
         holdersCount: 14250,
-        top10HolderPct: 28.5,
+        top10HolderPct: 92.4,
         imageUrl: null,
       },
     }
 
-    const screen = await render(<MintCard mint={securedMint} rank={1} selected onSelect={vi.fn()} />)
+    const screen = await render(
+      <MintCard mint={securedMint} rank={1} selected maxLiquidityUsd={3_800_000} onSelect={vi.fn()} />,
+    )
 
     expect(screen.getByText('GT 91')).toBeTruthy()
     expect(screen.getByText('Freeze Auth')).toBeTruthy()
     expect(screen.getByText('Mint Revoked')).toBeTruthy()
+    expect(screen.getByText('Top10 92%')).toBeTruthy()
     expect(screen.getByText('14,250 holders')).toBeTruthy()
   })
 })

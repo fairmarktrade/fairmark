@@ -15,7 +15,7 @@ export function MarketRow({ item, isPinned, onPress }: { item: RwaMarketRow; isP
       accessibilityLabel={`Compare Solana mints for ${item.symbol}`}
       style={({ pressed }) => [styles.marketCard, pressed && styles.cardPressed]}
     >
-      <TokenAvatar uri={item.image} symbol={item.symbol} size={38} />
+      <TokenAvatar uri={item.image} symbol={item.symbol} size={40} />
 
       <View style={styles.cardLeft}>
         <View style={styles.symbolRow}>
@@ -55,15 +55,14 @@ const styles = StyleSheet.create({
   marketCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    borderRadius: radii.md,
-    paddingHorizontal: 14,
-    paddingVertical: 13,
+    backgroundColor: colors.bg,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.hairline,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
     gap: 12,
   },
-  cardPressed: { backgroundColor: colors.surfaceElevated, transform: [{ scale: 0.992 }] },
+  cardPressed: { backgroundColor: colors.surface },
   cardLeft: { flex: 1, gap: 2 },
   cardRight: { alignItems: 'flex-end', justifyContent: 'center', gap: 5 },
   symbolRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },

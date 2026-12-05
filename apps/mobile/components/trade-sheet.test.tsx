@@ -123,6 +123,9 @@ describe('TradeSheet', () => {
     )
 
     expect(screen.queryByText('OVERPRICED / THIN MINT GUARDRAIL')).toBeNull()
+    expect(screen.getByText('YOU PAY')).toBeTruthy()
+    expect(screen.getByText('EST. RECEIVE')).toBeTruthy()
+    expect(screen.getByText('≈ 0.3737 NVDAX')).toBeTruthy()
     expect(screen.getByText('Est. Savings vs Worst Mint')).toBeTruthy()
     expect(screen.getByText('+$1.88')).toBeTruthy()
     expect(screen.getByText('Token Safety')).toBeTruthy()

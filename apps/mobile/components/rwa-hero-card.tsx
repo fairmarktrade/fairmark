@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Sparkline } from '@/components/sparkline'
 import { SpreadRuler } from '@/components/spread-ruler'
 import { TokenAvatar } from '@/components/token-avatar'
 import { colors, monoNum, radii } from '@/constants/theme'
@@ -15,6 +16,10 @@ interface RwaHeroCardProps {
   healthyVenueCount: number
   minHealthyVenueUsd: number | null
   maxHealthyVenueUsd: number | null
+  change24hPct?: number | null
+  volume24hUsd?: number | null
+  marketCapUsd?: number | null
+  sparkline?: { ts: number; price: number }[]
   solanaMints: RankedSolanaMint[]
   symbolCollisions: { symbol: string; count: number; issuers: string[] }[]
   onHaptic?: () => void
@@ -37,13 +42,15 @@ export function RwaHeroCard(props: RwaHeroCardProps) {
   } = props
   const [collisionExpanded, setCollisionExpanded] = useState(false)
   const isGap = session.phase === 'WEEKEND_GAP' || session.phase === 'DAILY_PAUSE'
+  const chg = props.change24hPct
+  const chgUp = (chg ?? 0) >= 0
 
   return (
     <>
       <View style={styles.heroCard}>
         <View style={styles.heroHeaderRow}>
           <View style={styles.assetTitle}>
-            <TokenAvatar uri={image} symbol={symbol} size={34} />
+            <TokenAvatar uri={image} symbol={symbol} size={36} />
             <View style={styles.flex}>
               <Text style={styles.heroKicker}>GLOBAL CONSENSUS MARK</Text>
               <Text style={styles.assetName} numberOfLines={1}>
@@ -60,10 +67,39 @@ export function RwaHeroCard(props: RwaHeroCardProps) {
         </View>
 
         <View style={styles.priceRow}>
-          <Text style={[styles.heroPrice, monoNum]}>{formatUsd(consensusMarkUsd, 2)}</Text>
-          <View style={styles.spreadChip}>
-            <Text style={[styles.spreadVal, monoNum]}>{dispersionPct.toFixed(2)}% SPREAD</Text>
-            <Text style={styles.spreadSub}>{healthyVenueCount} venues</Text>
+          <View style={styles.priceLeft}>
+            <Text style={[styles.heroPrice, monoNum]}>{formatUsd(consensusMarkUsd, 2)}</Text>
+            {chg !== null && chg !== undefined ? (
+              <Text style={[styles.deltaText, monoNum, { color: chgUp ? colors.emerald : colors.crimson }]}>
+                {chgUp ? '↗ +' : '↘ '}
+                {chg.toFixed(2)}% (24h)
+              </Text>
+            ) : null}
+          </View>
+          {props.sparkline && props.sparkline.length >= 2 ? (
+            <View style={styles.sparkWrap}>
+              <Sparkline points={props.sparkline} height={36} />
+              <Text style={styles.sparkLabel}>7D TREND</Text>
+            </View>
+          ) : null}
+        </View>
+
+        <View style={styles.kpiStrip}>
+          <View style={styles.kpiCell}>
+            <Text style={styles.kpiKey}>VENUES</Text>
+            <Text style={[styles.kpiVal, monoNum]}>{healthyVenueCount}</Text>
+          </View>
+          <View style={styles.kpiCell}>
+            <Text style={styles.kpiKey}>SPREAD</Text>
+            <Text style={[styles.kpiVal, monoNum, { color: colors.amber }]}>{dispersionPct.toFixed(2)}%</Text>
+          </View>
+          <View style={styles.kpiCell}>
+            <Text style={styles.kpiKey}>24H VOL</Text>
+            <Text style={[styles.kpiVal, monoNum]}>{formatUsd(props.volume24hUsd, 0)}</Text>
+          </View>
+          <View style={styles.kpiCell}>
+            <Text style={styles.kpiKey}>MKT CAP</Text>
+            <Text style={[styles.kpiVal, monoNum]}>{formatUsd(props.marketCapUsd, 0)}</Text>
           </View>
         </View>
 
@@ -128,17 +164,23 @@ const styles = StyleSheet.create({
   sessionChipGap: { backgroundColor: colors.amberBg },
   dot: { width: 6, height: 6, borderRadius: 3 },
   sessionText: { fontSize: 10, fontWeight: '800', letterSpacing: 0.4 },
-  priceRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12 },
-  heroPrice: { color: colors.text, fontSize: 34, fontWeight: '900', letterSpacing: -1 },
-  spreadChip: {
+  priceRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12 },
+  priceLeft: { gap: 3 },
+  heroPrice: { color: colors.text, fontSize: 36, fontWeight: '900', letterSpacing: -1.1 },
+  deltaText: { fontSize: 12, fontWeight: '800' },
+  sparkWrap: { width: 112, alignItems: 'flex-end', gap: 2 },
+  sparkLabel: { color: colors.textMuted, fontSize: 9, fontWeight: '800', letterSpacing: 0.6 },
+  kpiStrip: {
+    flexDirection: 'row',
     backgroundColor: colors.surfaceElevated,
     borderRadius: radii.sm,
+    paddingVertical: 8,
     paddingHorizontal: 10,
-    paddingVertical: 6,
-    alignItems: 'flex-end',
+    gap: 6,
   },
-  spreadVal: { color: colors.amber, fontSize: 12, fontWeight: '900' },
-  spreadSub: { color: colors.textMuted, fontSize: 10, fontWeight: '600' },
+  kpiCell: { flex: 1, gap: 2 },
+  kpiKey: { color: colors.textMuted, fontSize: 9, fontWeight: '800', letterSpacing: 0.5 },
+  kpiVal: { color: colors.text, fontSize: 12, fontWeight: '800' },
   collisionBar: {
     backgroundColor: colors.amberBg,
     borderWidth: 1,
