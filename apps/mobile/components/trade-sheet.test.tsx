@@ -1,19 +1,10 @@
 import { fireEvent, render } from '@testing-library/react-native'
-import { Pressable, Text } from 'react-native'
 import { describe, expect, it, vi } from 'vitest'
 import { TradeSheet, type SwapPreset } from '@/components/trade-sheet'
 import type { RankedSolanaMint } from '@/lib/api'
 
 vi.mock('expo-web-browser', () => ({
   openBrowserAsync: vi.fn(),
-}))
-
-vi.mock('@solana-mobile/seeker-connect-react-native', () => ({
-  SeekerConnectButton: ({ onPress }: { onPress?: () => void }) => (
-    <Pressable onPress={onPress}>
-      <Text>Connect with Seeker</Text>
-    </Pressable>
-  ),
 }))
 
 const presets: SwapPreset[] = [{ label: '$50 USDC', notionalUsd: 50, payMint: 'usdc', rawAmount: '50000000' }]

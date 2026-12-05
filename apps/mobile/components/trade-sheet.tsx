@@ -1,7 +1,6 @@
-import { SeekerConnectButton } from '@solana-mobile/seeker-connect-react-native'
 import * as WebBrowser from 'expo-web-browser'
-import React from 'react'
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import React, { useEffect } from 'react'
+import { BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import type { SeekerWalletAccount } from '@/components/seeker-wallet-provider'
 import { TokenAvatar } from '@/components/token-avatar'
 import { colors, monoNum, radii } from '@/constants/theme'
@@ -55,6 +54,18 @@ interface TradeSheetProps {
 
 export function TradeSheet(props: TradeSheetProps) {
   const { activeMint, bestMint, presets, selectedPresetIdx, quoteData, txStage, isDevnet, clusterLabel } = props
+  const { visible, onClose } = props
+  useEffect(() => {
+    if (!visible) return
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      onClose()
+      return true
+    })
+    return () => sub.remove()
+  }, [visible, onClose])
+
+  if (!visible) return null
+
   const preset = presets[selectedPresetIdx]
   const txBusy = txStage === 'signing' || txStage === 'confirming'
   const isOverpriced =
@@ -66,207 +77,207 @@ export function TradeSheet(props: TradeSheetProps) {
   const securitySummary = formatSecuritySummary(activeMint?.security)
 
   return (
-    <Modal visible={props.visible} transparent animationType="slide" onRequestClose={props.onClose}>
-      <View style={styles.backdrop}>
-        <Pressable style={styles.dismissArea} onPress={props.onClose} />
-        <View style={styles.sheet}>
-          <View style={styles.handle} />
+    <View style={[StyleSheet.absoluteFillObject, styles.backdrop]}>
+      <Pressable style={styles.dismissArea} onPress={onClose} />
+      <View style={styles.sheet}>
+        <View style={styles.handle} />
 
-          <View style={styles.header}>
-            <TokenAvatar uri={props.image} symbol={activeMint?.symbol ?? props.symbol} size={36} />
-            <View style={styles.headerTitleCol}>
-              <Text style={styles.title}>
-                {activeMint ? `${activeMint.symbol} · ${activeMint.issuerName}` : props.symbol}
-              </Text>
-              <Text style={[styles.subAddr, monoNum]}>
-                {activeMint
-                  ? `${activeMint.solanaMint.slice(0, 8)}…${activeMint.solanaMint.slice(-6)}`
-                  : 'Memo Attestation'}
-              </Text>
-            </View>
-            <Pressable onPress={props.onToggleCluster} style={styles.clusterPill}>
-              <Text style={styles.clusterPillText}>{clusterLabel} ▾</Text>
-            </Pressable>
-            <Pressable onPress={props.onClose} accessibilityLabel="Close trade sheet" style={styles.closeBtn}>
-              <Text style={styles.closeText}>✕</Text>
-            </Pressable>
+        <View style={styles.header}>
+          <TokenAvatar uri={props.image} symbol={activeMint?.symbol ?? props.symbol} size={36} />
+          <View style={styles.headerTitleCol}>
+            <Text style={styles.title}>
+              {activeMint ? `${activeMint.symbol} · ${activeMint.issuerName}` : props.symbol}
+            </Text>
+            <Text style={[styles.subAddr, monoNum]}>
+              {activeMint
+                ? `${activeMint.solanaMint.slice(0, 8)}…${activeMint.solanaMint.slice(-6)}`
+                : 'Memo Attestation'}
+            </Text>
           </View>
+          <Pressable onPress={props.onToggleCluster} style={styles.clusterPill}>
+            <Text style={styles.clusterPillText}>{clusterLabel} ▾</Text>
+          </Pressable>
+          <Pressable onPress={props.onClose} accessibilityLabel="Close trade sheet" style={styles.closeBtn}>
+            <Text style={styles.closeText}>✕</Text>
+          </Pressable>
+        </View>
 
-          <ScrollView contentContainerStyle={styles.body} bounces={false}>
-            {isOverpriced && activeMint ? (
-              <View style={styles.guardrail}>
-                <Text style={styles.guardTitle}>OVERPRICED / THIN MINT GUARDRAIL</Text>
-                <Text style={styles.guardBody}>
-                  {activeMint.issuerName} {activeMint.symbol} trades {formatBps(activeMint.bpsVsConsensus)} vs global
-                  consensus
-                  {extraCostPer100 && extraCostPer100 > 0
-                    ? ` (~${formatUsd(extraCostPer100, 2)} extra cost per $100).`
-                    : '.'}
-                </Text>
-                {canSwitchBest && bestMint ? (
-                  <Pressable onPress={props.onSwitchToBestMint} style={styles.switchBestBtn}>
-                    <Text style={styles.switchBestText}>
-                      Switch to #1 {bestMint.symbol} ({formatBps(bestMint.bpsVsConsensus)})
+        <ScrollView contentContainerStyle={styles.body} bounces={false}>
+          {isOverpriced && activeMint ? (
+            <View style={styles.guardrail}>
+              <Text style={styles.guardTitle}>OVERPRICED / THIN MINT GUARDRAIL</Text>
+              <Text style={styles.guardBody}>
+                {activeMint.issuerName} {activeMint.symbol} trades {formatBps(activeMint.bpsVsConsensus)} vs global
+                consensus
+                {extraCostPer100 && extraCostPer100 > 0
+                  ? ` (~${formatUsd(extraCostPer100, 2)} extra cost per $100).`
+                  : '.'}
+              </Text>
+              {canSwitchBest && bestMint ? (
+                <Pressable onPress={props.onSwitchToBestMint} style={styles.switchBestBtn}>
+                  <Text style={styles.switchBestText}>
+                    Switch to #1 {bestMint.symbol} ({formatBps(bestMint.bpsVsConsensus)})
+                  </Text>
+                </Pressable>
+              ) : null}
+            </View>
+          ) : null}
+
+          {!isDevnet && activeMint ? (
+            <>
+              <View style={styles.presetRow}>
+                {presets.map((p, idx) => (
+                  <Pressable
+                    key={p.label}
+                    onPress={() => props.onSelectPreset(idx)}
+                    style={[styles.presetPill, selectedPresetIdx === idx && styles.presetPillActive]}
+                  >
+                    <Text style={[styles.presetText, selectedPresetIdx === idx && styles.presetTextActive]}>
+                      {p.label}
                     </Text>
                   </Pressable>
-                ) : null}
+                ))}
               </View>
-            ) : null}
 
-            {!isDevnet && activeMint ? (
-              <>
-                <View style={styles.presetRow}>
-                  {presets.map((p, idx) => (
-                    <Pressable
-                      key={p.label}
-                      onPress={() => props.onSelectPreset(idx)}
-                      style={[styles.presetPill, selectedPresetIdx === idx && styles.presetPillActive]}
-                    >
-                      <Text style={[styles.presetText, selectedPresetIdx === idx && styles.presetTextActive]}>
-                        {p.label}
-                      </Text>
-                    </Pressable>
-                  ))}
+              <View style={styles.receiptBox}>
+                <View style={styles.line}>
+                  <Text style={styles.lineKey}>Jupiter Route</Text>
+                  <Text style={[styles.lineVal, monoNum]} numberOfLines={1}>
+                    {props.quoteLoading
+                      ? 'Fetching quote...'
+                      : quoteData
+                        ? quoteData.routeLabels.join(' → ') || 'Jupiter Direct'
+                        : 'Unavailable'}
+                  </Text>
                 </View>
-
-                <View style={styles.receiptBox}>
+                <View style={styles.line}>
+                  <Text style={styles.lineKey}>Consensus Delta</Text>
+                  <Text style={[styles.lineVal, monoNum, { color: isOverpriced ? colors.crimson : colors.emerald }]}>
+                    {formatBps(activeMint.bpsVsConsensus)}
+                  </Text>
+                </View>
+                <View style={styles.line}>
+                  <Text style={styles.lineKey}>Price Impact</Text>
+                  <Text
+                    style={[
+                      styles.lineVal,
+                      monoNum,
+                      {
+                        color:
+                          impactPct !== null && impactPct > 2
+                            ? colors.crimson
+                            : impactPct !== null && impactPct > 1
+                              ? colors.amber
+                              : colors.text,
+                      },
+                    ]}
+                  >
+                    {impactPct !== null ? `${impactPct.toFixed(2)}%` : '—'}
+                  </Text>
+                </View>
+                <Pressable onPress={props.onCycleSlippage} style={styles.line}>
+                  <Text style={styles.lineKey}>Slippage Guard (tap)</Text>
+                  <Text style={[styles.lineVal, monoNum, { color: colors.cyan }]}>
+                    Auto {(props.slippageBps / 100).toFixed(1)}%
+                  </Text>
+                </Pressable>
+                {securitySummary ? (
                   <View style={styles.line}>
-                    <Text style={styles.lineKey}>Jupiter Route</Text>
-                    <Text style={[styles.lineVal, monoNum]} numberOfLines={1}>
-                      {props.quoteLoading
-                        ? 'Fetching quote...'
-                        : quoteData
-                          ? quoteData.routeLabels.join(' → ') || 'Jupiter Direct'
-                          : 'Unavailable'}
-                    </Text>
-                  </View>
-                  <View style={styles.line}>
-                    <Text style={styles.lineKey}>Consensus Delta</Text>
-                    <Text style={[styles.lineVal, monoNum, { color: isOverpriced ? colors.crimson : colors.emerald }]}>
-                      {formatBps(activeMint.bpsVsConsensus)}
-                    </Text>
-                  </View>
-                  <View style={styles.line}>
-                    <Text style={styles.lineKey}>Price Impact</Text>
+                    <Text style={styles.lineKey}>Token Safety</Text>
                     <Text
                       style={[
                         styles.lineVal,
                         monoNum,
-                        {
-                          color:
-                            impactPct !== null && impactPct > 2
-                              ? colors.crimson
-                              : impactPct !== null && impactPct > 1
-                                ? colors.amber
-                                : colors.text,
-                        },
+                        { color: activeMint.security?.freezeAuthorityActive ? colors.amber : colors.emerald },
                       ]}
                     >
-                      {impactPct !== null ? `${impactPct.toFixed(2)}%` : '—'}
+                      {securitySummary}
                     </Text>
                   </View>
-                  <Pressable onPress={props.onCycleSlippage} style={styles.line}>
-                    <Text style={styles.lineKey}>Slippage Guard (tap)</Text>
-                    <Text style={[styles.lineVal, monoNum, { color: colors.cyan }]}>
-                      Auto {(props.slippageBps / 100).toFixed(1)}%
-                    </Text>
-                  </Pressable>
-                  {securitySummary ? (
-                    <View style={styles.line}>
-                      <Text style={styles.lineKey}>Token Safety</Text>
-                      <Text
-                        style={[
-                          styles.lineVal,
-                          monoNum,
-                          { color: activeMint.security?.freezeAuthorityActive ? colors.amber : colors.emerald },
-                        ]}
-                      >
-                        {securitySummary}
-                      </Text>
-                    </View>
-                  ) : null}
-                  {savingsUsd !== null && savingsUsd >= 0.05 ? (
-                    <View style={[styles.line, styles.savingsLine]}>
-                      <Text style={styles.savingsKey}>Est. Savings vs Worst Mint</Text>
-                      <Text style={[styles.savingsVal, monoNum]}>+{formatUsd(savingsUsd, 2)}</Text>
-                    </View>
-                  ) : null}
-                </View>
-              </>
-            ) : null}
-
-            {txStage !== 'idle' ? (
-              <View style={[styles.stageBox, txStage === 'error' && styles.stageError]}>
-                <Text style={[styles.stageTitle, txStage === 'error' && { color: colors.crimson }]}>
-                  {txStage === 'signing'
-                    ? 'Step 1/2 · Approve in Seeker Seed Vault...'
-                    : txStage === 'confirming'
-                      ? 'Step 2/2 · Confirming on Solana...'
-                      : txStage === 'confirmed'
-                        ? 'Confirmed on Solana'
-                        : 'Transaction Not Completed'}
-                </Text>
-                {props.txError ? <Text style={styles.stageSub}>{props.txError}</Text> : null}
-                {txStage === 'confirmed' && props.lastTxSig ? (
-                  <Pressable
-                    onPress={() => WebBrowser.openBrowserAsync(props.getExplorerUrl(`tx/${props.lastTxSig}`))}
-                    style={styles.explorerBtn}
-                  >
-                    <Text style={[styles.explorerText, monoNum]}>{props.lastTxSig.slice(0, 16)}… View Explorer ↗</Text>
-                  </Pressable>
+                ) : null}
+                {savingsUsd !== null && savingsUsd >= 0.05 ? (
+                  <View style={[styles.line, styles.savingsLine]}>
+                    <Text style={styles.savingsKey}>Est. Savings vs Worst Mint</Text>
+                    <Text style={[styles.savingsVal, monoNum]}>+{formatUsd(savingsUsd, 2)}</Text>
+                  </View>
                 ) : null}
               </View>
-            ) : null}
+            </>
+          ) : null}
 
-            {!props.account ? (
-              <SeekerConnectButton onPress={props.onConnect} style={{ height: 56, width: '100%' }} />
-            ) : (
-              <View style={styles.actionStack}>
-                {!isDevnet && activeMint ? (
-                  <Pressable
-                    onPress={props.onJupiterSwap}
-                    disabled={txBusy || !quoteData}
-                    style={[
-                      styles.primaryPill,
-                      isOverpriced && styles.primaryPillRisk,
-                      (txBusy || !quoteData) && { opacity: 0.45 },
-                    ]}
-                  >
-                    <Text style={styles.primaryText}>
-                      {txBusy ? 'Waiting for Seed Vault...' : `Confirm ${preset.label} → ${activeMint.symbol}`}
-                    </Text>
-                  </Pressable>
-                ) : null}
-
+          {txStage !== 'idle' ? (
+            <View style={[styles.stageBox, txStage === 'error' && styles.stageError]}>
+              <Text style={[styles.stageTitle, txStage === 'error' && { color: colors.crimson }]}>
+                {txStage === 'signing'
+                  ? 'Step 1/2 · Approve in Seeker Seed Vault...'
+                  : txStage === 'confirming'
+                    ? 'Step 2/2 · Confirming on Solana...'
+                    : txStage === 'confirmed'
+                      ? 'Confirmed on Solana'
+                      : 'Transaction Not Completed'}
+              </Text>
+              {props.txError ? <Text style={styles.stageSub}>{props.txError}</Text> : null}
+              {txStage === 'confirmed' && props.lastTxSig ? (
                 <Pressable
-                  onPress={props.onAttest}
-                  disabled={txBusy}
-                  style={[isDevnet ? styles.primaryPill : styles.ghostPill, txBusy && { opacity: 0.45 }]}
+                  onPress={() => WebBrowser.openBrowserAsync(props.getExplorerUrl(`tx/${props.lastTxSig}`))}
+                  style={styles.explorerBtn}
                 >
-                  <Text style={isDevnet ? styles.primaryText : styles.ghostText}>
-                    {txBusy ? 'Confirming Proof...' : `Stamp Consensus Proof On-Chain (${clusterLabel})`}
+                  <Text style={[styles.explorerText, monoNum]}>{props.lastTxSig.slice(0, 16)}… View Explorer ↗</Text>
+                </Pressable>
+              ) : null}
+            </View>
+          ) : null}
+
+          {!props.account ? (
+            <Pressable onPress={props.onConnect} style={styles.primaryPill}>
+              <Text style={styles.primaryText}>Connect Seeker Wallet to Trade</Text>
+            </Pressable>
+          ) : (
+            <View style={styles.actionStack}>
+              {!isDevnet && activeMint ? (
+                <Pressable
+                  onPress={props.onJupiterSwap}
+                  disabled={txBusy || !quoteData}
+                  style={[
+                    styles.primaryPill,
+                    isOverpriced && styles.primaryPillRisk,
+                    (txBusy || !quoteData) && { opacity: 0.45 },
+                  ]}
+                >
+                  <Text style={styles.primaryText}>
+                    {txBusy ? 'Waiting for Seed Vault...' : `Confirm ${preset.label} → ${activeMint.symbol}`}
                   </Text>
                 </Pressable>
+              ) : null}
 
-                {isDevnet ? (
-                  <Pressable onPress={props.onDevnetAirdrop} disabled={txBusy} style={styles.ghostPill}>
-                    <Text style={styles.ghostText}>Request 1 Devnet SOL Faucet</Text>
-                  </Pressable>
-                ) : null}
-              </View>
-            )}
-            <Text style={styles.disclaimer}>
-              Data by Coingecko API · Mint rankings, savings & guardrails computed by FairMark.
-            </Text>
-          </ScrollView>
-        </View>
+              <Pressable
+                onPress={props.onAttest}
+                disabled={txBusy}
+                style={[isDevnet ? styles.primaryPill : styles.ghostPill, txBusy && { opacity: 0.45 }]}
+              >
+                <Text style={isDevnet ? styles.primaryText : styles.ghostText}>
+                  {txBusy ? 'Confirming Proof...' : `Stamp Consensus Proof On-Chain (${clusterLabel})`}
+                </Text>
+              </Pressable>
+
+              {isDevnet ? (
+                <Pressable onPress={props.onDevnetAirdrop} disabled={txBusy} style={styles.ghostPill}>
+                  <Text style={styles.ghostText}>Request 1 Devnet SOL Faucet</Text>
+                </Pressable>
+              ) : null}
+            </View>
+          )}
+          <Text style={styles.disclaimer}>
+            Data by Coingecko API · Mint rankings, savings & guardrails computed by FairMark.
+          </Text>
+        </ScrollView>
       </View>
-    </Modal>
+    </View>
   )
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: colors.scrim, justifyContent: 'flex-end' },
+  backdrop: { backgroundColor: colors.scrim, justifyContent: 'flex-end', zIndex: 50, elevation: 20 },
   dismissArea: { flex: 1 },
   sheet: {
     backgroundColor: colors.surfaceElevated,

@@ -31,20 +31,15 @@ export function MintCard({
 
   const selectedStyle = selected ? (isThin ? styles.mintCardSelectedRisk : styles.mintCardSelected) : undefined
   const sec = mint.security
+  const gtInt = sec?.gtScore != null ? Math.round(sec.gtScore) : null
   const gtColor =
-    sec?.gtScore == null
-      ? colors.textSecondary
-      : sec.gtScore >= 75
-        ? colors.emerald
-        : sec.gtScore >= 50
-          ? colors.amber
-          : colors.crimson
+    gtInt == null ? colors.textSecondary : gtInt >= 75 ? colors.emerald : gtInt >= 50 ? colors.amber : colors.crimson
   const gtBg =
-    sec?.gtScore == null
+    gtInt == null
       ? colors.surfaceElevated
-      : sec.gtScore >= 75
+      : gtInt >= 75
         ? colors.emeraldBg
-        : sec.gtScore >= 50
+        : gtInt >= 50
           ? colors.amberBg
           : colors.crimsonBg
 
