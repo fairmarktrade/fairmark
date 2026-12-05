@@ -214,7 +214,7 @@ export default function HomeScreen() {
                 {marketsQuery.error instanceof Error ? marketsQuery.error.message : 'Check FairMark API proxy'}
               </Text>
               <Text style={styles.errorHint}>
-                USB Seeker: run `adb reverse tcp:8789 tcp:8789` and start `apps/api`.
+                Check internet / Private DNS connection or override API URL in the Seeker tab.
               </Text>
               <Pressable onPress={() => void marketsQuery.refetch()} style={styles.retryBtn}>
                 <Text style={styles.retryText}>Retry</Text>
