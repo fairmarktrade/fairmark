@@ -1,4 +1,12 @@
 import { TtlCache } from "./cache.js";
+import {
+  fetchSolanaTokenLogos,
+  fetchSolanaTokenSecurityMap,
+  fetchSolanaWalletPnl,
+  parseWalletBalancesPayload,
+  type SolanaTokenSecurity,
+  type WalletBalanceEnriched,
+} from "./coingecko-onchain.js";
 import type {
   OnchainMintMetrics,
   RawDerivativeRow,
@@ -51,17 +59,7 @@ export interface RwaListItem {
   asset_type: string;
 }
 
-export interface WalletBalanceItem {
-  tokenAddress: string;
-  symbol: string;
-  name: string;
-  network: string;
-  balance: number;
-  priceUsd: number | null;
-  valueUsd: number | null;
-  unrealizedPnlUsd?: number | null;
-  unrealizedPnlPct?: number | null;
-}
+export type WalletBalanceItem = WalletBalanceEnriched;
 
 export class CoinGeckoClient {
   private cache = new TtlCache();
@@ -225,7 +223,7 @@ export class CoinGeckoClient {
     if (unique.length === 0) return {};
 
     const out: Record<string, OnchainMintMetrics> = {};
-    if (!this.apiKey || this.tier !== "pro") {
+    if (!this.apiKey) {
       return out;
     }
 
@@ -335,13 +333,20 @@ export class CoinGeckoClient {
     return out;
   }
 
+  async getSolanaTokenSecurity(mints: string[]): Promise<Record<string, SolanaTokenSecurity>> {
+    if (!this.apiKey) return {};
+    return fetchSolanaTokenSecurityMap((p, ttl) => this.request(p, ttl), mints);
+  }
+
   /**
-   * CoinGecko Dec 4, 2026 Solana Wallet API (Analyst/Pro): balances + PnL
+   * CoinGecko Solana Wallet API (Analyst+): balances + PnL + batch token logos
    */
   async getSolanaWalletBalances(address: string): Promise<{
     available: boolean;
     balances: WalletBalanceItem[];
     totalValueUsd: number;
+    totalRealizedPnlUsd: number | null;
+    totalUnrealizedPnlUsd: number | null;
     note?: string;
   }> {
     if (!this.apiKey || this.tier !== "pro") {
@@ -349,56 +354,54 @@ export class CoinGeckoClient {
         available: false,
         balances: [],
         totalValueUsd: 0,
+        totalRealizedPnlUsd: null,
+        totalUnrealizedPnlUsd: null,
         note: "Set COINGECKO_API_KEY (Analyst plan) in apps/api/.env to enable CoinGecko Solana Wallet API",
       };
     }
 
     try {
-      const resp = await this.request<Record<string, unknown>>(
-        `/onchain/wallets/${encodeURIComponent(address)}/balances?networks=solana`,
-        30_000
+      const req = <T,>(p: string, ttl: number) => this.request<T>(p, ttl);
+      const [resp, pnl] = await Promise.all([
+        this.request<Record<string, unknown>>(
+          `/onchain/wallets/${encodeURIComponent(address)}/balances?networks=solana`,
+          30_000
+        ),
+        fetchSolanaWalletPnl(req, address),
+      ]);
+
+      const parsed = parseWalletBalancesPayload(resp);
+      const logos = await fetchSolanaTokenLogos(
+        req,
+        parsed.map((b) => b.tokenAddress)
       );
 
-      // Parse flexible shape across CoinGecko Wallet API versions
-      const rawItems = Array.isArray((resp as { data?: unknown[] }).data)
-        ? ((resp as { data: Array<Record<string, unknown>> }).data)
-        : Array.isArray((resp as { balances?: unknown[] }).balances)
-          ? ((resp as { balances: Array<Record<string, unknown>> }).balances)
-          : [];
-
-      const balances: WalletBalanceItem[] = rawItems
-        .map((item) => {
-          const attrs = (item.attributes as Record<string, unknown> | undefined) ?? item;
-          const tokenAddress = String(
-            attrs.token_address ?? attrs.address ?? attrs.mint ?? ""
-          );
-          const symbol = String(attrs.symbol ?? attrs.token_symbol ?? "?").toUpperCase();
-          const name = String(attrs.name ?? attrs.token_name ?? symbol);
-          const balance = Number(attrs.balance ?? attrs.amount ?? 0) || 0;
-          const priceUsd = Number(attrs.price_usd ?? attrs.price ?? "") || null;
-          const valueUsd =
-            Number(attrs.value_usd ?? attrs.usd_value ?? "") ||
-            (priceUsd ? balance * priceUsd : null);
-          return {
-            tokenAddress,
-            symbol,
-            name,
-            network: String(attrs.network ?? "solana"),
-            balance,
-            priceUsd,
-            valueUsd,
-          };
-        })
-        .filter((b) => b.tokenAddress && b.balance > 0)
-        .sort((a, b) => (b.valueUsd ?? 0) - (a.valueUsd ?? 0));
+      const balances: WalletBalanceItem[] = parsed.map((b) => {
+        const tokenPnl = pnl.byToken[b.tokenAddress];
+        return {
+          ...b,
+          imageUrl: logos[b.tokenAddress] ?? null,
+          realizedPnlUsd: tokenPnl?.realizedPnlUsd ?? null,
+          unrealizedPnlUsd: tokenPnl?.unrealizedPnlUsd ?? null,
+          unrealizedPnlPct: tokenPnl?.unrealizedPnlPct ?? null,
+        };
+      });
 
       const totalValueUsd = balances.reduce((s, b) => s + (b.valueUsd ?? 0), 0);
-      return { available: true, balances, totalValueUsd };
+      return {
+        available: true,
+        balances,
+        totalValueUsd,
+        totalRealizedPnlUsd: pnl.totalRealizedPnlUsd,
+        totalUnrealizedPnlUsd: pnl.totalUnrealizedPnlUsd,
+      };
     } catch (err) {
       return {
         available: false,
         balances: [],
         totalValueUsd: 0,
+        totalRealizedPnlUsd: null,
+        totalUnrealizedPnlUsd: null,
         note: err instanceof Error ? err.message : "Wallet API lookup failed",
       };
     }

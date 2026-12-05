@@ -1,3 +1,5 @@
+import type { SolanaTokenSecurity } from "./coingecko-onchain.js";
+
 export interface RawDerivativeRow {
   market: string;
   symbol: string;
@@ -83,6 +85,7 @@ export interface RankedSolanaMint {
   verdict: MintVerdict;
   verdictLabel: string;
   priceSource: OnchainMintMetrics["source"] | "fallback_aggregate";
+  security?: SolanaTokenSecurity | null;
 }
 
 export interface SymbolCollisionSummary {

@@ -41,6 +41,8 @@ const app = new Hono();
 app.use("*", cors());
 
 const FEATURED_WIDGET_IDS = ["nvidia", "tesla", "gold"];
+const COMPUTED_DISCLAIMER =
+  "Consensus marks, mint rankings, and risk labels are computed by FairMark from Coingecko API data.";
 
 app.get("/health", (c) => {
   return c.json({
@@ -50,6 +52,7 @@ app.get("/health", (c) => {
     session: getMarketSessionStatus(),
     cache: cg.cacheStats(),
     attribution: "Data by Coingecko API",
+    computedDisclaimer: COMPUTED_DISCLAIMER,
   });
 });
 
@@ -87,6 +90,7 @@ app.get("/api/markets", async (c) => {
         lastUpdated: m.tokenized_market_data?.last_updated ?? null,
       })),
       attribution: "Data by Coingecko API",
+      computedDisclaimer: COMPUTED_DISCLAIMER,
     });
   } catch (err) {
     return c.json(
@@ -110,13 +114,16 @@ async function buildRwaReconciliation(id: string) {
   const solanaMints = solanaTokens.map((t) => t.platforms!.solana.trim());
   const solanaCoinIds = solanaTokens.map((t) => t.id);
 
-  const [onchainByMint, perTokenMarkets] = await Promise.all([
+  const [onchainByMint, perTokenMarkets, securityByMint] = await Promise.all([
     cg
       .getSolanaMintOnchainMetrics(solanaMints)
       .catch((): Awaited<ReturnType<typeof cg.getSolanaMintOnchainMetrics>> => ({})),
     cg
       .getCoinMarketsByIds(solanaCoinIds)
       .catch((): Awaited<ReturnType<typeof cg.getCoinMarketsByIds>> => ({})),
+    cg
+      .getSolanaTokenSecurity(solanaMints)
+      .catch((): Awaited<ReturnType<typeof cg.getSolanaTokenSecurity>> => ({})),
   ]);
 
   const enrichedTokens = tokens.map((t) => {
@@ -136,7 +143,7 @@ async function buildRwaReconciliation(id: string) {
     };
   });
 
-  const reconciliation = reconcileRwaMarket({
+  const rawReconciliation = reconcileRwaMarket({
     rwaName: detail.name,
     rwaSymbol: detail.symbol,
     aggregateTokenizedPriceUsd: detail.tokenized_market_data?.current_price ?? null,
@@ -144,6 +151,19 @@ async function buildRwaReconciliation(id: string) {
     tokens: enrichedTokens,
     onchainByMint,
   });
+
+  const solanaMintsWithSecurity = rawReconciliation.solanaMints.map((m) => ({
+    ...m,
+    security: securityByMint[m.solanaMint] ?? null,
+  }));
+  const reconciliation = {
+    ...rawReconciliation,
+    solanaMints: solanaMintsWithSecurity,
+    bestSolanaMint:
+      solanaMintsWithSecurity.find(
+        (m) => m.solanaMint === rawReconciliation.bestSolanaMint?.solanaMint
+      ) ?? rawReconciliation.bestSolanaMint,
+  };
 
   const img =
     typeof detail.image === "string"
@@ -170,6 +190,7 @@ async function buildRwaReconciliation(id: string) {
     methodologyNote:
       "Global Consensus Mark uses an OI-weighted trimmed median across healthy active CoinGecko derivative venues. Basis is recomputed directly from (mark - index) / index rather than displaying raw venue basis fields.",
     attribution: "Data by Coingecko API",
+    computedDisclaimer: COMPUTED_DISCLAIMER,
   };
 }
 
@@ -205,6 +226,7 @@ app.get("/api/resolve", async (c) => {
     return c.json({
       ...resolved,
       attribution: "Data by Coingecko API",
+      computedDisclaimer: COMPUTED_DISCLAIMER,
     });
   } catch (err) {
     return c.json(
@@ -250,6 +272,7 @@ app.get("/api/widget/summary", async (c) => {
     updatedAt: new Date().toISOString(),
     items,
     attribution: "Data by Coingecko API",
+    computedDisclaimer: COMPUTED_DISCLAIMER,
   });
 });
 
@@ -272,6 +295,7 @@ app.get("/api/wallet/:address/rwas", async (c) => {
     coingeckoMode: cg.getMode(),
     ...walletData,
     attribution: "Data by Coingecko API",
+    computedDisclaimer: COMPUTED_DISCLAIMER,
   });
 });
 
