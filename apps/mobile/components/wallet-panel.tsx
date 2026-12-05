@@ -6,7 +6,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 import type { SeekerWalletAccount } from '@/components/seeker-wallet-provider'
 import { TokenAvatar } from '@/components/token-avatar'
 import { colors, monoNum, radii } from '@/constants/theme'
-import { formatSignedUsd, formatUsd, type WalletRwasResponse } from '@/lib/api'
+import { formatSignedUsd, formatTokenAmount, formatUsd, isUnknownHolding, type WalletRwasResponse } from '@/lib/api'
 import type { AttestationRecord } from '@/lib/storage'
 
 interface WalletPanelProps {
@@ -50,6 +50,9 @@ export function WalletPanel(props: WalletPanelProps) {
   const [advancedOpen, setAdvancedOpen] = useState(false)
 
   const mask = (formatted: string) => (privacyMode ? '••••••' : formatted)
+  const rawBalances = walletData?.balances ?? []
+  const visibleBalances = rawBalances.filter((b) => !isUnknownHolding(b))
+  const hiddenCount = (walletData?.hiddenTokenCount ?? 0) + (rawBalances.length - visibleBalances.length)
 
   return (
     <ScrollView contentContainerStyle={styles.scroll}>
@@ -129,46 +132,56 @@ export function WalletPanel(props: WalletPanelProps) {
           <Text style={styles.kicker}>PORTFOLIO BALANCES</Text>
           {walletLoading ? (
             <ActivityIndicator color={colors.emerald} />
-          ) : walletData?.available && walletData.balances.length > 0 ? (
-            walletData.balances.slice(0, 8).map((b) => {
-              const hasPnl = b.unrealizedPnlUsd !== null && b.unrealizedPnlUsd !== undefined
-              const pnlText = hasPnl
-                ? `${formatSignedUsd(b.unrealizedPnlUsd, 2)}${
-                    b.unrealizedPnlPct !== null && b.unrealizedPnlPct !== undefined
-                      ? ` (${b.unrealizedPnlPct >= 0 ? '+' : ''}${b.unrealizedPnlPct.toFixed(1)}%)`
-                      : ''
-                  }`
-                : null
-              return (
-                <View key={b.tokenAddress} style={styles.holdingRow}>
-                  <TokenAvatar uri={b.imageUrl} symbol={b.symbol} size={34} />
-                  <View style={styles.flex}>
-                    <Text style={styles.holdingSym}>{b.symbol}</Text>
-                    <Text style={styles.holdingName} numberOfLines={1}>
-                      {b.name}
-                    </Text>
-                  </View>
-                  <View style={styles.rightCol}>
-                    <Text style={[styles.holdingVal, monoNum]}>{mask(formatUsd(b.valueUsd, 2))}</Text>
-                    <Text style={[styles.holdingAmt, monoNum]}>{mask(b.balance.toFixed(4))}</Text>
-                    {pnlText ? (
-                      <Text
-                        style={[
-                          styles.holdingPnl,
-                          monoNum,
-                          { color: (b.unrealizedPnlUsd ?? 0) >= 0 ? colors.emerald : colors.crimson },
-                        ]}
-                      >
-                        {mask(pnlText)}
+          ) : walletData?.available && visibleBalances.length > 0 ? (
+            <>
+              {visibleBalances.slice(0, 8).map((b) => {
+                const hasPnl = b.unrealizedPnlUsd !== null && b.unrealizedPnlUsd !== undefined
+                const pnlText = hasPnl
+                  ? `${formatSignedUsd(b.unrealizedPnlUsd, 2)}${
+                      b.unrealizedPnlPct !== null && b.unrealizedPnlPct !== undefined
+                        ? ` (${b.unrealizedPnlPct >= 0 ? '+' : ''}${b.unrealizedPnlPct.toFixed(1)}%)`
+                        : ''
+                    }`
+                  : null
+                return (
+                  <View key={b.tokenAddress} style={styles.holdingRow}>
+                    <TokenAvatar uri={b.imageUrl} symbol={b.symbol} size={34} />
+                    <View style={styles.flex}>
+                      <Text style={styles.holdingSym}>{b.symbol}</Text>
+                      <Text style={styles.holdingName} numberOfLines={1}>
+                        {b.name}
                       </Text>
-                    ) : null}
+                    </View>
+                    <View style={styles.rightCol}>
+                      <Text style={[styles.holdingVal, monoNum]}>{mask(formatUsd(b.valueUsd, 2))}</Text>
+                      <Text style={[styles.holdingAmt, monoNum]}>{mask(formatTokenAmount(b.balance))}</Text>
+                      {pnlText ? (
+                        <Text
+                          style={[
+                            styles.holdingPnl,
+                            monoNum,
+                            { color: (b.unrealizedPnlUsd ?? 0) >= 0 ? colors.emerald : colors.crimson },
+                          ]}
+                        >
+                          {mask(pnlText)}
+                        </Text>
+                      ) : null}
+                    </View>
                   </View>
-                </View>
-              )
-            })
+                )
+              })}
+              {hiddenCount > 0 ? (
+                <Text style={styles.hiddenNote}>
+                  {hiddenCount} {hiddenCount === 1 ? 'unverified or NFT item' : 'unverified or NFT items'} hidden
+                </Text>
+              ) : null}
+            </>
           ) : (
             <Text style={styles.mutedDesc}>
-              {walletData?.note || 'No Solana token holdings indexed for this wallet yet.'}
+              {walletData?.note ||
+                (hiddenCount > 0
+                  ? `No verified Solana token balances (${hiddenCount} unverified or NFT hidden).`
+                  : 'No Solana token holdings indexed for this wallet yet.')}
             </Text>
           )}
         </View>
@@ -332,6 +345,7 @@ const styles = StyleSheet.create({
   holdingVal: { color: colors.text, fontSize: 14, fontWeight: '800' },
   holdingAmt: { color: colors.textMuted, fontSize: 11 },
   holdingPnl: { fontSize: 10, fontWeight: '800', marginTop: 1 },
+  hiddenNote: { color: colors.textMuted, fontSize: 11, paddingTop: 4 },
   proofRow: {
     flexDirection: 'row',
     alignItems: 'center',

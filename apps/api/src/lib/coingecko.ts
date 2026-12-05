@@ -1,13 +1,17 @@
 import { TtlCache } from "./cache.js";
 import {
   fetchSolanaTokenIdentity,
-  fetchSolanaTokenLogos,
+  fetchSolanaTokenMeta,
   fetchSolanaTokenSecurityMap,
   fetchSolanaWalletPnl,
-  parseWalletBalancesPayload,
   type SolanaTokenSecurity,
   type WalletBalanceEnriched,
 } from "./coingecko-onchain.js";
+import {
+  enrichAndFilterWalletBalances,
+  parseWalletBalancesPayload,
+  selectAddressesForTokenMeta,
+} from "./wallet-balances.js";
 import type {
   OnchainMintMetrics,
   RawDerivativeRow,
@@ -345,11 +349,13 @@ export class CoinGeckoClient {
   }
 
   /**
-   * CoinGecko Solana Wallet API (Analyst+): balances + PnL + batch token logos
+   * CoinGecko Solana Wallet API (Analyst+): balances + PnL + batch token metadata/filter
    */
   async getSolanaWalletBalances(address: string): Promise<{
     available: boolean;
     balances: WalletBalanceItem[];
+    hiddenMints: string[];
+    hiddenTokenCount: number;
     totalValueUsd: number;
     totalRealizedPnlUsd: number | null;
     totalUnrealizedPnlUsd: number | null;
@@ -359,6 +365,8 @@ export class CoinGeckoClient {
       return {
         available: false,
         balances: [],
+        hiddenMints: [],
+        hiddenTokenCount: 0,
         totalValueUsd: 0,
         totalRealizedPnlUsd: null,
         totalUnrealizedPnlUsd: null,
@@ -377,27 +385,15 @@ export class CoinGeckoClient {
       ]);
 
       const parsed = parseWalletBalancesPayload(resp);
-      const logos = await fetchSolanaTokenLogos(
-        req,
-        parsed.map((b) => b.tokenAddress)
-      );
+      const metaByAddr = await fetchSolanaTokenMeta(req, selectAddressesForTokenMeta(parsed));
+      const filtered = enrichAndFilterWalletBalances(parsed, metaByAddr, pnl.byToken);
 
-      const balances: WalletBalanceItem[] = parsed.map((b) => {
-        const tokenPnl = pnl.byToken[b.tokenAddress];
-        return {
-          ...b,
-          imageUrl: logos[b.tokenAddress] ?? null,
-          realizedPnlUsd: tokenPnl?.realizedPnlUsd ?? null,
-          unrealizedPnlUsd: tokenPnl?.unrealizedPnlUsd ?? null,
-          unrealizedPnlPct: tokenPnl?.unrealizedPnlPct ?? null,
-        };
-      });
-
-      const totalValueUsd = balances.reduce((s, b) => s + (b.valueUsd ?? 0), 0);
       return {
         available: true,
-        balances,
-        totalValueUsd,
+        balances: filtered.balances,
+        hiddenMints: filtered.hiddenMints,
+        hiddenTokenCount: filtered.hiddenTokenCount,
+        totalValueUsd: filtered.totalValueUsd,
         totalRealizedPnlUsd: pnl.totalRealizedPnlUsd,
         totalUnrealizedPnlUsd: pnl.totalUnrealizedPnlUsd,
       };
@@ -405,6 +401,8 @@ export class CoinGeckoClient {
       return {
         available: false,
         balances: [],
+        hiddenMints: [],
+        hiddenTokenCount: 0,
         totalValueUsd: 0,
         totalRealizedPnlUsd: null,
         totalUnrealizedPnlUsd: null,

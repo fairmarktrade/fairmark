@@ -152,6 +152,7 @@ export interface WalletRwasResponse {
     unrealizedPnlPct?: number | null
   }[]
   totalValueUsd: number
+  hiddenTokenCount?: number
   totalRealizedPnlUsd?: number | null
   totalUnrealizedPnlUsd?: number | null
   note?: string
@@ -273,6 +274,27 @@ export function formatUsd(n: number | null | undefined, digits = 2): string {
   if (Math.abs(n) >= 1e6) return `$${(n / 1e6).toFixed(2)}M`
   if (Math.abs(n) >= 1e3 && digits === 0) return `$${(n / 1e3).toFixed(1)}K`
   return `$${n.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })}`
+}
+
+export function formatTokenAmount(balance: number): string {
+  if (!Number.isFinite(balance) || balance === 0) return '0'
+  const abs = Math.abs(balance)
+  if (abs >= 1e6) return `${(balance / 1e6).toFixed(2)}M`
+  if (abs >= 1e3) return balance.toLocaleString('en-US', { maximumFractionDigits: 2 })
+  if (abs >= 1) return balance.toLocaleString('en-US', { maximumFractionDigits: 4 })
+  return balance.toFixed(abs < 0.001 ? 6 : 4).replace(/\.?0+$/, '')
+}
+
+const UNKNOWN_HOLDING_SYMBOLS = new Set(['', '?', 'UNKNOWN', 'NULL', 'UNDEFINED', 'N/A'])
+
+export function isUnknownHolding(b: {
+  symbol?: string | null
+  priceUsd?: number | null
+  valueUsd?: number | null
+}): boolean {
+  const sym = (b.symbol ?? '').trim().toUpperCase()
+  const badSym = UNKNOWN_HOLDING_SYMBOLS.has(sym) || !/[A-Z0-9]/.test(sym)
+  return badSym || (b.priceUsd == null && b.valueUsd == null && sym !== 'SOL')
 }
 
 export function formatSignedUsd(n: number | null | undefined, digits = 2): string {

@@ -295,22 +295,28 @@ app.get("/api/widget/summary", async (c) => {
 
 app.get("/api/identity/:address", async (c) => {
   const wallet = c.req.param("address");
-  const identity = await lookupSeekerIdentity(wallet);
+  const { sgtMints: _sgtMints, ...identity } = await lookupSeekerIdentity(wallet);
   return c.json(identity);
 });
 
 app.get("/api/wallet/:address/rwas", async (c) => {
   const wallet = c.req.param("address");
-  const [walletData, identity] = await Promise.all([
+  const [walletData, rawIdentity] = await Promise.all([
     cg.getSolanaWalletBalances(wallet),
     lookupSeekerIdentity(wallet),
   ]);
+  const { sgtMints, ...identity } = rawIdentity;
+  const sgtSet = new Set(sgtMints);
+  const { hiddenMints, hiddenTokenCount: _rawHidden, ...publicWalletData } = walletData;
+  // SGT hardware pass is promoted to Seeker Pass header, so exclude from hidden count
+  const hiddenTokenCount = hiddenMints.filter((m) => !sgtSet.has(m)).length;
 
   return c.json({
     wallet,
     identity,
     coingeckoMode: cg.getMode(),
-    ...walletData,
+    ...publicWalletData,
+    hiddenTokenCount,
     attribution: "Data by Coingecko API",
     computedDisclaimer: COMPUTED_DISCLAIMER,
   });

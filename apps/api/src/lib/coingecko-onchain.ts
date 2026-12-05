@@ -1,3 +1,23 @@
+import {
+  NATIVE_SOL_WALLET_ADDRESS,
+  WRAPPED_SOL_MINT,
+} from "./wallet-balances.js";
+
+export {
+  NATIVE_SOL_WALLET_ADDRESS,
+  WRAPPED_SOL_MINT,
+  parseWalletBalancesPayload,
+  type WalletBalanceEnriched,
+} from "./wallet-balances.js";
+
+export interface SolanaMultiTokenMeta {
+  imageUrl: string | null;
+  symbol: string | null;
+  name: string | null;
+  coingeckoCoinId: string | null;
+  priceUsd: number | null;
+}
+
 export interface SolanaTokenSecurity {
   gtScore: number | null;
   mintAuthorityActive: boolean | null;
@@ -20,9 +40,6 @@ export interface WalletPnlSummary {
 }
 
 export type OnchainRequester = <T>(path: string, ttlMs: number) => Promise<T>;
-
-export const NATIVE_SOL_WALLET_ADDRESS = "11111111111111111111111111111111";
-export const WRAPPED_SOL_MINT = "So11111111111111111111111111111111111111112";
 
 function toSignedNumber(val: unknown): number | null {
   if (val === null || val === undefined || val === "") return null;
@@ -97,8 +114,8 @@ export function parseSolanaTokenInfo(payload: unknown): SolanaTokenSecurity | nu
   };
 }
 
-export function parseSolanaMultiLogos(payload: unknown): Record<string, string> {
-  const out: Record<string, string> = {};
+export function parseSolanaMultiTokens(payload: unknown): Record<string, SolanaMultiTokenMeta> {
+  const out: Record<string, SolanaMultiTokenMeta> = {};
   const data = (payload as { data?: Array<{ attributes?: Record<string, unknown> }> } | null)?.data;
   if (!Array.isArray(data)) return out;
 
@@ -106,12 +123,36 @@ export function parseSolanaMultiLogos(payload: unknown): Record<string, string> 
     const attrs = item?.attributes;
     if (!attrs) continue;
     const addr = String(attrs.address ?? "").trim();
-    const img = typeof attrs.image_url === "string" ? attrs.image_url.trim() : "";
-    if (!addr || !img || img === "missing.png") continue;
-    out[addr] = img;
+    if (!addr) continue;
+    const rawImg = typeof attrs.image_url === "string" ? attrs.image_url.trim() : "";
+    const imageUrl = rawImg && rawImg !== "missing.png" ? rawImg : null;
+    const symbol = typeof attrs.symbol === "string" && attrs.symbol.trim() ? attrs.symbol.trim() : null;
+    const name = typeof attrs.name === "string" && attrs.name.trim() ? attrs.name.trim() : null;
+    const coingeckoCoinId =
+      typeof attrs.coingecko_coin_id === "string" && attrs.coingecko_coin_id.trim()
+        ? attrs.coingecko_coin_id.trim()
+        : null;
+    const rawPrice = toPositiveNumber(attrs.price_usd);
+    const entry: SolanaMultiTokenMeta = {
+      imageUrl,
+      symbol,
+      name,
+      coingeckoCoinId,
+      priceUsd: rawPrice !== null && rawPrice > 0 ? rawPrice : null,
+    };
+    out[addr] = entry;
     if (addr === WRAPPED_SOL_MINT) {
-      out[NATIVE_SOL_WALLET_ADDRESS] = img;
+      out[NATIVE_SOL_WALLET_ADDRESS] = { ...entry, symbol: "SOL", name: "Solana" };
     }
+  }
+  return out;
+}
+
+export function parseSolanaMultiLogos(payload: unknown): Record<string, string> {
+  const tokens = parseSolanaMultiTokens(payload);
+  const out: Record<string, string> = {};
+  for (const [addr, meta] of Object.entries(tokens)) {
+    if (meta.imageUrl) out[addr] = meta.imageUrl;
   }
   return out;
 }
@@ -198,10 +239,10 @@ export async function fetchSolanaTokenSecurityMap(
   return out;
 }
 
-export async function fetchSolanaTokenLogos(
+export async function fetchSolanaTokenMeta(
   requester: OnchainRequester,
   addresses: string[]
-): Promise<Record<string, string>> {
+): Promise<Record<string, SolanaMultiTokenMeta>> {
   const normalized = Array.from(
     new Set(
       addresses
@@ -216,63 +257,22 @@ export async function fetchSolanaTokenLogos(
       `/onchain/networks/solana/tokens/multi/${encodeURIComponent(normalized.join(","))}`,
       15 * 60_000
     );
-    return parseSolanaMultiLogos(raw);
+    return parseSolanaMultiTokens(raw);
   } catch {
     return {};
   }
 }
 
-export interface WalletBalanceEnriched {
-  tokenAddress: string;
-  symbol: string;
-  name: string;
-  network: string;
-  balance: number;
-  priceUsd: number | null;
-  valueUsd: number | null;
-  imageUrl?: string | null;
-  realizedPnlUsd?: number | null;
-  unrealizedPnlUsd?: number | null;
-  unrealizedPnlPct?: number | null;
-}
-
-export function parseWalletBalancesPayload(resp: Record<string, unknown>): WalletBalanceEnriched[] {
-  const dataObj = (resp as { data?: unknown }).data;
-  const nestedBalances =
-    dataObj && typeof dataObj === "object" && !Array.isArray(dataObj)
-      ? ((dataObj as { attributes?: { balances?: unknown[] } }).attributes?.balances ?? [])
-      : [];
-  const rawItems = Array.isArray(nestedBalances) && nestedBalances.length > 0
-    ? (nestedBalances as Array<Record<string, unknown>>)
-    : Array.isArray(dataObj)
-      ? (dataObj as Array<Record<string, unknown>>)
-      : Array.isArray((resp as { balances?: unknown[] }).balances)
-        ? ((resp as { balances: Array<Record<string, unknown>> }).balances)
-        : [];
-
-  return rawItems
-    .map((item) => {
-      const attrs = (item.attributes as Record<string, unknown> | undefined) ?? item;
-      const tokenAddress = String(attrs.token_address ?? attrs.address ?? attrs.mint ?? "");
-      const symbol = String(attrs.symbol ?? attrs.token_symbol ?? "?").toUpperCase();
-      const name = String(attrs.name ?? attrs.token_name ?? symbol);
-      const balance = Number(attrs.balance ?? attrs.amount ?? 0) || 0;
-      const priceUsd = Number(attrs.price_usd ?? attrs.price ?? "") || null;
-      const valueUsd =
-        Number(attrs.value_usd ?? attrs.usd_value ?? "") ||
-        (priceUsd ? balance * priceUsd : null);
-      return {
-        tokenAddress,
-        symbol,
-        name,
-        network: String(attrs.network ?? "solana"),
-        balance,
-        priceUsd,
-        valueUsd,
-      };
-    })
-    .filter((b) => b.tokenAddress && b.balance > 0)
-    .sort((a, b) => (b.valueUsd ?? 0) - (a.valueUsd ?? 0));
+export async function fetchSolanaTokenLogos(
+  requester: OnchainRequester,
+  addresses: string[]
+): Promise<Record<string, string>> {
+  const meta = await fetchSolanaTokenMeta(requester, addresses);
+  const out: Record<string, string> = {};
+  for (const [addr, m] of Object.entries(meta)) {
+    if (m.imageUrl) out[addr] = m.imageUrl;
+  }
+  return out;
 }
 
 export async function fetchSolanaTokenIdentity(

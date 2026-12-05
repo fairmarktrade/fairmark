@@ -84,4 +84,65 @@ describe('WalletPanel', () => {
     await fireEvent.press(screen.getByText('Devnet'))
     expect(onSelectNetwork).toHaveBeenCalledWith(devnet)
   })
+
+  it('hides unknown unpriced tokens and displays hidden item count', async () => {
+    const screen = await render(
+      <WalletPanel
+        account={{ address: '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU' as never, label: 'Seeker' }}
+        shortAddr="7xKX…gAsU"
+        walletData={{
+          wallet: '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU',
+          identity: {
+            address: '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU',
+            skrDomain: null,
+            hasSgt: true,
+            skrBalance: 0,
+          },
+          coingeckoMode: 'analyst_pro',
+          available: true,
+          balances: [
+            {
+              tokenAddress: '11111111111111111111111111111111',
+              symbol: 'SOL',
+              name: 'Solana',
+              network: 'solana',
+              balance: 0.029,
+              priceUsd: 56.55,
+              valueUsd: 1.64,
+            },
+            {
+              tokenAddress: 'HyU5k4ZKMkLNnbuZDAGvwxTXbxubAcdJNYcotAre2fBL',
+              symbol: '?',
+              name: '?',
+              network: 'solana',
+              balance: 1,
+              priceUsd: null,
+              valueUsd: null,
+            },
+          ],
+          totalValueUsd: 1.64,
+          hiddenTokenCount: 2,
+          attribution: 'Data by Coingecko API',
+        }}
+        walletLoading={false}
+        walletConnectBusy={false}
+        networks={[mainnet, devnet]}
+        selectedNetwork={mainnet}
+        attestations={[]}
+        apiUrlInput="https://fairmark.maikers.com"
+        onConnect={vi.fn()}
+        onDisconnect={vi.fn()}
+        onSelectNetwork={vi.fn()}
+        onChangeApiUrl={vi.fn()}
+        onSaveApiUrl={vi.fn()}
+        getExplorerUrl={(p) => `https://explorer.solana.com/${p}`}
+      />,
+    )
+
+    expect(screen.getAllByText('SOL').length).toBeGreaterThan(0)
+    expect(screen.getByText('Solana')).toBeTruthy()
+    expect(screen.getByText('0.029')).toBeTruthy()
+    expect(screen.queryByText('?')).toBeNull()
+    expect(screen.getByText('3 unverified or NFT items hidden')).toBeTruthy()
+  })
 })

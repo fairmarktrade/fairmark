@@ -137,11 +137,13 @@ export async function lookupSeekerIdentity(walletAddress: string): Promise<{
   skrDomain: string | null;
   hasSgt: boolean;
   skrBalance: number;
+  sgtMints: string[];
 }> {
   const rpc = createSolanaRpc(MAINNET_RPC);
   let skrDomain: string | null = null;
   let hasSgt = false;
   let skrBalance = 0;
+  const sgtMints: string[] = [];
 
   try {
     const primary = await Promise.race([
@@ -196,6 +198,7 @@ export async function lookupSeekerIdentity(walletAddress: string): Promise<{
       }
       // Batch verify up to 25 Token-2022 NFTs in a single RPC call (avoids N+1 timeouts)
       if (nftMints.length > 0) {
+        const checkedMints = nftMints.slice(0, 25);
         const mRes = await fetch(MAINNET_RPC, {
           method: "POST",
           headers: { "content-type": "application/json" },
@@ -204,7 +207,7 @@ export async function lookupSeekerIdentity(walletAddress: string): Promise<{
             jsonrpc: "2.0",
             id: 2,
             method: "getMultipleAccounts",
-            params: [nftMints.slice(0, 25), { encoding: "jsonParsed" }],
+            params: [checkedMints, { encoding: "jsonParsed" }],
           }),
         });
         if (mRes.ok) {
@@ -213,9 +216,13 @@ export async function lookupSeekerIdentity(walletAddress: string): Promise<{
               value?: Array<{ data?: { parsed?: { info?: { mintAuthority?: string } } } } | null>;
             };
           };
-          hasSgt = (mJson.result?.value ?? []).some(
-            (v) => v?.data?.parsed?.info?.mintAuthority === SGT_MINT_AUTHORITY
-          );
+          const vals = mJson.result?.value ?? [];
+          vals.forEach((v, idx) => {
+            if (v?.data?.parsed?.info?.mintAuthority === SGT_MINT_AUTHORITY && checkedMints[idx]) {
+              sgtMints.push(checkedMints[idx]);
+            }
+          });
+          hasSgt = sgtMints.length > 0;
         }
       }
     }
@@ -223,5 +230,5 @@ export async function lookupSeekerIdentity(walletAddress: string): Promise<{
     // Fail soft
   }
 
-  return { address: walletAddress, skrDomain, hasSgt, skrBalance };
+  return { address: walletAddress, skrDomain, hasSgt, skrBalance, sgtMints };
 }

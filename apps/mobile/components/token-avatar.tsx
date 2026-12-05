@@ -15,7 +15,7 @@ const ACCENT_RING: Record<string, string> = {
 
 export function TokenAvatar({ uri, symbol, size = 38 }: { uri?: string | null; symbol: string; size?: number }) {
   const [failed, setFailed] = useState(false)
-  const cleanSym = (symbol || '?').toUpperCase().replace(/[^A-Z0-9]/g, '')
+  const cleanSym = (symbol || '').toUpperCase().replace(/[^A-Z0-9]/g, '') || '?'
   const accent = ACCENT_RING[cleanSym] ?? colors.emerald
 
   return (
