@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="fm-primary-title fm-primary-desc">
+  <title id="fm-primary-title">FairMark Primary Logo Mark</title>
+  <desc id="fm-primary-desc">Minimalist geometric F monogram with a 45-degree chamfered obsidian frame, signal emerald consensus calibration bar, and lower datum anchor.</desc>
+  <path fill="#05070A" d="M76 40H212L188 84H96V216H48V68L76 40Z"/>
+  <path fill="#00E599" d="M112 112H194L174 152H112V112Z"/>
+  <rect x="112" y="184" width="32" height="32" fill="#05070A" opacity="0.28"/>
+</svg>

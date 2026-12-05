@@ -1,0 +1,56 @@
+{
+  "brand": "FairMark",
+  "tagline": "See the real price.",
+  "brandColor": "#00E599",
+  "assets": [
+    {
+      "file": "fairmark-primary.svg",
+      "role": "primary",
+      "label": "Primary (Light / Alabaster)",
+      "background": "#F4F3EF",
+      "color": "#05070A",
+      "note": "Primary Calibrated F-Mark for Swiss Alabaster print, decks, and light surfaces."
+    },
+    {
+      "file": "fairmark-inverse.svg",
+      "role": "inverse",
+      "label": "Inverse (Obsidian Dark)",
+      "background": "#05070A",
+      "color": "#F4F7FA",
+      "note": "Primary app mark for Seeker dark OLED surfaces, social cards, and splash screen."
+    },
+    {
+      "file": "fairmark-mono.svg",
+      "role": "mono",
+      "label": "Monochrome (currentColor)",
+      "background": "#0D1117",
+      "color": "#F4F7FA",
+      "note": "Single-color vector mark for hardware etching, print embossing, and Android themed icons."
+    },
+    {
+      "file": "fairmark-small.svg",
+      "role": "small",
+      "label": "Small / Favicon (16px–64px)",
+      "background": "#05070A",
+      "color": "#F4F7FA",
+      "note": "Optical small-size mark with widened negative-space calibration notch and datum removed."
+    },
+    {
+      "file": "fairmark-animated.svg",
+      "role": "animated",
+      "label": "Animated Calibration Reveal",
+      "background": "#05070A",
+      "color": "#F4F7FA",
+      "note": "1.2s CSS-only consensus lock-in animation respecting prefers-reduced-motion."
+    }
+  ],
+  "palette": [
+    { "name": "Obsidian", "hex": "#05070A" },
+    { "name": "Slate Surface", "hex": "#0D1117" },
+    { "name": "Swiss Alabaster", "hex": "#F4F3EF" },
+    { "name": "Signal Emerald", "hex": "#00E599" },
+    { "name": "Spread Amber", "hex": "#FFB020" },
+    { "name": "Trap Crimson", "hex": "#FF4D6A" }
+  ],
+  "notes": "Swiss Quant Instrument mark. Maintain >= 25% clear space. Never add shadows, gradients, or outer circles."
+}
