@@ -127,6 +127,8 @@ cd android
 - [Documentation Index](./docs/index.md)
 - [RWA Reconciliation Architecture Spec](./docs/specs/01a246a3947973bd-fairmark-rwa-reconciliation.md)
 - [Seeker MVP Delivery Story](./docs/stories/01a246a3948c78b9-seeker-mvp-delivery.md)
+- [Brand Kit & Vector Logo System](./design/brand/logo/brand-rationale.md) ([3x3 Studio Board](./design/brand/01-brandkit-master.png) | [Interactive SVG Preview](./design/brand/logo/brand-preview.html))
+- [App Launch Kit & Human Runbook](./launch-kit/HUMAN-RUNBOOK.md) ([Hackathon Calendar](./launch-kit/01-hackathon-calendar-dec6-15.md) | [Post-Hackathon Engine](./launch-kit/02-post-hackathon-growth-engine.md))
 
 ## Screenshots (Physical Solana Seeker)
 
