@@ -221,32 +221,34 @@ app.get("/api/widget/summary", async (c) => {
     .filter(Boolean)
     .slice(0, 4);
 
-  const items = await Promise.all(
-    rawIds.map(async (id) => {
-      try {
-        const data = await buildRwaReconciliation(id);
-        return {
-          id: data.id,
-          symbol: data.symbol,
-          name: data.name,
-          consensusMarkUsd: data.reconciliation.consensusMarkUsd,
-          dispersionPct: data.reconciliation.dispersionPct,
-          venueCount: data.reconciliation.healthyVenueCount,
-          bestMintSymbol: data.reconciliation.bestSolanaMint?.symbol ?? null,
-          bestMintIssuer: data.reconciliation.bestSolanaMint?.issuerName ?? null,
-          bestMintBps: data.reconciliation.bestSolanaMint?.bpsVsConsensus ?? null,
-          bestMintAddress: data.reconciliation.bestSolanaMint?.solanaMint ?? null,
-        };
-      } catch {
-        return null;
+  const items: Array<Record<string, unknown>> = [];
+  for (const id of rawIds) {
+    try {
+      const data = await buildRwaReconciliation(id);
+      if (data.reconciliation.healthyVenueCount === 0 && !data.reconciliation.bestSolanaMint) {
+        continue;
       }
-    })
-  );
+      items.push({
+        id: data.id,
+        symbol: data.symbol,
+        name: data.name,
+        consensusMarkUsd: data.reconciliation.consensusMarkUsd,
+        dispersionPct: data.reconciliation.dispersionPct,
+        venueCount: data.reconciliation.healthyVenueCount,
+        bestMintSymbol: data.reconciliation.bestSolanaMint?.symbol ?? null,
+        bestMintIssuer: data.reconciliation.bestSolanaMint?.issuerName ?? null,
+        bestMintBps: data.reconciliation.bestSolanaMint?.bpsVsConsensus ?? null,
+        bestMintAddress: data.reconciliation.bestSolanaMint?.solanaMint ?? null,
+      });
+    } catch {
+      // Skip individual asset failure cleanly
+    }
+  }
 
   return c.json({
     session: getMarketSessionStatus(),
     updatedAt: new Date().toISOString(),
-    items: items.filter(Boolean),
+    items,
     attribution: "Data by Coingecko API",
   });
 });

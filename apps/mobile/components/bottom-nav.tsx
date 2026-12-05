@@ -84,7 +84,8 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 9,
-    borderRadius: radii.pill,
+    borderRadius: 20,
+    overflow: 'hidden',
   },
   pillActive: {
     backgroundColor: colors.surfaceElevated,

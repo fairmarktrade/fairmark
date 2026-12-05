@@ -27,9 +27,12 @@ export function SpreadRuler({ consensusMarkUsd, minVenueUsd, maxVenueUsd, solana
 
   const minVal = Math.min(...allValues)
   const maxVal = Math.max(...allValues)
-  const pad = (maxVal - minVal) * 0.08 || consensusMarkUsd * 0.01 || 1
-  const domainLow = minVal - pad
-  const domainHigh = maxVal + pad
+  const rawSpan = maxVal - minVal
+  const minSpan = Math.max(consensusMarkUsd * 0.006, 0.05)
+  const halfSpan = Math.max(rawSpan * 0.58, minSpan / 2)
+  const center = rawSpan < minSpan * 0.25 ? consensusMarkUsd : (minVal + maxVal) / 2
+  const domainLow = center - halfSpan
+  const domainHigh = center + halfSpan
 
   const consensusLeft = clampPct(consensusMarkUsd, domainLow, domainHigh)
   const venueLowLeft = minVenueUsd !== null ? clampPct(minVenueUsd, domainLow, domainHigh) : consensusLeft

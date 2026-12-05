@@ -29,7 +29,7 @@ import {
   type SpreadAlertRule,
 } from '@/lib/storage'
 
-const FEATURED_DISLOCATION_IDS = ['nvidia', 'tesla', 'gold', 'spdr-s-p-500-etf-trust']
+const FEATURED_DISLOCATION_IDS = ['nvidia', 'gold', 'tesla']
 
 const ASSET_FILTERS = [
   { id: 'all', label: 'All' },
@@ -130,7 +130,7 @@ export default function HomeScreen() {
 
   const handleSaveApiUrl = async () => {
     await setStoredApiUrl(apiUrlInput)
-    await marketsQuery.refetch()
+    await Promise.all([marketsQuery.refetch(), dislocationsQuery.refetch()])
     showToast(`Endpoint saved: ${apiUrlInput || DEFAULT_API_BASE_URL}`, 'info')
   }
 

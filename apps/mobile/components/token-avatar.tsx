@@ -18,32 +18,10 @@ export function TokenAvatar({ uri, symbol, size = 38 }: { uri?: string | null; s
   const cleanSym = (symbol || '?').toUpperCase().replace(/[^A-Z0-9]/g, '')
   const accent = ACCENT_RING[cleanSym] ?? colors.emerald
 
-  if (uri && !failed) {
-    return (
-      <View
-        style={[
-          styles.frame,
-          {
-            width: size,
-            height: size,
-            borderRadius: size / 2,
-          },
-        ]}
-      >
-        <Image
-          source={{ uri }}
-          onError={() => setFailed(true)}
-          style={{ width: size, height: size, borderRadius: size / 2 }}
-          accessibilityLabel={`${cleanSym} logo`}
-        />
-      </View>
-    )
-  }
-
   return (
     <View
       style={[
-        styles.fallback,
+        styles.wrap,
         {
           width: size,
           height: size,
@@ -56,24 +34,32 @@ export function TokenAvatar({ uri, symbol, size = 38 }: { uri?: string | null; s
       <Text style={[styles.monogram, { fontSize: Math.max(11, Math.round(size * 0.32)), color: accent }]}>
         {cleanSym.slice(0, 3)}
       </Text>
+      {uri && !failed ? (
+        <Image
+          source={{ uri }}
+          onError={() => setFailed(true)}
+          style={[styles.img, { width: size, height: size, borderRadius: size / 2 }]}
+          accessibilityLabel={`${cleanSym} logo`}
+        />
+      ) : null}
     </View>
   )
 }
 
 const styles = StyleSheet.create({
-  frame: {
-    overflow: 'hidden',
-    backgroundColor: colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-  },
-  fallback: {
+  wrap: {
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
+    overflow: 'hidden',
   },
   monogram: {
     fontWeight: '900',
     letterSpacing: -0.3,
+  },
+  img: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
   },
 })
