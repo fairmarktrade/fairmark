@@ -100,7 +100,7 @@ async function buildRwaReconciliation(id: string) {
   const [detail, derivatives, chart] = await Promise.all([
     cg.getRwaDetail(id),
     cg.getRwaDerivatives(id).catch(() => []),
-    cg.getRwaChart(id, 7),
+    cg.getRwaChart(id, 7).catch(() => []),
   ]);
 
   const tokens = detail.tokens ?? [];
@@ -111,8 +111,12 @@ async function buildRwaReconciliation(id: string) {
   const solanaCoinIds = solanaTokens.map((t) => t.id);
 
   const [onchainByMint, perTokenMarkets] = await Promise.all([
-    cg.getSolanaMintOnchainMetrics(solanaMints),
-    cg.getCoinMarketsByIds(solanaCoinIds),
+    cg
+      .getSolanaMintOnchainMetrics(solanaMints)
+      .catch((): Awaited<ReturnType<typeof cg.getSolanaMintOnchainMetrics>> => ({})),
+    cg
+      .getCoinMarketsByIds(solanaCoinIds)
+      .catch((): Awaited<ReturnType<typeof cg.getCoinMarketsByIds>> => ({})),
   ]);
 
   const enrichedTokens = tokens.map((t) => {

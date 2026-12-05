@@ -14,7 +14,7 @@ export class TtlCache {
     key: string,
     ttlMs: number,
     fetcher: () => Promise<T>,
-    staleMs = ttlMs * 5
+    staleMs = Math.max(ttlMs * 20, 15 * 60_000)
   ): Promise<T> {
     const now = Date.now();
     const existing = this.store.get(key) as CacheEntry<T> | undefined;

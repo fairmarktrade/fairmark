@@ -3,9 +3,9 @@ import { StyleSheet, Text, View } from 'react-native'
 import { colors } from '@/constants/theme'
 import type { MarketSessionStatus } from '@/lib/api'
 
-export function CoinGeckoBadge({ mode }: { mode?: string }) {
+export function CoinGeckoBadge({ mode, compact = false }: { mode?: string; compact?: boolean }) {
   return (
-    <View style={styles.attributionRow}>
+    <View style={[styles.attributionRow, compact && styles.attributionCompact]}>
       <View style={styles.dot} />
       <Text style={styles.attributionText}>Data by Coingecko API</Text>
       {mode ? <Text style={styles.modeTag}>{mode === 'analyst_pro' ? 'ANALYST PRO' : 'PUBLIC FEED'}</Text> : null}
@@ -39,6 +39,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     paddingVertical: 12,
+  },
+  attributionCompact: {
+    paddingVertical: 2,
   },
   dot: {
     width: 6,

@@ -103,12 +103,24 @@ export class CoinGeckoClient {
         }
       }
 
-      const res = await fetch(key, { headers });
-      if (!res.ok) {
-        const text = await res.text().catch(() => "");
-        throw new Error(`CoinGecko ${res.status} on ${path}: ${text.slice(0, 180)}`);
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const res = await fetch(key, { headers });
+        if (res.status === 429 && attempt < 2) {
+          const retryAfter = Number(res.headers.get("retry-after"));
+          const waitMs =
+            Number.isFinite(retryAfter) && retryAfter > 0
+              ? Math.min(retryAfter * 1000, 3_000)
+              : 1_200 * (attempt + 1);
+          await new Promise((resolve) => setTimeout(resolve, waitMs));
+          continue;
+        }
+        if (!res.ok) {
+          const text = await res.text().catch(() => "");
+          throw new Error(`CoinGecko ${res.status} on ${path}: ${text.slice(0, 180)}`);
+        }
+        return (await res.json()) as T;
       }
-      return (await res.json()) as T;
+      throw new Error(`CoinGecko 429 on ${path}: rate limit exceeded`);
     });
   }
 

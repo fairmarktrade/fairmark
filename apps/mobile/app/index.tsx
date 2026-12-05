@@ -237,9 +237,11 @@ export default function HomeScreen() {
                   tintColor={colors.emerald}
                 />
               }
-              ListFooterComponent={<CoinGeckoBadge mode={marketsQuery.data?.coingeckoMode} />}
             />
           )}
+          <View style={styles.stickyAttribution}>
+            <CoinGeckoBadge mode={marketsQuery.data?.coingeckoMode} compact />
+          </View>
         </View>
       ) : (
         <WalletPanel
@@ -353,7 +355,15 @@ const styles = StyleSheet.create({
   filterPillActive: { backgroundColor: colors.emeraldBg, borderColor: colors.emeraldBorder },
   filterText: { color: colors.textSecondary, fontSize: 12, fontWeight: '600' },
   filterTextActive: { color: colors.emerald, fontWeight: '800' },
-  listContent: { paddingHorizontal: 16, paddingBottom: 24, gap: 10 },
+  listContent: { paddingHorizontal: 16, paddingBottom: 16, gap: 10 },
+  stickyAttribution: {
+    borderTopWidth: 1,
+    borderTopColor: colors.borderSubtle,
+    backgroundColor: colors.bg,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+  },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 10 },
   loadingText: { color: colors.textSecondary, fontSize: 13 },
   errorBox: {
