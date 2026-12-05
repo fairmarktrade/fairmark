@@ -1,24 +1,27 @@
+import Clipboard from '@react-native-clipboard/clipboard'
 import { getAddMemoInstruction } from '@solana-program/memo'
 import { lamports } from '@solana/kit'
 import { useQuery } from '@tanstack/react-query'
 import * as Haptics from 'expo-haptics'
 import { Stack, useLocalSearchParams } from 'expo-router'
-import React, { useEffect, useState } from 'react'
-import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { CoinGeckoBadge, SessionBanner } from '@/components/coingecko-badge'
-import { ExecutionPanel, type SwapPreset } from '@/components/execution-panel'
 import { MintCard } from '@/components/mint-card'
+import { RwaHeroCard } from '@/components/rwa-hero-card'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
-import { Sparkline } from '@/components/sparkline'
+import { DetailSkeleton } from '@/components/skeleton-loader'
+import { StickyTradeDock } from '@/components/sticky-trade-dock'
+import { ToastBanner, type ToastMessage } from '@/components/toast-banner'
+import { TradeSheet, type SwapPreset, type TxStage } from '@/components/trade-sheet'
 import { VenueBreakdown } from '@/components/venue-breakdown'
-import { colors, monoNum } from '@/constants/theme'
+import { colors, radii } from '@/constants/theme'
 import { useNetwork } from '@/features/network/use-network'
 import {
   buildSwapTransaction,
+  computeSavingsUsd,
   fetchRwaDetail,
   fetchSwapQuote,
-  formatUsd,
   SOL_MINT,
   USDC_MINT,
   type RankedSolanaMint,
@@ -26,24 +29,35 @@ import {
 import { getAlertRules, getPinnedRwas, saveAlertRule, saveAttestation, togglePinnedRwa } from '@/lib/storage'
 
 const SWAP_PRESETS: SwapPreset[] = [
-  { label: '$10 USDC', payMint: USDC_MINT, rawAmount: '10000000' },
-  { label: '$50 USDC', payMint: USDC_MINT, rawAmount: '50000000' },
-  { label: '0.1 SOL', payMint: SOL_MINT, rawAmount: '100000000' },
+  { label: '$10', notionalUsd: 10, payMint: USDC_MINT, rawAmount: '10000000' },
+  { label: '$50', notionalUsd: 50, payMint: USDC_MINT, rawAmount: '50000000' },
+  { label: '$100', notionalUsd: 100, payMint: USDC_MINT, rawAmount: '100000000' },
+  { label: '0.1 SOL', notionalUsd: 20, payMint: SOL_MINT, rawAmount: '100000000' },
 ]
+
+const SLIPPAGE_STEPS = [50, 100, 200]
 
 export default function RwaDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const rwaId = (id || 'nvidia').toLowerCase()
 
   const { account, client, connect, sendTransactions, sendBase64Transaction } = useSeekerWallet()
-  const { selectedNetwork, getExplorerUrl } = useNetwork()
+  const { networks, selectedNetwork, setSelectedNetwork, getExplorerUrl } = useNetwork()
 
   const [selectedMint, setSelectedMint] = useState<RankedSolanaMint | null>(null)
-  const [selectedPresetIdx, setSelectedPresetIdx] = useState(0)
+  const [selectedPresetIdx, setSelectedPresetIdx] = useState(1)
+  const [slippageIdx, setSlippageIdx] = useState(1)
+  const [sheetOpen, setSheetOpen] = useState(false)
   const [isPinned, setIsPinned] = useState(false)
   const [hasAlert, setHasAlert] = useState(false)
-  const [txBusy, setTxBusy] = useState(false)
+  const [txStage, setTxStage] = useState<TxStage>('idle')
+  const [txError, setTxError] = useState<string | null>(null)
   const [lastTxSig, setLastTxSig] = useState<string | null>(null)
+  const [toast, setToast] = useState<ToastMessage | null>(null)
+
+  const showToast = useCallback((text: string, tone: ToastMessage['tone'] = 'mint') => {
+    setToast({ id: Date.now(), text, tone })
+  }, [])
 
   const detailQuery = useQuery({
     queryKey: ['fairmark-rwa', rwaId],
@@ -53,19 +67,30 @@ export default function RwaDetailScreen() {
 
   const data = detailQuery.data
   const rec = data?.reconciliation
-  const activeMint = selectedMint ?? rec?.bestSolanaMint ?? null
+  const bestMint = rec?.bestSolanaMint ?? null
+  const activeMint = selectedMint ?? bestMint
   const preset = SWAP_PRESETS[selectedPresetIdx]
+  const slippageBps = SLIPPAGE_STEPS[slippageIdx]
   const isDevnet = selectedNetwork.id === 'solana:devnet'
 
+  const worstMintBps = useMemo(() => {
+    const bpsList = (rec?.solanaMints ?? [])
+      .map((m) => m.bpsVsConsensus)
+      .filter((v): v is number => v !== null && Number.isFinite(v))
+    return bpsList.length > 1 ? Math.max(...bpsList) : null
+  }, [rec?.solanaMints])
+
+  const bestSavingsPer100 = computeSavingsUsd(bestMint?.bpsVsConsensus, worstMintBps, 100)
+
   const quoteQuery = useQuery({
-    queryKey: ['fairmark-quote', activeMint?.solanaMint, preset.payMint, preset.rawAmount],
-    enabled: Boolean(activeMint?.solanaMint) && !isDevnet,
+    queryKey: ['fairmark-quote', activeMint?.solanaMint, preset.payMint, preset.rawAmount, slippageBps],
+    enabled: sheetOpen && Boolean(activeMint?.solanaMint) && !isDevnet,
     queryFn: () =>
       fetchSwapQuote({
         inputMint: preset.payMint,
         outputMint: activeMint!.solanaMint,
         amount: preset.rawAmount,
-        slippageBps: 100,
+        slippageBps,
       }),
     retry: 1,
   })
@@ -78,7 +103,9 @@ export default function RwaDetailScreen() {
   const handleTogglePin = async () => {
     await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
     const next = await togglePinnedRwa(rwaId)
-    setIsPinned(next.includes(rwaId))
+    const nowPinned = next.includes(rwaId)
+    setIsPinned(nowPinned)
+    showToast(nowPinned ? 'Pinned to Seeker Home Widget' : 'Removed from Widget', nowPinned ? 'mint' : 'info')
   }
 
   const handleSetAlert = async () => {
@@ -92,66 +119,78 @@ export default function RwaDetailScreen() {
       createdAt: new Date().toISOString(),
     })
     setHasAlert(true)
-    Alert.alert(
-      'Spread Alert Armed',
-      `FairMark will flag ${data.symbol} whenever a verified liquid Solana mint trades within +25 bps of global consensus.`,
-    )
+    showToast(`Alert armed: ${data.symbol} ≤ +25 bps`, 'info')
+  }
+
+  const handleToggleCluster = () => {
+    Haptics.selectionAsync().catch(() => {})
+    const other = networks.find((n) => n.id !== selectedNetwork.id)
+    if (other) {
+      setSelectedNetwork(other)
+      setTxStage('idle')
+      setTxError(null)
+    }
+  }
+
+  const handleConnect = async () => {
+    try {
+      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+      await connect()
+      showToast('Seed Vault connected', 'mint')
+    } catch (err) {
+      setTxStage('error')
+      setTxError(err instanceof Error ? err.message : 'Wallet connection canceled')
+    }
   }
 
   const handleDevnetAirdrop = async () => {
-    if (!account) {
-      Alert.alert('Connect First', 'Connect your wallet before requesting Devnet SOL.')
-      return
-    }
+    if (!account) return
     try {
-      setTxBusy(true)
+      setTxStage('confirming')
+      setTxError(null)
       const sig = await client.rpc.requestAirdrop(account.address, lamports(1_000_000_000n)).send()
+      setLastTxSig(String(sig))
+      setTxStage('confirmed')
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-      Alert.alert('Devnet SOL Requested', `Airdrop signature: ${String(sig).slice(0, 14)}…`)
     } catch (err) {
-      Alert.alert('Faucet Rate Limited', err instanceof Error ? err.message : 'Try faucet.solana.com for devnet SOL')
-    } finally {
-      setTxBusy(false)
+      setTxStage('error')
+      setTxError(err instanceof Error ? err.message : 'Devnet faucet rate limited')
     }
   }
 
   const handleJupiterSwap = async () => {
-    if (!account) {
-      await connect()
-      return
-    }
-    if (!activeMint || !quoteQuery.data) {
-      Alert.alert('Quote Unavailable', 'Wait for Jupiter route quote to load first.')
-      return
-    }
+    if (!account || !activeMint || !quoteQuery.data) return
     try {
-      setTxBusy(true)
+      setTxStage('signing')
+      setTxError(null)
       await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy)
       const { swapTransaction } = await buildSwapTransaction({
         userPublicKey: account.address,
         quoteResponse: quoteQuery.data.rawQuote,
       })
+      setTxStage('confirming')
       const sig = await sendBase64Transaction(swapTransaction)
       setLastTxSig(sig)
+      setTxStage('confirmed')
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-      Alert.alert('Swap Sent via Seed Vault', `Confirmed ${activeMint.symbol}.\nTx: ${sig.slice(0, 14)}…`)
     } catch (err) {
-      Alert.alert('Swap Failed', err instanceof Error ? err.message : 'Transaction rejected')
-    } finally {
-      setTxBusy(false)
+      setTxStage('error')
+      setTxError(err instanceof Error ? err.message : 'Transaction rejected')
     }
   }
 
   const handleAttestOnChain = async () => {
     if (!data || !rec) return
     try {
-      setTxBusy(true)
+      setTxStage('signing')
+      setTxError(null)
       const activeAcc = account ?? (await connect())
       await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
       const bestSym = activeMint?.symbol ?? data.symbol
       const bestBps = activeMint?.bpsVsConsensus ?? 0
       const memoPayload = `FAIRMARK|${data.symbol}|MARK=${rec.consensusMarkUsd.toFixed(2)}|DISP=${rec.dispersionPct.toFixed(2)}%|BEST=${bestSym}|BPS=${bestBps >= 0 ? '+' : ''}${bestBps.toFixed(1)}|VENUES=${rec.healthyVenueCount}|CG`
       const memoIx = getAddMemoInstruction({ memo: memoPayload })
+      setTxStage('confirming')
       const sig = await sendTransactions([memoIx])
       setLastTxSig(sig)
       await saveAttestation({
@@ -163,219 +202,210 @@ export default function RwaDetailScreen() {
         cluster: selectedNetwork.label,
         timestamp: new Date().toISOString(),
       })
+      setTxStage('confirmed')
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
-      Alert.alert('FairMark Proof Stamped', `Signer: ${activeAcc.address.slice(0, 6)}…\n${memoPayload}`)
+      showToast(`Stamped by ${activeAcc.address.slice(0, 6)}…`, 'mint')
     } catch (err) {
-      Alert.alert('Attestation Failed', err instanceof Error ? err.message : 'Ensure wallet has tiny SOL for tx fee')
-    } finally {
-      setTxBusy(false)
+      setTxStage('error')
+      setTxError(err instanceof Error ? err.message : 'Ensure wallet has SOL for network fee')
     }
   }
 
   return (
     <SafeAreaView style={styles.screen} edges={['bottom']}>
-      <Stack.Screen options={{ title: data ? `${data.symbol} · FairMark` : 'FairMark Route' }} />
+      <Stack.Screen
+        options={{
+          title: data ? `${data.symbol} · FairMark` : 'FairMark Route',
+          headerRight: () => (
+            <View style={styles.headerIcons}>
+              <Pressable
+                onPress={() => void handleTogglePin()}
+                accessibilityRole="button"
+                accessibilityLabel="Pin asset to home screen widget"
+                style={[styles.hdrBtn, isPinned && styles.hdrBtnMint]}
+              >
+                <Text style={[styles.hdrGlyph, isPinned && { color: colors.emerald }]}>★</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => void handleSetAlert()}
+                accessibilityRole="button"
+                accessibilityLabel="Arm spread alert"
+                style={[styles.hdrBtn, hasAlert && styles.hdrBtnCyan]}
+              >
+                <Text style={[styles.hdrGlyph, hasAlert && { color: colors.cyan }]}>◈</Text>
+              </Pressable>
+            </View>
+          ),
+        }}
+      />
 
       {detailQuery.isLoading ? (
-        <View style={styles.center}>
-          <ActivityIndicator color={colors.emerald} size="large" />
-          <Text style={styles.muted}>Reconciling CoinGecko issuers & global venues...</Text>
-        </View>
+        <DetailSkeleton />
       ) : detailQuery.isError || !data || !rec ? (
         <View style={styles.center}>
           <Text style={styles.errText}>
             {detailQuery.error instanceof Error ? detailQuery.error.message : 'Could not load reconciliation'}
           </Text>
-          <Pressable onPress={() => void detailQuery.refetch()} style={styles.secondaryBtn}>
-            <Text style={styles.secondaryText}>Retry</Text>
+          <Pressable onPress={() => void detailQuery.refetch()} style={styles.retryPill}>
+            <Text style={styles.retryText}>Retry</Text>
           </Pressable>
         </View>
       ) : (
-        <ScrollView
-          contentContainerStyle={styles.scroll}
-          refreshControl={
-            <RefreshControl
-              refreshing={detailQuery.isRefetching}
-              onRefresh={() => {
-                void detailQuery.refetch()
+        <>
+          <ScrollView
+            contentContainerStyle={styles.scroll}
+            refreshControl={
+              <RefreshControl
+                refreshing={detailQuery.isRefetching}
+                onRefresh={() => {
+                  void detailQuery.refetch()
+                }}
+                tintColor={colors.emerald}
+              />
+            }
+          >
+            <RwaHeroCard
+              symbol={data.symbol}
+              name={data.name}
+              image={data.image}
+              session={data.session}
+              consensusMarkUsd={rec.consensusMarkUsd}
+              dispersionPct={rec.dispersionPct}
+              healthyVenueCount={rec.healthyVenueCount}
+              minHealthyVenueUsd={rec.minHealthyVenueUsd}
+              maxHealthyVenueUsd={rec.maxHealthyVenueUsd}
+              solanaMints={rec.solanaMints}
+              symbolCollisions={rec.symbolCollisions}
+              onHaptic={() => {
+                Haptics.selectionAsync().catch(() => {})
               }}
-              tintColor={colors.emerald}
             />
-          }
-        >
-          <SessionBanner session={data.session} />
 
-          <View style={styles.heroCard}>
-            <View style={styles.heroTop}>
-              <View>
-                <Text style={styles.heroKicker}>GLOBAL CONSENSUS MARK</Text>
-                <Text style={[styles.heroPrice, monoNum]}>{formatUsd(rec.consensusMarkUsd, 2)}</Text>
-              </View>
-              <View style={styles.dispersionBadge}>
-                <Text style={[styles.dispersionNum, monoNum]}>{rec.dispersionPct.toFixed(2)}%</Text>
-                <Text style={styles.dispersionLabel}>SPREAD</Text>
-              </View>
+            <View style={styles.section}>
+              <Text style={styles.sectionTitle}>
+                SOLANA MINTS RANKED ({rec.solanaMintCount} ON SOLANA / {rec.totalIssuerTokenCount} GLOBAL)
+              </Text>
+              {rec.solanaMints.length === 0 ? (
+                <View style={styles.emptyBox}>
+                  <Text style={styles.muted}>
+                    No active Solana SPL mint indexed yet for {data.symbol}. Global venues below.
+                  </Text>
+                </View>
+              ) : (
+                rec.solanaMints.map((m, idx) => (
+                  <MintCard
+                    key={m.solanaMint}
+                    mint={m}
+                    rank={idx + 1}
+                    selected={activeMint?.solanaMint === m.solanaMint}
+                    savingsPer100={idx === 0 ? bestSavingsPer100 : null}
+                    onSelect={() => {
+                      Haptics.selectionAsync().catch(() => {})
+                      setSelectedMint(m)
+                    }}
+                    onCopyMint={(copied) => {
+                      Clipboard.setString(copied.solanaMint)
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {})
+                      showToast(`Copied ${copied.symbol} mint address`, 'info')
+                    }}
+                  />
+                ))
+              )}
             </View>
 
-            <Text style={styles.headlineStat}>{rec.headlineStat}</Text>
-            <Sparkline points={data.sparkline} height={46} />
+            <VenueBreakdown
+              healthyVenueCount={rec.healthyVenueCount}
+              trapVenueCount={rec.trapVenueCount}
+              venues={rec.venues}
+              trapVenues={rec.trapVenues}
+              methodologyNote={data.methodologyNote}
+            />
+          </ScrollView>
 
-            <View style={styles.quickActionRow}>
-              <Pressable onPress={() => void handleTogglePin()} style={styles.pillBtn}>
-                <Text style={[styles.pillBtnText, isPinned && { color: colors.emerald }]}>
-                  {isPinned ? 'Pinned to Widget' : 'Pin to Widget'}
-                </Text>
-              </Pressable>
-              <Pressable onPress={() => void handleSetAlert()} style={styles.pillBtn}>
-                <Text style={[styles.pillBtnText, hasAlert && { color: colors.cyan }]}>
-                  {hasAlert ? 'Alert Armed' : 'Set Spread Alert'}
-                </Text>
-              </Pressable>
-            </View>
-          </View>
+          <StickyTradeDock
+            symbol={data.symbol}
+            clusterLabel={selectedNetwork.label}
+            activeMint={activeMint}
+            coingeckoMode={data.coingeckoMode}
+            onPressTrade={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {})
+              setTxStage('idle')
+              setTxError(null)
+              setSheetOpen(true)
+            }}
+          />
 
-          {rec.symbolCollisions.length > 0 ? (
-            <View style={styles.warningCard}>
-              <Text style={styles.warningTitle}>SYMBOL COLLISION DETECTED</Text>
-              {rec.symbolCollisions.map((col) => (
-                <Text key={col.symbol} style={styles.warningText}>
-                  {col.count} separate issuers publish identical ticker `{col.symbol}`: {col.issuers.join(', ')}. Verify
-                  Solana mint address below.
-                </Text>
-              ))}
-            </View>
-          ) : null}
-
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>
-              Solana Mints Ranked ({rec.solanaMintCount} on Solana / {rec.totalIssuerTokenCount} global)
-            </Text>
-
-            {rec.solanaMints.length === 0 ? (
-              <View style={styles.card}>
-                <Text style={styles.muted}>
-                  No active Solana SPL mint indexed yet for {data.symbol}. Global venues below.
-                </Text>
-              </View>
-            ) : (
-              rec.solanaMints.map((m, idx) => (
-                <MintCard
-                  key={m.solanaMint}
-                  mint={m}
-                  rank={idx + 1}
-                  selected={activeMint?.solanaMint === m.solanaMint}
-                  onSelect={() => {
-                    Haptics.selectionAsync().catch(() => {})
-                    setSelectedMint(m)
-                  }}
-                />
-              ))
-            )}
-          </View>
-
-          <ExecutionPanel
+          <TradeSheet
+            visible={sheetOpen}
+            onClose={() => setSheetOpen(false)}
+            symbol={data.symbol}
+            image={data.image}
             clusterLabel={selectedNetwork.label}
             isDevnet={isDevnet}
+            onToggleCluster={handleToggleCluster}
             account={account}
-            symbol={data.symbol}
             activeMint={activeMint}
+            bestMint={bestMint}
+            worstMintBps={worstMintBps}
             presets={SWAP_PRESETS}
             selectedPresetIdx={selectedPresetIdx}
+            slippageBps={slippageBps}
             quoteLoading={quoteQuery.isLoading}
             quoteData={quoteQuery.data}
-            txBusy={txBusy}
+            txStage={txStage}
+            txError={txError}
             lastTxSig={lastTxSig}
-            onConnect={() => void connect()}
+            onSwitchToBestMint={() => {
+              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {})
+              if (bestMint) setSelectedMint(bestMint)
+            }}
             onSelectPreset={setSelectedPresetIdx}
+            onCycleSlippage={() => {
+              Haptics.selectionAsync().catch(() => {})
+              setSlippageIdx((prev) => (prev + 1) % SLIPPAGE_STEPS.length)
+            }}
+            onConnect={() => void handleConnect()}
             onJupiterSwap={() => void handleJupiterSwap()}
             onAttest={() => void handleAttestOnChain()}
             onDevnetAirdrop={() => void handleDevnetAirdrop()}
             getExplorerUrl={getExplorerUrl}
           />
-
-          <VenueBreakdown
-            healthyVenueCount={rec.healthyVenueCount}
-            trapVenueCount={rec.trapVenueCount}
-            venues={rec.venues}
-            trapVenues={rec.trapVenues}
-            methodologyNote={data.methodologyNote}
-          />
-
-          <CoinGeckoBadge mode={data.coingeckoMode} />
-        </ScrollView>
+        </>
       )}
+
+      <ToastBanner toast={toast} onDismiss={() => setToast(null)} />
     </SafeAreaView>
   )
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
-  center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, gap: 10 },
-  scroll: { padding: 16, gap: 14, paddingBottom: 36 },
-  muted: { color: colors.textSecondary, fontSize: 12, lineHeight: 17 },
-  errText: { color: colors.crimson, fontSize: 14, textAlign: 'center' },
-  heroCard: {
+  headerIcons: { flexDirection: 'row', gap: 6 },
+  hdrBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 16,
-    padding: 16,
-    gap: 10,
-  },
-  heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  heroKicker: { color: colors.textMuted, fontSize: 10, fontWeight: '800', letterSpacing: 1 },
-  heroPrice: { color: colors.text, fontSize: 34, fontWeight: '900', marginTop: 2 },
-  dispersionBadge: {
-    backgroundColor: colors.amberBg,
-    borderWidth: 1,
-    borderColor: colors.amberBorder,
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
+    borderColor: colors.hairline,
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  dispersionNum: { color: colors.amber, fontSize: 15, fontWeight: '900' },
-  dispersionLabel: { color: colors.amber, fontSize: 9, fontWeight: '800' },
-  headlineStat: { color: colors.textSecondary, fontSize: 13, lineHeight: 18 },
-  quickActionRow: { flexDirection: 'row', gap: 8, marginTop: 4 },
-  pillBtn: {
-    flex: 1,
-    backgroundColor: colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 10,
-    paddingVertical: 9,
-    alignItems: 'center',
-  },
-  pillBtnText: { color: colors.textSecondary, fontSize: 12, fontWeight: '700' },
-  warningCard: {
-    backgroundColor: colors.amberBg,
-    borderWidth: 1,
-    borderColor: colors.amberBorder,
-    borderRadius: 12,
-    padding: 12,
-    gap: 4,
-  },
-  warningTitle: { color: colors.amber, fontSize: 11, fontWeight: '900', letterSpacing: 0.6 },
-  warningText: { color: colors.text, fontSize: 12, lineHeight: 17 },
-  section: { gap: 8 },
-  sectionTitle: { color: colors.text, fontSize: 14, fontWeight: '800', letterSpacing: 0.2 },
-  card: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 14,
-    padding: 14,
-    gap: 8,
-  },
-  secondaryBtn: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
+  hdrBtnMint: { backgroundColor: colors.emeraldBg, borderColor: colors.emeraldBorder },
+  hdrBtnCyan: { backgroundColor: colors.cyanBg, borderColor: colors.cyanBorder },
+  hdrGlyph: { color: colors.textSecondary, fontSize: 15, fontWeight: '800' },
+  center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, gap: 12 },
+  errText: { color: colors.crimson, fontSize: 13, textAlign: 'center' },
+  retryPill: {
+    backgroundColor: colors.emerald,
+    borderRadius: radii.pill,
+    paddingHorizontal: 18,
     paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderRadius: 10,
-    alignItems: 'center',
   },
-  secondaryText: { color: colors.textSecondary, fontSize: 12, fontWeight: '700' },
+  retryText: { color: colors.emeraldInk, fontSize: 13, fontWeight: '800' },
+  scroll: { padding: 16, gap: 14, paddingBottom: 24 },
+  section: { gap: 8 },
+  sectionTitle: { color: colors.textSecondary, fontSize: 11, fontWeight: '800', letterSpacing: 0.7 },
+  emptyBox: { backgroundColor: colors.surface, borderRadius: radii.md, padding: 14 },
+  muted: { color: colors.textSecondary, fontSize: 12, lineHeight: 17 },
 })
