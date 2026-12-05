@@ -144,30 +144,29 @@ export async function lookupSeekerIdentity(walletAddress: string): Promise<{
   let skrBalance = 0;
 
   try {
-    const primary = await getPrimarySkrDomain(rpc, address(walletAddress));
+    const primary = await Promise.race([
+      getPrimarySkrDomain(rpc, address(walletAddress)),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 3_500)),
+    ]);
     if (primary) {
-      skrDomain = typeof primary === "string" ? primary : (primary as { domain?: string }).domain ?? null;
+      skrDomain =
+        typeof primary === "string" ? primary : (primary as { domain?: string }).domain ?? null;
     }
   } catch {
     // Public RPCs sometimes rate-limit getProgramAccounts; fail soft
   }
 
   try {
-    // Check Token-2022 accounts for SGT (amount == 1) and SKR balance
-    const rpcBody = {
-      jsonrpc: "2.0",
-      id: 1,
-      method: "getTokenAccountsByOwner",
-      params: [
-        walletAddress,
-        { programId: TOKEN_2022_PROGRAM },
-        { encoding: "jsonParsed" },
-      ],
-    };
     const r = await fetch(MAINNET_RPC, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(rpcBody),
+      signal: AbortSignal.timeout(4_500),
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "getTokenAccountsByOwner",
+        params: [walletAddress, { programId: TOKEN_2022_PROGRAM }, { encoding: "jsonParsed" }],
+      }),
     });
     if (r.ok) {
       const json = (await r.json()) as {
@@ -176,10 +175,7 @@ export async function lookupSeekerIdentity(walletAddress: string): Promise<{
             account?: {
               data?: {
                 parsed?: {
-                  info?: {
-                    mint?: string;
-                    tokenAmount?: { uiAmount?: number; decimals?: number };
-                  };
+                  info?: { mint?: string; tokenAmount?: { uiAmount?: number; decimals?: number } };
                 };
               };
             };
@@ -187,40 +183,39 @@ export async function lookupSeekerIdentity(walletAddress: string): Promise<{
         };
       };
       const accounts = json.result?.value ?? [];
+      const nftMints: string[] = [];
       for (const acc of accounts) {
         const info = acc.account?.data?.parsed?.info;
         if (!info?.mint) continue;
         if (info.mint === SKR_MINT) {
           skrBalance = info.tokenAmount?.uiAmount ?? 0;
         }
-        // Fast check: SGT mints are Token-2022 NFTs (decimals 0, uiAmount 1)
         if (info.tokenAmount?.decimals === 0 && info.tokenAmount?.uiAmount === 1) {
-          // Verify mint authority matches SGT authority
-          const mRes = await fetch(MAINNET_RPC, {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({
-              jsonrpc: "2.0",
-              id: 2,
-              method: "getAccountInfo",
-              params: [info.mint, { encoding: "jsonParsed" }],
-            }),
-          });
-          if (mRes.ok) {
-            const mJson = (await mRes.json()) as {
-              result?: {
-                value?: {
-                  data?: { parsed?: { info?: { mintAuthority?: string } } };
-                };
-              };
+          nftMints.push(info.mint);
+        }
+      }
+      // Batch verify up to 25 Token-2022 NFTs in a single RPC call (avoids N+1 timeouts)
+      if (nftMints.length > 0) {
+        const mRes = await fetch(MAINNET_RPC, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          signal: AbortSignal.timeout(4_500),
+          body: JSON.stringify({
+            jsonrpc: "2.0",
+            id: 2,
+            method: "getMultipleAccounts",
+            params: [nftMints.slice(0, 25), { encoding: "jsonParsed" }],
+          }),
+        });
+        if (mRes.ok) {
+          const mJson = (await mRes.json()) as {
+            result?: {
+              value?: Array<{ data?: { parsed?: { info?: { mintAuthority?: string } } } } | null>;
             };
-            if (
-              mJson.result?.value?.data?.parsed?.info?.mintAuthority ===
-              SGT_MINT_AUTHORITY
-            ) {
-              hasSgt = true;
-            }
-          }
+          };
+          hasSgt = (mJson.result?.value ?? []).some(
+            (v) => v?.data?.parsed?.info?.mintAuthority === SGT_MINT_AUTHORITY
+          );
         }
       }
     }
