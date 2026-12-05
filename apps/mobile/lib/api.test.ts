@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatBps, formatUsd } from './api'
+import { computeSavingsUsd, formatBps, formatUsd } from './api'
 
 describe('FairMark mobile formatters', () => {
   it('formats USD across billions, millions, and standard currency', () => {
@@ -13,5 +13,12 @@ describe('FairMark mobile formatters', () => {
     expect(formatBps(15)).toBe('+15.0 bps')
     expect(formatBps(-24.6)).toBe('-24.6 bps')
     expect(formatBps(null)).toBe('—')
+  })
+
+  it('computes dollar savings between selected mint and worst mint accurately', () => {
+    // Selecting -6 bps NVDAX instead of +369 bps Securitize = 375 bps saved = $3.75 per $100
+    expect(computeSavingsUsd(-6, 369, 100)).toBeCloseTo(3.75, 2)
+    expect(computeSavingsUsd(369, -6, 100)).toBeCloseTo(-3.75, 2)
+    expect(computeSavingsUsd(null, 100, 100)).toBeNull()
   })
 })

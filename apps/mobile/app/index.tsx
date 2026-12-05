@@ -2,28 +2,21 @@ import Clipboard from '@react-native-clipboard/clipboard'
 import { useQuery } from '@tanstack/react-query'
 import * as Haptics from 'expo-haptics'
 import { useRouter } from 'expo-router'
-import React, { useEffect, useState } from 'react'
-import {
-  ActivityIndicator,
-  Alert,
-  FlatList,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { CoinGeckoBadge, SessionBanner } from '@/components/coingecko-badge'
+import { BottomNav, type HomeTab } from '@/components/bottom-nav'
+import { DislocationCarousel } from '@/components/dislocation-carousel'
 import { MarketRow } from '@/components/market-row'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
+import { MarketsSkeleton } from '@/components/skeleton-loader'
+import { ToastBanner, type ToastMessage } from '@/components/toast-banner'
 import { WalletPanel } from '@/components/wallet-panel'
+import { WatchlistPanel } from '@/components/watchlist-panel'
 import { DEFAULT_API_BASE_URL } from '@/constants/app-config'
-import { colors } from '@/constants/theme'
+import { colors, radii } from '@/constants/theme'
 import { useNetwork } from '@/features/network/use-network'
-import { fetchMarkets, fetchWalletRwas, resolveSharedText } from '@/lib/api'
+import { fetchMarkets, fetchWalletRwas, fetchWidgetSummary, resolveSharedText } from '@/lib/api'
 import {
   getAlertRules,
   getAttestations,
@@ -35,14 +28,7 @@ import {
   type SpreadAlertRule,
 } from '@/lib/storage'
 
-const QUICK_TICKERS = [
-  { id: 'nvidia', label: 'NVDA' },
-  { id: 'tesla', label: 'TSLA' },
-  { id: 'gold', label: 'GOLD' },
-  { id: 'apple', label: 'AAPL' },
-  { id: 'spdr-s-p-500-etf-trust', label: 'SPY' },
-  { id: 'anthropic', label: 'ANT' },
-]
+const FEATURED_DISLOCATION_IDS = ['nvidia', 'tesla', 'gold', 'spdr-s-p-500-etf-trust']
 
 const ASSET_FILTERS = [
   { id: 'all', label: 'All' },
@@ -56,24 +42,33 @@ export default function HomeScreen() {
   const { account, connect, disconnect } = useSeekerWallet()
   const { networks, selectedNetwork, setSelectedNetwork, getExplorerUrl } = useNetwork()
 
-  const [tab, setTab] = useState<'markets' | 'wallet'>('markets')
+  const [tab, setTab] = useState<HomeTab>('markets')
+  const [searchOpen, setSearchOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [assetType, setAssetType] = useState('all')
-  const [clipboardHit, setClipboardHit] = useState<{
-    text: string
-    rwaId: string
-    symbol: string
-  } | null>(null)
+  const [clipboardHit, setClipboardHit] = useState<{ text: string; rwaId: string; symbol: string } | null>(null)
   const [pinned, setPinned] = useState<string[]>(['nvidia', 'tesla', 'gold'])
   const [alerts, setAlerts] = useState<SpreadAlertRule[]>([])
   const [attestations, setAttestations] = useState<AttestationRecord[]>([])
   const [apiUrlInput, setApiUrlInput] = useState(DEFAULT_API_BASE_URL)
   const [walletConnectBusy, setWalletConnectBusy] = useState(false)
+  const [toast, setToast] = useState<ToastMessage | null>(null)
+
+  const showToast = useCallback((text: string, tone: ToastMessage['tone'] = 'mint') => {
+    setToast({ id: Date.now(), text, tone })
+  }, [])
 
   const marketsQuery = useQuery({
     queryKey: ['fairmark-markets', search, assetType],
     queryFn: () => fetchMarkets(search, assetType),
     refetchInterval: 45_000,
+  })
+
+  const dislocationsQuery = useQuery({
+    queryKey: ['fairmark-dislocations'],
+    queryFn: () => fetchWidgetSummary(FEATURED_DISLOCATION_IDS),
+    refetchInterval: 60_000,
+    retry: 1,
   })
 
   const walletQuery = useQuery({
@@ -106,6 +101,14 @@ export default function HomeScreen() {
       .catch(() => {})
   }, [tab])
 
+  const imageById = useMemo(() => {
+    const map: Record<string, string | null> = {}
+    for (const row of marketsQuery.data?.markets ?? []) {
+      map[row.id] = row.image
+    }
+    return map
+  }, [marketsQuery.data?.markets])
+
   const openRwa = (id: string) => {
     Haptics.selectionAsync().catch(() => {})
     router.push({ pathname: '/rwa/[id]', params: { id } })
@@ -116,8 +119,9 @@ export default function HomeScreen() {
       setWalletConnectBusy(true)
       await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
       await connect()
+      showToast('Seeker Seed Vault connected', 'mint')
     } catch (err) {
-      Alert.alert('Seeker Connect', err instanceof Error ? err.message : 'Could not connect wallet')
+      showToast(err instanceof Error ? err.message : 'Wallet connection canceled', 'amber')
     } finally {
       setWalletConnectBusy(false)
     }
@@ -126,74 +130,94 @@ export default function HomeScreen() {
   const handleSaveApiUrl = async () => {
     await setStoredApiUrl(apiUrlInput)
     await marketsQuery.refetch()
-    Alert.alert('Proxy Updated', `Connected to ${apiUrlInput || DEFAULT_API_BASE_URL}`)
+    showToast(`Endpoint saved: ${apiUrlInput || DEFAULT_API_BASE_URL}`, 'info')
   }
 
   const shortAddr = account?.address ? `${account.address.slice(0, 4)}…${account.address.slice(-4)}` : null
+  const session = marketsQuery.data?.session
+  const isGap = session?.phase === 'WEEKEND_GAP' || session?.phase === 'DAILY_PAUSE'
 
   return (
-    <SafeAreaView style={styles.screen}>
+    <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
       <View style={styles.header}>
-        <View>
+        <View style={styles.brandCol}>
           <Text style={styles.brand}>FAIRMARK</Text>
-          <Text style={styles.tagline}>Best liquid Solana mint vs global consensus</Text>
+          {session ? (
+            <View style={styles.sessionPill}>
+              <View style={[styles.dot, { backgroundColor: isGap ? colors.amber : colors.emerald }]} />
+              <Text style={[styles.sessionText, { color: isGap ? colors.amber : colors.emerald }]}>
+                {session.label.toUpperCase()} · {session.etTimeLabel}
+              </Text>
+            </View>
+          ) : (
+            <Text style={styles.tagline}>Solana RWA execution terminal</Text>
+          )}
         </View>
-        <Pressable onPress={() => setTab(tab === 'markets' ? 'wallet' : 'markets')} style={styles.walletChip}>
-          <View style={[styles.statusDot, { backgroundColor: account ? colors.emerald : colors.amber }]} />
-          <Text style={styles.walletChipText}>{walletQuery.data?.identity?.skrDomain || shortAddr || 'Connect'}</Text>
-        </Pressable>
-      </View>
 
-      <View style={styles.tabBar}>
-        <Pressable onPress={() => setTab('markets')} style={[styles.tabBtn, tab === 'markets' && styles.tabBtnActive]}>
-          <Text style={[styles.tabLabel, tab === 'markets' && styles.tabLabelActive]}>
-            Markets ({marketsQuery.data?.count ?? '—'})
-          </Text>
-        </Pressable>
-        <Pressable onPress={() => setTab('wallet')} style={[styles.tabBtn, tab === 'wallet' && styles.tabBtnActive]}>
-          <Text style={[styles.tabLabel, tab === 'wallet' && styles.tabLabelActive]}>
-            Seeker · {selectedNetwork.id === 'solana:devnet' ? 'Devnet' : 'Mainnet'}
-          </Text>
-        </Pressable>
+        <View style={styles.headerActions}>
+          {tab === 'markets' ? (
+            <Pressable
+              onPress={() => {
+                Haptics.selectionAsync().catch(() => {})
+                setSearchOpen((prev) => !prev)
+                if (searchOpen) setSearch('')
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Toggle asset search"
+              style={[styles.iconBtn, (searchOpen || search.length > 0) && styles.iconBtnActive]}
+            >
+              <Text style={styles.iconBtnText}>{searchOpen ? '✕' : '⌕'}</Text>
+            </Pressable>
+          ) : null}
+
+          <Pressable
+            onPress={() => {
+              Haptics.selectionAsync().catch(() => {})
+              setTab('seeker')
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Open Seeker wallet"
+            style={styles.walletChip}
+          >
+            <View style={[styles.dot, { backgroundColor: account ? colors.emerald : colors.amber }]} />
+            <Text style={styles.walletChipText}>{walletQuery.data?.identity?.skrDomain || shortAddr || 'Connect'}</Text>
+          </Pressable>
+        </View>
       </View>
 
       {tab === 'markets' ? (
         <View style={styles.flex}>
           <View style={styles.controls}>
-            <SessionBanner session={marketsQuery.data?.session} />
+            {searchOpen || search.length > 0 ? (
+              <TextInput
+                value={search}
+                onChangeText={setSearch}
+                placeholder="Search 1,909 tokenized stocks, ETFs, gold..."
+                placeholderTextColor={colors.textMuted}
+                style={styles.searchInput}
+                autoFocus={searchOpen}
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+            ) : null}
 
             {clipboardHit ? (
               <Pressable onPress={() => openRwa(clipboardHit.rwaId)} style={styles.clipboardBanner}>
-                <Text style={styles.clipboardTitle}>CLIPBOARD DETECTED · ${clipboardHit.symbol}</Text>
+                <Text style={styles.clipboardTitle}>CLIPBOARD · ${clipboardHit.symbol}</Text>
                 <Text style={styles.clipboardSub} numberOfLines={1}>
-                  Tap to check cheapest Solana mint for “{clipboardHit.text}” →
+                  Check cheapest Solana mint for “{clipboardHit.text}” →
                 </Text>
               </Pressable>
             ) : null}
-
-            <TextInput
-              value={search}
-              onChangeText={setSearch}
-              placeholder="Search 1,909 tokenized stocks, ETFs, gold..."
-              placeholderTextColor={colors.textMuted}
-              style={styles.searchInput}
-              autoCapitalize="none"
-              autoCorrect={false}
-            />
-
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-              {QUICK_TICKERS.map((qt) => (
-                <Pressable key={qt.id} onPress={() => openRwa(qt.id)} style={styles.quickChip}>
-                  <Text style={styles.quickChipText}>${qt.label}</Text>
-                </Pressable>
-              ))}
-            </ScrollView>
 
             <View style={styles.filterRow}>
               {ASSET_FILTERS.map((f) => (
                 <Pressable
                   key={f.id}
-                  onPress={() => setAssetType(f.id)}
+                  onPress={() => {
+                    Haptics.selectionAsync().catch(() => {})
+                    setAssetType(f.id)
+                  }}
                   style={[styles.filterPill, assetType === f.id && styles.filterPillActive]}
                 >
                   <Text style={[styles.filterText, assetType === f.id && styles.filterTextActive]}>{f.label}</Text>
@@ -203,27 +227,33 @@ export default function HomeScreen() {
           </View>
 
           {marketsQuery.isLoading ? (
-            <View style={styles.center}>
-              <ActivityIndicator color={colors.emerald} size="large" />
-              <Text style={styles.loadingText}>Loading CoinGecko RWA markets...</Text>
-            </View>
+            <MarketsSkeleton />
           ) : marketsQuery.isError ? (
             <View style={styles.errorBox}>
-              <Text style={styles.errorTitle}>API Proxy Unreachable</Text>
+              <Text style={styles.errorTitle}>Market Feed Unavailable</Text>
               <Text style={styles.errorDetail}>
-                {marketsQuery.error instanceof Error ? marketsQuery.error.message : 'Check FairMark API proxy'}
+                {marketsQuery.error instanceof Error ? marketsQuery.error.message : 'Unable to reach FairMark proxy'}
               </Text>
               <Text style={styles.errorHint}>
                 Check internet / Private DNS connection or override API URL in the Seeker tab.
               </Text>
               <Pressable onPress={() => void marketsQuery.refetch()} style={styles.retryBtn}>
-                <Text style={styles.retryText}>Retry</Text>
+                <Text style={styles.retryText}>Retry Feed</Text>
               </Pressable>
             </View>
           ) : (
             <FlatList
               data={marketsQuery.data?.markets ?? []}
               keyExtractor={(item) => item.id}
+              ListHeaderComponent={
+                !search.trim() && assetType === 'all' ? (
+                  <DislocationCarousel
+                    items={dislocationsQuery.data?.items ?? []}
+                    imageById={imageById}
+                    onSelect={openRwa}
+                  />
+                ) : undefined
+              }
               renderItem={({ item }) => (
                 <MarketRow item={item} isPinned={pinned.includes(item.id)} onPress={() => openRwa(item.id)} />
               )}
@@ -233,16 +263,29 @@ export default function HomeScreen() {
                   refreshing={marketsQuery.isRefetching}
                   onRefresh={() => {
                     void marketsQuery.refetch()
+                    void dislocationsQuery.refetch()
                   }}
                   tintColor={colors.emerald}
                 />
               }
             />
           )}
-          <View style={styles.stickyAttribution}>
-            <CoinGeckoBadge mode={marketsQuery.data?.coingeckoMode} compact />
-          </View>
         </View>
+      ) : tab === 'watchlist' ? (
+        <WatchlistPanel
+          pinned={pinned}
+          summaryItems={dislocationsQuery.data?.items ?? []}
+          imageById={imageById}
+          alerts={alerts}
+          onOpenRwa={openRwa}
+          onRemoveAlert={(rwaId) => {
+            void removeAlertRule(rwaId).then((next) => {
+              setAlerts(next)
+              showToast('Spread alert removed', 'info')
+            })
+          }}
+          onBrowseMarkets={() => setTab('markets')}
+        />
       ) : (
         <WalletPanel
           account={account}
@@ -257,8 +300,14 @@ export default function HomeScreen() {
           apiUrlInput={apiUrlInput}
           coingeckoMode={marketsQuery.data?.coingeckoMode}
           onConnect={() => void handleConnect()}
-          onDisconnect={() => void disconnect()}
-          onSelectNetwork={setSelectedNetwork}
+          onDisconnect={() => {
+            void disconnect()
+            showToast('Wallet disconnected', 'info')
+          }}
+          onSelectNetwork={(net) => {
+            setSelectedNetwork(net)
+            showToast(`Switched to ${net.label}`, 'info')
+          }}
           onOpenRwa={openRwa}
           onRemoveAlert={(rwaId) => {
             void removeAlertRule(rwaId).then(setAlerts)
@@ -268,6 +317,18 @@ export default function HomeScreen() {
           getExplorerUrl={getExplorerUrl}
         />
       )}
+
+      <BottomNav
+        activeTab={tab}
+        watchlistCount={pinned.length + alerts.length}
+        coingeckoMode={marketsQuery.data?.coingeckoMode}
+        onSelect={(next) => {
+          Haptics.selectionAsync().catch(() => {})
+          setTab(next)
+        }}
+      />
+
+      <ToastBanner toast={toast} onDismiss={() => setToast(null)} />
     </SafeAreaView>
   )
 }
@@ -283,108 +344,89 @@ const styles = StyleSheet.create({
     paddingTop: 6,
     paddingBottom: 10,
   },
-  brand: { color: colors.text, fontSize: 20, fontWeight: '900', letterSpacing: 1.5 },
-  tagline: { color: colors.textSecondary, fontSize: 12, marginTop: 2 },
+  brandCol: { gap: 3 },
+  brand: { color: colors.text, fontSize: 19, fontWeight: '900', letterSpacing: 1.4 },
+  tagline: { color: colors.textSecondary, fontSize: 11, fontWeight: '600' },
+  sessionPill: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  sessionText: { fontSize: 10, fontWeight: '800', letterSpacing: 0.4 },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  iconBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.hairline,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconBtnActive: { backgroundColor: colors.surfaceElevated, borderColor: colors.emeraldBorder },
+  iconBtnText: { color: colors.text, fontSize: 17, fontWeight: '700' },
   walletChip: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: colors.border,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 999,
-  },
-  statusDot: { width: 7, height: 7, borderRadius: 4 },
-  walletChipText: { color: colors.text, fontSize: 12, fontWeight: '700' },
-  tabBar: {
-    flexDirection: 'row',
-    marginHorizontal: 16,
-    marginBottom: 10,
     backgroundColor: colors.surface,
-    borderRadius: 12,
-    padding: 3,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.hairline,
+    paddingHorizontal: 12,
+    height: 38,
+    borderRadius: radii.pill,
   },
-  tabBtn: { flex: 1, paddingVertical: 8, borderRadius: 9, alignItems: 'center' },
-  tabBtnActive: { backgroundColor: colors.surfaceElevated },
-  tabLabel: { color: colors.textMuted, fontSize: 13, fontWeight: '700' },
-  tabLabelActive: { color: colors.text },
-  controls: { paddingHorizontal: 16, gap: 10, paddingBottom: 8 },
-  clipboardBanner: {
-    backgroundColor: colors.cyanBg,
-    borderWidth: 1,
-    borderColor: 'rgba(56,189,248,0.45)',
-    borderRadius: 12,
-    padding: 10,
-    gap: 2,
-  },
-  clipboardTitle: { color: colors.cyan, fontSize: 11, fontWeight: '800', letterSpacing: 0.6 },
-  clipboardSub: { color: colors.text, fontSize: 12, fontWeight: '600' },
+  dot: { width: 6, height: 6, borderRadius: 3 },
+  walletChipText: { color: colors.text, fontSize: 12, fontWeight: '700' },
+  controls: { paddingHorizontal: 16, gap: 10, paddingBottom: 10 },
   searchInput: {
     backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 12,
+    borderColor: colors.hairlineStrong,
+    borderRadius: radii.md,
     paddingHorizontal: 14,
     paddingVertical: 11,
     color: colors.text,
     fontSize: 14,
   },
-  chipRow: { gap: 8, paddingVertical: 2 },
-  quickChip: {
-    backgroundColor: colors.surfaceElevated,
+  clipboardBanner: {
+    backgroundColor: colors.cyanBg,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 999,
+    borderColor: colors.cyanBorder,
+    borderRadius: radii.md,
     paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingVertical: 10,
+    gap: 2,
   },
-  quickChipText: { color: colors.emerald, fontSize: 12, fontWeight: '800' },
+  clipboardTitle: { color: colors.cyan, fontSize: 11, fontWeight: '800', letterSpacing: 0.5 },
+  clipboardSub: { color: colors.text, fontSize: 12, fontWeight: '600' },
   filterRow: { flexDirection: 'row', gap: 6 },
   filterPill: {
-    paddingHorizontal: 11,
-    paddingVertical: 6,
-    borderRadius: 8,
+    paddingHorizontal: 13,
+    paddingVertical: 7,
+    borderRadius: radii.pill,
     backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
   },
-  filterPillActive: { backgroundColor: colors.emeraldBg, borderColor: colors.emeraldBorder },
-  filterText: { color: colors.textSecondary, fontSize: 12, fontWeight: '600' },
+  filterPillActive: { backgroundColor: colors.emeraldBg },
+  filterText: { color: colors.textSecondary, fontSize: 12, fontWeight: '700' },
   filterTextActive: { color: colors.emerald, fontWeight: '800' },
-  listContent: { paddingHorizontal: 16, paddingBottom: 16, gap: 10 },
-  stickyAttribution: {
-    borderTopWidth: 1,
-    borderTopColor: colors.borderSubtle,
-    backgroundColor: colors.bg,
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    alignItems: 'center',
-  },
-  center: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 10 },
-  loadingText: { color: colors.textSecondary, fontSize: 13 },
+  listContent: { paddingHorizontal: 16, paddingBottom: 16, gap: 8 },
   errorBox: {
     margin: 16,
-    padding: 16,
-    backgroundColor: colors.crimsonBg,
+    padding: 18,
+    backgroundColor: colors.surface,
     borderColor: colors.crimsonBorder,
     borderWidth: 1,
-    borderRadius: 14,
+    borderRadius: radii.md,
     gap: 6,
   },
   errorTitle: { color: colors.crimson, fontSize: 15, fontWeight: '800' },
-  errorDetail: { color: colors.text, fontSize: 12 },
-  errorHint: { color: colors.textSecondary, fontSize: 11 },
+  errorDetail: { color: colors.text, fontSize: 12, lineHeight: 17 },
+  errorHint: { color: colors.textSecondary, fontSize: 12 },
   retryBtn: {
     alignSelf: 'flex-start',
-    marginTop: 6,
-    backgroundColor: colors.surfaceElevated,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 8,
+    marginTop: 8,
+    backgroundColor: colors.emerald,
+    paddingHorizontal: 16,
+    paddingVertical: 9,
+    borderRadius: radii.pill,
   },
-  retryText: { color: colors.text, fontWeight: '700', fontSize: 12 },
+  retryText: { color: colors.emeraldInk, fontWeight: '800', fontSize: 12 },
 })

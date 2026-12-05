@@ -151,6 +151,26 @@ export interface SwapQuoteResponse {
   rawQuote: Record<string, unknown>
 }
 
+export interface WidgetSummaryItem {
+  id: string
+  symbol: string
+  name: string
+  consensusMarkUsd: number
+  dispersionPct: number
+  venueCount: number
+  bestMintSymbol: string | null
+  bestMintIssuer: string | null
+  bestMintBps: number | null
+  bestMintAddress: string | null
+}
+
+export interface WidgetSummaryResponse {
+  session: MarketSessionStatus
+  updatedAt: string
+  items: WidgetSummaryItem[]
+  attribution: string
+}
+
 export const USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
 export const SOL_MINT = 'So11111111111111111111111111111111111111112'
 
@@ -189,6 +209,11 @@ export async function resolveSharedText(text: string): Promise<ResolvedTextRespo
 
 export async function fetchWalletRwas(wallet: string): Promise<WalletRwasResponse> {
   return apiGet<WalletRwasResponse>(`/api/wallet/${encodeURIComponent(wallet)}/rwas`)
+}
+
+export async function fetchWidgetSummary(ids?: string[]): Promise<WidgetSummaryResponse> {
+  const qs = ids && ids.length > 0 ? `?ids=${encodeURIComponent(ids.join(','))}` : ''
+  return apiGet<WidgetSummaryResponse>(`/api/widget/summary${qs}`)
 }
 
 export async function fetchSwapQuote(params: {
@@ -235,4 +260,24 @@ export function formatBps(bps: number | null | undefined): string {
   if (bps === null || bps === undefined || !Number.isFinite(bps)) return '—'
   const sign = bps > 0 ? '+' : ''
   return `${sign}${bps.toFixed(1)} bps`
+}
+
+export function computeSavingsUsd(
+  selectedBps: number | null | undefined,
+  comparisonBps: number | null | undefined,
+  notionalUsd: number,
+): number | null {
+  if (
+    selectedBps === null ||
+    selectedBps === undefined ||
+    comparisonBps === null ||
+    comparisonBps === undefined ||
+    !Number.isFinite(selectedBps) ||
+    !Number.isFinite(comparisonBps) ||
+    notionalUsd <= 0
+  ) {
+    return null
+  }
+  const savedBps = comparisonBps - selectedBps
+  return (savedBps / 10_000) * notionalUsd
 }
