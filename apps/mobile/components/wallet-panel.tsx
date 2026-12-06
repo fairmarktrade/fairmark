@@ -5,7 +5,7 @@ import React, { useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import type { SeekerWalletAccount } from '@/components/seeker-wallet-provider'
 import { TokenAvatar } from '@/components/token-avatar'
-import { colors, monoNum, radii } from '@/constants/theme'
+import { colors, fonts, monoNum, radii } from '@/constants/theme'
 import { formatSignedUsd, formatTokenAmount, formatUsd, isUnknownHolding, type WalletRwasResponse } from '@/lib/api'
 import type { AttestationRecord } from '@/lib/storage'
 
@@ -294,12 +294,12 @@ const styles = StyleSheet.create({
   },
   privacyText: { color: colors.text, fontSize: 11, fontWeight: '700' },
   connectedWrap: { gap: 8 },
-  identityTitle: { color: colors.text, fontSize: 22, fontWeight: '900', letterSpacing: -0.4 },
-  addrSub: { color: colors.textMuted, fontSize: 11 },
+  identityTitle: { color: colors.text, fontFamily: fonts.display, fontSize: 22, letterSpacing: -0.4 },
+  addrSub: { color: colors.textMuted, fontFamily: fonts.mono, fontSize: 11 },
   totalBlock: { paddingTop: 6, gap: 2 },
-  totalLabel: { color: colors.textMuted, fontSize: 10, fontWeight: '800', letterSpacing: 0.7 },
-  totalValue: { color: colors.text, fontSize: 30, fontWeight: '900', letterSpacing: -0.8 },
-  totalPnl: { fontSize: 12, fontWeight: '800', marginTop: 2 },
+  totalLabel: { color: colors.textMuted, fontFamily: fonts.sansSemi, fontSize: 10, letterSpacing: 0.9 },
+  totalValue: { color: colors.text, fontFamily: fonts.display, fontSize: 34, letterSpacing: -1.0 },
+  totalPnl: { fontFamily: fonts.mono, fontSize: 12, marginTop: 2 },
   badgeRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, paddingTop: 4 },
   hwBadge: {
     color: colors.textSecondary,
@@ -386,10 +386,10 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   saveBtn: {
-    backgroundColor: colors.emerald,
+    backgroundColor: colors.ctaBg,
     borderRadius: radii.pill,
     paddingHorizontal: 16,
     justifyContent: 'center',
   },
-  saveText: { color: colors.emeraldInk, fontSize: 12, fontWeight: '900' },
+  saveText: { color: colors.ctaInk, fontFamily: fonts.sansBold, fontSize: 12 },
 })

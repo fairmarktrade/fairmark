@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native'
-import { colors, monoNum } from '@/constants/theme'
+import { colors, fonts, monoNum } from '@/constants/theme'
 import { formatBps, formatUsd, type RwaMarketRow, type WidgetSummaryItem } from '@/lib/api'
 
 interface TapeEntry {
@@ -121,7 +121,7 @@ export function LiveTickerTape({
 
 const styles = StyleSheet.create({
   strip: {
-    height: 32,
+    height: 30,
     backgroundColor: colors.surface,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderBottomWidth: StyleSheet.hairlineWidth,
@@ -140,12 +140,12 @@ const styles = StyleSheet.create({
   item: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 6,
-    height: 32,
+    gap: 5,
+    paddingHorizontal: 5,
+    height: 30,
   },
-  sym: { color: colors.text, fontSize: 11, fontWeight: '800', letterSpacing: 0.3 },
-  price: { color: colors.textSecondary, fontSize: 11, fontWeight: '700' },
-  delta: { fontSize: 11, fontWeight: '800' },
-  sep: { color: colors.textMuted, fontSize: 12, marginLeft: 4 },
+  sym: { color: colors.text, fontFamily: fonts.sansSemi, fontSize: 11, letterSpacing: 0.2 },
+  price: { color: colors.textSecondary, fontFamily: fonts.mono, fontSize: 11 },
+  delta: { fontFamily: fonts.mono, fontSize: 11 },
+  sep: { color: colors.textMuted, fontSize: 11, marginLeft: 5 },
 })

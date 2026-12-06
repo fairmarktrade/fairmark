@@ -2,7 +2,7 @@ import React from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { FlashValue } from '@/components/live-primitives'
 import { TokenAvatar } from '@/components/token-avatar'
-import { colors, monoNum, radii } from '@/constants/theme'
+import { colors, fonts, monoNum, radii } from '@/constants/theme'
 import { formatUsd, type RwaMarketRow } from '@/lib/api'
 
 export function MarketRow({ item, isPinned, onPress }: { item: RwaMarketRow; isPinned: boolean; onPress: () => void }) {
@@ -67,11 +67,11 @@ const styles = StyleSheet.create({
   cardLeft: { flex: 1, gap: 2 },
   cardRight: { alignItems: 'flex-end', justifyContent: 'center', gap: 5 },
   symbolRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  symbol: { color: colors.text, fontSize: 15, fontWeight: '800', letterSpacing: -0.2 },
+  symbol: { color: colors.text, fontFamily: fonts.display, fontSize: 15, letterSpacing: -0.2 },
   typePill: {
     color: colors.textMuted,
+    fontFamily: fonts.sansSemi,
     fontSize: 10,
-    fontWeight: '700',
     backgroundColor: colors.surfaceElevated,
     paddingHorizontal: 6,
     paddingVertical: 2,
@@ -80,17 +80,17 @@ const styles = StyleSheet.create({
   },
   pinBadge: {
     color: colors.emerald,
+    fontFamily: fonts.sansBold,
     fontSize: 10,
-    fontWeight: '800',
     backgroundColor: colors.emeraldBg,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 5,
     overflow: 'hidden',
   },
-  name: { color: colors.textSecondary, fontSize: 13, fontWeight: '500' },
-  subMeta: { color: colors.textMuted, fontSize: 11, marginTop: 1 },
-  price: { color: colors.text, fontSize: 15, fontWeight: '800' },
+  name: { color: colors.textSecondary, fontFamily: fonts.sans, fontSize: 13 },
+  subMeta: { color: colors.textMuted, fontFamily: fonts.mono, fontSize: 11, marginTop: 1 },
+  price: { color: colors.text, fontFamily: fonts.monoBold, fontSize: 15 },
   changePill: {
     paddingHorizontal: 7,
     paddingVertical: 2,
@@ -99,5 +99,5 @@ const styles = StyleSheet.create({
   changeNeutral: { backgroundColor: colors.surfaceElevated },
   changeUp: { backgroundColor: colors.emeraldBg },
   changeDown: { backgroundColor: colors.crimsonBg },
-  change: { fontSize: 11, fontWeight: '800' },
+  change: { fontFamily: fonts.mono, fontSize: 11 },
 })

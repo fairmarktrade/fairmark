@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { Sparkline } from '@/components/sparkline'
 import { SpreadRuler } from '@/components/spread-ruler'
 import { TokenAvatar } from '@/components/token-avatar'
-import { colors, monoNum, radii } from '@/constants/theme'
+import { colors, fonts, monoNum, radii } from '@/constants/theme'
 import { formatUsd, type MarketSessionStatus, type RankedSolanaMint } from '@/lib/api'
 
 interface RwaHeroCardProps {
@@ -78,7 +78,7 @@ export function RwaHeroCard(props: RwaHeroCardProps) {
           </View>
           {props.sparkline && props.sparkline.length >= 2 ? (
             <View style={styles.sparkWrap}>
-              <Sparkline points={props.sparkline} height={36} />
+              <Sparkline points={props.sparkline} height={48} />
               <Text style={styles.sparkLabel}>7D TREND</Text>
             </View>
           ) : null}
@@ -166,9 +166,9 @@ const styles = StyleSheet.create({
   sessionText: { fontSize: 10, fontWeight: '800', letterSpacing: 0.4 },
   priceRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12 },
   priceLeft: { gap: 3 },
-  heroPrice: { color: colors.text, fontSize: 36, fontWeight: '900', letterSpacing: -1.1 },
-  deltaText: { fontSize: 12, fontWeight: '800' },
-  sparkWrap: { width: 112, alignItems: 'flex-end', gap: 2 },
+  heroPrice: { color: colors.text, fontFamily: fonts.display, fontSize: 36, letterSpacing: -1.1 },
+  deltaText: { fontFamily: fonts.mono, fontSize: 12 },
+  sparkWrap: { width: 130, alignItems: 'flex-end', gap: 2 },
   sparkLabel: { color: colors.textMuted, fontSize: 9, fontWeight: '800', letterSpacing: 0.6 },
   kpiStrip: {
     flexDirection: 'row',

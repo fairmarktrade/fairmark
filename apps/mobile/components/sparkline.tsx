@@ -1,50 +1,91 @@
-import React from 'react'
+import { Image } from 'expo-image'
+import { Base64 } from 'js-base64'
+import React, { useMemo } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { colors } from '@/constants/theme'
 
-export function Sparkline({ points, height = 44 }: { points: { ts: number; price: number }[]; height?: number }) {
-  if (!points || points.length < 2) return null
-
+function buildSmoothCurveSvg(
+  points: { ts: number; price: number }[],
+  width: number,
+  height: number,
+  strokeColor: string,
+): string {
   const prices = points.map((p) => p.price)
   const min = Math.min(...prices)
   const max = Math.max(...prices)
   const span = max - min || 1
-  const positive = prices[prices.length - 1] >= prices[0]
-  const barColor = positive ? colors.emerald : colors.crimson
+  const padX = 4
+  const padTop = 8
+  const padBottom = 10
+  const plotW = width - padX * 2 - 6
+  const plotH = height - padTop - padBottom
+
+  const coords = prices.map((val, idx) => {
+    const x = padX + (idx / Math.max(1, prices.length - 1)) * plotW
+    const y = padTop + (1 - (val - min) / span) * plotH
+    return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)) }
+  })
+
+  // Smooth quadratic Bezier midpoint path (institutional continuous financial curve)
+  let linePath = `M ${coords[0].x} ${coords[0].y}`
+  for (let i = 1; i < coords.length - 1; i++) {
+    const midX = ((coords[i].x + coords[i + 1].x) / 2).toFixed(1)
+    const midY = ((coords[i].y + coords[i + 1].y) / 2).toFixed(1)
+    linePath += ` Q ${coords[i].x} ${coords[i].y} ${midX} ${midY}`
+  }
+  const last = coords[coords.length - 1]
+  linePath += ` T ${last.x} ${last.y}`
+
+  const areaPath = `${linePath} L ${last.x} ${height} L ${coords[0].x} ${height} Z`
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.30"/>
+        <stop offset="78%" stop-color="${strokeColor}" stop-opacity="0.04"/>
+        <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <path d="${areaPath}" fill="url(#g)"/>
+    <path d="${linePath}" fill="none" stroke="${strokeColor}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${last.x}" cy="${last.y}" r="9.5" fill="${strokeColor}" fill-opacity="0.26"/>
+    <circle cx="${last.x}" cy="${last.y}" r="4.0" fill="${strokeColor}"/>
+  </svg>`
+}
+
+export function Sparkline({
+  points,
+  height = 56,
+  accentColor,
+}: {
+  points: { ts: number; price: number }[]
+  height?: number
+  accentColor?: string
+}) {
+  const uri = useMemo(() => {
+    if (!points || points.length < 2) return null
+    const positive = points[points.length - 1].price >= points[0].price
+    const stroke = accentColor ?? (positive ? colors.emerald : colors.crimson)
+    const svg = buildSmoothCurveSvg(points, 320, Math.max(44, height), stroke)
+    return `data:image/svg+xml;base64,${Base64.encode(svg)}`
+  }, [points, height, accentColor])
+
+  if (!uri) return null
 
   return (
     <View style={[styles.container, { height }]}>
-      {prices.map((val, idx) => {
-        const ratio = (val - min) / span
-        const barH = Math.max(4, Math.round(ratio * (height - 4)) + 2)
-        return (
-          <View
-            key={idx}
-            style={[
-              styles.bar,
-              {
-                height: barH,
-                backgroundColor: barColor,
-                opacity: idx === prices.length - 1 ? 1 : 0.45 + ratio * 0.45,
-              },
-            ]}
-          />
-        )
-      })}
+      <Image source={{ uri }} style={styles.img} contentFit="fill" />
     </View>
   )
 }
 
 const styles = StyleSheet.create({
   container: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    gap: 2,
-    paddingTop: 4,
+    width: '100%',
+    overflow: 'hidden',
   },
-  bar: {
-    flex: 1,
-    borderRadius: 2,
-    minWidth: 2,
+  img: {
+    width: '100%',
+    height: '100%',
   },
 })

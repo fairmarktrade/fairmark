@@ -1,16 +1,31 @@
+import { useFonts } from 'expo-font'
 import { Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import 'react-native-reanimated'
 import { AppProviders } from '@/components/app-providers'
-import { colors } from '@/constants/theme'
+import { colors, fonts } from '@/constants/theme'
 
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    [fonts.display]: require('../assets/fonts/SpaceGrotesk-Bold.ttf'),
+    [fonts.displayMed]: require('../assets/fonts/SpaceGrotesk-Medium.ttf'),
+    [fonts.sans]: require('../assets/fonts/PlusJakartaSans-Regular.ttf'),
+    [fonts.sansMed]: require('../assets/fonts/PlusJakartaSans-Medium.ttf'),
+    [fonts.sansSemi]: require('../assets/fonts/PlusJakartaSans-SemiBold.ttf'),
+    [fonts.sansBold]: require('../assets/fonts/PlusJakartaSans-Bold.ttf'),
+    [fonts.mono]: require('../assets/fonts/JetBrainsMono-Medium.ttf'),
+    [fonts.monoBold]: require('../assets/fonts/JetBrainsMono-Bold.ttf'),
+  })
+
+  if (!fontsLoaded && !fontError) return null
+
   return (
     <AppProviders>
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: colors.bg },
           headerTintColor: colors.text,
+          headerTitleStyle: { fontFamily: fonts.display, fontSize: 16 },
           headerShadowVisible: false,
           contentStyle: { backgroundColor: colors.bg },
         }}
@@ -20,7 +35,7 @@ export default function RootLayout() {
           name="rwa/[id]"
           options={{
             title: 'FairMark Route',
-            headerBackTitle: 'Markets',
+            headerBackTitle: 'Back',
           }}
         />
         <Stack.Screen

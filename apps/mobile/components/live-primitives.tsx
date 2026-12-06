@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Animated, Easing, StyleSheet, Text, type StyleProp, type TextStyle, View } from 'react-native'
-import { colors, monoNum } from '@/constants/theme'
+import { colors, fonts, monoNum } from '@/constants/theme'
 import { formatCountdown, type MarketSessionStatus } from '@/lib/api'
 
 export function LivePulseDot({ color = colors.emerald, size = 7 }: { color?: string; size?: number }) {
@@ -93,7 +93,7 @@ export function SessionCountdown({ session, compact = false }: { session?: Marke
   const label = (session.nextTransitionLabel ?? 'Next session').toUpperCase()
   return (
     <Text style={[compact ? styles.compactClock : styles.clock, monoNum]}>
-      {compact ? `${label} ${clock}` : `${label} IN ${clock}`}
+      {compact ? clock : `${label} IN ${clock}`}
     </Text>
   )
 }
@@ -116,7 +116,7 @@ export function SyncFreshness({ updatedAt }: { updatedAt: number }) {
 const styles = StyleSheet.create({
   dotWrap: { alignItems: 'center', justifyContent: 'center' },
   halo: { position: 'absolute' },
-  clock: { color: colors.text, fontSize: 11, fontWeight: '800', letterSpacing: 0.3 },
-  compactClock: { color: colors.textMuted, fontSize: 10, fontWeight: '700', letterSpacing: 0.2 },
-  syncText: { color: colors.textMuted, fontSize: 10, fontWeight: '700' },
+  clock: { color: colors.text, fontFamily: fonts.mono, fontSize: 11, letterSpacing: 0.3 },
+  compactClock: { color: colors.textSecondary, fontFamily: fonts.mono, fontSize: 11 },
+  syncText: { color: colors.textMuted, fontFamily: fonts.mono, fontSize: 10 },
 })

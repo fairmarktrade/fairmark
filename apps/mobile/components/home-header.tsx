@@ -1,7 +1,8 @@
 import React from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { LivePulseDot } from '@/components/live-primitives'
-import { colors, radii } from '@/constants/theme'
+import { CloseIcon, FairMarkMark, SearchIcon, WalletIcon } from '@/components/icons'
+import { LivePulseDot, SessionCountdown } from '@/components/live-primitives'
+import { colors, fonts } from '@/constants/theme'
 import type { MarketSessionStatus } from '@/lib/api'
 
 export function HomeHeader({
@@ -25,40 +26,41 @@ export function HomeHeader({
 
   return (
     <View style={styles.header}>
-      <View style={styles.brandCol}>
+      <View style={styles.leftRow}>
+        <FairMarkMark size={20} color={colors.text} accent={colors.emerald} />
         <Text style={styles.brand}>FAIRMARK</Text>
         {session ? (
-          <View style={styles.sessionPill}>
-            <LivePulseDot color={isGap ? colors.amber : colors.emerald} size={6} />
-            <Text style={[styles.sessionText, { color: isGap ? colors.amber : colors.emerald }]} numberOfLines={1}>
-              {session.label.toUpperCase()} · {session.etTimeLabel}
+          <View style={styles.sessionInline}>
+            <LivePulseDot color={isGap ? colors.amber : colors.emerald} size={5} />
+            <Text style={styles.sessionLabel} numberOfLines={1}>
+              {session.label}
             </Text>
+            <Text style={styles.sessionSep}>·</Text>
+            <SessionCountdown session={session} compact />
           </View>
-        ) : (
-          <Text style={styles.tagline}>Solana RWA execution terminal</Text>
-        )}
+        ) : null}
       </View>
 
-      <View style={styles.headerActions}>
+      <View style={styles.actions}>
         {showSearchToggle ? (
           <Pressable
             onPress={onToggleSearch}
             accessibilityRole="button"
             accessibilityLabel="Toggle asset search"
-            style={[styles.iconBtn, searchActive && styles.iconBtnActive]}
+            style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}
           >
-            <Text style={styles.iconBtnText}>{searchActive ? '✕' : '⌕'}</Text>
+            {searchActive ? <CloseIcon size={18} color={colors.text} /> : <SearchIcon size={19} color={colors.text} />}
           </Pressable>
         ) : null}
 
         <Pressable
           onPress={onPressWallet}
           accessibilityRole="button"
-          accessibilityLabel="Open Seeker wallet"
-          style={styles.walletChip}
+          accessibilityLabel={`Open Seeker wallet (${walletLabel})`}
+          style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}
         >
-          <View style={[styles.dot, { backgroundColor: walletConnected ? colors.emerald : colors.amber }]} />
-          <Text style={styles.walletChipText}>{walletLabel}</Text>
+          <WalletIcon size={19} color={colors.text} />
+          {walletConnected ? <View style={styles.connectedDot} /> : null}
         </Pressable>
       </View>
     </View>
@@ -73,36 +75,41 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 6,
     paddingBottom: 10,
+    backgroundColor: colors.bg,
+    gap: 6,
   },
-  brandCol: { gap: 3, flexShrink: 1 },
-  brand: { color: colors.text, fontSize: 19, fontWeight: '900', letterSpacing: 1.4 },
-  tagline: { color: colors.textSecondary, fontSize: 11, fontWeight: '600' },
-  sessionPill: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  sessionText: { fontSize: 10, fontWeight: '800', letterSpacing: 0.4 },
-  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  leftRow: { flexDirection: 'row', alignItems: 'center', gap: 7, flex: 1 },
+  brand: {
+    color: colors.text,
+    fontFamily: fonts.display,
+    fontSize: 16,
+    letterSpacing: 1.1,
+    paddingRight: 2,
+  },
+  sessionInline: { flexDirection: 'row', alignItems: 'center', gap: 4, flexShrink: 1 },
+  sessionLabel: {
+    color: colors.textSecondary,
+    fontFamily: fonts.sansMed,
+    fontSize: 10,
+    flexShrink: 1,
+  },
+  sessionSep: { color: colors.textMuted, fontSize: 10 },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   iconBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.hairline,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  iconBtnActive: { backgroundColor: colors.surfaceElevated, borderColor: colors.emeraldBorder },
-  iconBtnText: { color: colors.text, fontSize: 17, fontWeight: '700' },
-  walletChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    paddingHorizontal: 12,
-    height: 38,
-    borderRadius: radii.pill,
+  pressed: { opacity: 0.65 },
+  connectedDot: {
+    position: 'absolute',
+    top: 7,
+    right: 7,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: colors.emerald,
   },
-  dot: { width: 6, height: 6, borderRadius: 3 },
-  walletChipText: { color: colors.text, fontSize: 12, fontWeight: '700' },
 })

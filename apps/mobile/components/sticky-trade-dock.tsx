@@ -1,7 +1,7 @@
 import React from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { CoinGeckoBadge } from '@/components/coingecko-badge'
-import { colors, monoNum, radii } from '@/constants/theme'
+import { colors, fonts, monoNum, radii } from '@/constants/theme'
 import { formatBps, type RankedSolanaMint } from '@/lib/api'
 
 export function StickyTradeDock({
@@ -64,10 +64,10 @@ const styles = StyleSheet.create({
   },
   dockRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   dockMeta: { flex: 1, gap: 2 },
-  dockMint: { color: colors.text, fontSize: 14, fontWeight: '800' },
-  dockBps: { fontSize: 12, fontWeight: '800' },
+  dockMint: { color: colors.text, fontFamily: fonts.display, fontSize: 14 },
+  dockBps: { fontFamily: fonts.mono, fontSize: 12 },
   tradeBtn: {
-    backgroundColor: colors.emerald,
+    backgroundColor: colors.ctaBg,
     borderRadius: radii.pill,
     paddingHorizontal: 22,
     paddingVertical: 13,
@@ -75,5 +75,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   tradeBtnRisk: { backgroundColor: colors.amber },
-  tradeBtnText: { color: colors.emeraldInk, fontSize: 14, fontWeight: '900' },
+  tradeBtnText: { color: colors.ctaInk, fontFamily: fonts.sansBold, fontSize: 14 },
 })

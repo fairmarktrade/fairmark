@@ -4,7 +4,7 @@ import { BackHandler, Pressable, ScrollView, StyleSheet, Text, View } from 'reac
 import type { SeekerWalletAccount } from '@/components/seeker-wallet-provider'
 import { TokenAvatar } from '@/components/token-avatar'
 import { TradeReceipt } from '@/components/trade-receipt'
-import { colors, monoNum, radii } from '@/constants/theme'
+import { colors, fonts, monoNum, radii } from '@/constants/theme'
 import { computeSavingsUsd, formatBps, formatUsd, type RankedSolanaMint, type SwapQuoteResponse } from '@/lib/api'
 
 export interface SwapPreset {
@@ -304,13 +304,13 @@ const styles = StyleSheet.create({
   explorerText: { color: colors.text, fontSize: 12, fontWeight: '700', textDecorationLine: 'underline' },
   actionStack: { gap: 8, paddingTop: 2 },
   primaryPill: {
-    backgroundColor: colors.emerald,
+    backgroundColor: colors.ctaBg,
     borderRadius: radii.pill,
     paddingVertical: 15,
     alignItems: 'center',
   },
   primaryPillRisk: { backgroundColor: colors.amber },
-  primaryText: { color: colors.emeraldInk, fontSize: 15, fontWeight: '900' },
+  primaryText: { color: colors.ctaInk, fontFamily: fonts.sansBold, fontSize: 15 },
   ghostPill: {
     backgroundColor: colors.surface,
     borderWidth: 1,

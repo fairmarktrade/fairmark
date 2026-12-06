@@ -1,6 +1,6 @@
 import React from 'react'
 import { StyleSheet, Text, View } from 'react-native'
-import { colors } from '@/constants/theme'
+import { colors, fonts } from '@/constants/theme'
 import type { MarketSessionStatus } from '@/lib/api'
 
 export function CoinGeckoBadge({ mode, compact = false }: { mode?: string; compact?: boolean }) {
@@ -47,24 +47,25 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   dot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
     backgroundColor: colors.emerald,
   },
   attributionText: {
     color: colors.textMuted,
-    fontSize: 11,
-    fontWeight: '600',
-    letterSpacing: 0.3,
+    fontFamily: fonts.sans,
+    fontSize: 10,
+    letterSpacing: 0.2,
   },
   modeTag: {
     color: colors.textSecondary,
-    fontSize: 10,
-    fontWeight: '700',
-    backgroundColor: colors.surfaceElevated,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
+    fontFamily: fonts.mono,
+    fontSize: 9,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.hairlineStrong,
+    paddingHorizontal: 5,
+    paddingVertical: 1,
     borderRadius: 4,
     overflow: 'hidden',
   },

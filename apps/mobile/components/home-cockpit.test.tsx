@@ -3,6 +3,10 @@ import { describe, expect, it, vi } from 'vitest'
 import { HomeCockpit } from '@/components/home-cockpit'
 import { formatCountdown } from '@/lib/api'
 
+vi.mock('expo-image', () => ({
+  Image: () => null,
+}))
+
 const sampleSession = {
   phase: 'WEEKEND_GAP' as const,
   label: 'Weekend Gap',
@@ -110,8 +114,7 @@ describe('HomeCockpit and countdown helpers', () => {
       />,
     )
 
-    expect(screen.getByText('LIVE EDGE SPOTLIGHT')).toBeTruthy()
-    expect(screen.getByText('SAVE $27.94 / $100')).toBeTruthy()
+    expect(screen.getByText('Save $27.94 / $100')).toBeTruthy()
 
     await fireEvent.press(screen.getByText('Top Movers'))
     expect(screen.getAllByText('-8.28%').length).toBeGreaterThan(0)
@@ -119,7 +122,7 @@ describe('HomeCockpit and countdown helpers', () => {
     await fireEvent.press(screen.getByText('Watchlist (1)'))
     expect(screen.getByText('Widget · Best NVDAX')).toBeTruthy()
 
-    await fireEvent.press(screen.getByText('Reconcile Mints & Swap via Seed Vault'))
+    await fireEvent.press(screen.getByText('Reconcile & Swap'))
     expect(onOpenRwa).toHaveBeenCalledWith('nvidia')
 
     await fireEvent.press(screen.getByText('Connect'))

@@ -1,8 +1,7 @@
 import React, { useMemo, useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { FlashValue } from '@/components/live-primitives'
-import { TokenAvatar } from '@/components/token-avatar'
-import { colors, monoNum, radii } from '@/constants/theme'
+import { colors, fonts, monoNum } from '@/constants/theme'
 import { formatBps, formatUsd, type RwaMarketRow, type WidgetSummaryItem } from '@/lib/api'
 import type { SpreadAlertRule } from '@/lib/storage'
 
@@ -10,16 +9,17 @@ type PulseTab = 'gaps' | 'movers' | 'watchlist'
 
 export function HomePulseFeed({
   widestGaps,
+  allGaps,
   markets,
-  imageById,
   pinned,
   alerts,
   onOpenRwa,
   onRemoveAlert,
 }: {
   widestGaps: WidgetSummaryItem[]
+  allGaps?: WidgetSummaryItem[]
   markets: RwaMarketRow[]
-  imageById: Record<string, string | null>
+  imageById?: Record<string, string | null>
   pinned: string[]
   alerts: SpreadAlertRule[]
   onOpenRwa: (id: string) => void
@@ -36,17 +36,19 @@ export function HomePulseFeed({
     [markets],
   )
 
-  const maxMoverAbs = useMemo(() => Math.max(1, ...topMovers.map((m) => Math.abs(m.change24hPct ?? 0))), [topMovers])
-  const summaryMap = useMemo(() => new Map(widestGaps.map((it) => [it.id, it])), [widestGaps])
+  const summaryMap = useMemo(() => new Map((allGaps ?? widestGaps).map((it) => [it.id, it])), [allGaps, widestGaps])
 
   return (
-    <View style={styles.pulseSection}>
-      <View style={styles.segRow}>
+    <View style={styles.section}>
+      <View style={styles.tabsBar}>
         {(
           [
             { id: 'gaps', label: 'Widest Gaps' },
             { id: 'movers', label: 'Top Movers' },
-            { id: 'watchlist', label: `Watchlist (${pinned.length + alerts.length})` },
+            {
+              id: 'watchlist',
+              label: `Watchlist${pinned.length + alerts.length > 0 ? ` (${pinned.length + alerts.length})` : ''}`,
+            },
           ] as const
         ).map((t) => {
           const active = pulseTab === t.id
@@ -56,111 +58,79 @@ export function HomePulseFeed({
               onPress={() => setPulseTab(t.id)}
               accessibilityRole="tab"
               accessibilityState={{ selected: active }}
-              style={[styles.segPill, active && styles.segPillActive]}
+              style={[styles.tab, active && styles.tabActive]}
             >
-              <Text style={[styles.segText, active && styles.segTextActive]}>{t.label}</Text>
+              <Text style={[styles.tabText, active && styles.tabTextActive]}>{t.label}</Text>
             </Pressable>
           )
         })}
       </View>
 
       {pulseTab === 'gaps' ? (
-        <View style={styles.feedCard}>
-          {widestGaps.map((g, idx) => {
-            const good = g.bestMintBps !== null && g.bestMintBps <= 25
-            return (
-              <Pressable
-                key={g.id}
-                onPress={() => onOpenRwa(g.id)}
-                style={({ pressed }) => [styles.feedRow, idx === 0 && styles.feedRowFirst, pressed && styles.pressed]}
-              >
-                <TokenAvatar uri={g.image ?? imageById[g.id]} symbol={g.symbol} size={34} />
-                <View style={styles.flex}>
-                  <Text style={styles.rowSym}>{g.symbol}</Text>
-                  <Text style={styles.rowSub} numberOfLines={1}>
-                    Best {g.bestMintSymbol ?? '—'} · {g.venueCount} venues
-                  </Text>
-                </View>
-                <View style={styles.rowRight}>
-                  <FlashValue
-                    numericValue={g.consensusMarkUsd}
-                    formatted={formatUsd(g.consensusMarkUsd, 2)}
-                    style={styles.rowPrice}
-                  />
-                  <Text style={[styles.rowBadge, monoNum, { color: good ? colors.emerald : colors.amber }]}>
-                    {g.savingsPer100Usd && g.savingsPer100Usd >= 0.05
-                      ? `Save $${g.savingsPer100Usd.toFixed(2)}/$100`
-                      : formatBps(g.bestMintBps)}
-                  </Text>
-                </View>
-              </Pressable>
-            )
-          })}
+        <View>
+          {widestGaps.map((g) => (
+            <Pressable
+              key={g.id}
+              onPress={() => onOpenRwa(g.id)}
+              style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+            >
+              <Text style={styles.sym}>{g.symbol}</Text>
+              <FlashValue
+                numericValue={g.consensusMarkUsd}
+                formatted={formatUsd(g.consensusMarkUsd, 2)}
+                style={styles.price}
+              />
+              <Text style={[styles.metricRight, monoNum]}>
+                {g.savingsPer100Usd && g.savingsPer100Usd >= 0.05
+                  ? `Save $${g.savingsPer100Usd.toFixed(2)}`
+                  : formatBps(g.bestMintBps)}
+              </Text>
+            </Pressable>
+          ))}
         </View>
       ) : pulseTab === 'movers' ? (
-        <View style={styles.feedCard}>
-          {topMovers.map((m, idx) => {
+        <View>
+          {topMovers.map((m) => {
             const chg = m.change24hPct ?? 0
             const isUp = chg >= 0
-            const barPct = Math.max(12, Math.min(100, Math.round((Math.abs(chg) / maxMoverAbs) * 100)))
             return (
               <Pressable
                 key={m.id}
                 onPress={() => onOpenRwa(m.id)}
-                style={({ pressed }) => [styles.feedRow, idx === 0 && styles.feedRowFirst, pressed && styles.pressed]}
+                style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
               >
-                <TokenAvatar uri={m.image} symbol={m.symbol} size={34} />
-                <View style={styles.flex}>
-                  <Text style={styles.rowSym}>{m.symbol}</Text>
-                  <View style={styles.momTrack}>
-                    <View
-                      style={[
-                        styles.momFill,
-                        { width: `${barPct}%`, backgroundColor: isUp ? colors.emerald : colors.crimson },
-                      ]}
-                    />
-                  </View>
-                </View>
-                <View style={styles.rowRight}>
-                  <FlashValue numericValue={m.priceUsd} formatted={formatUsd(m.priceUsd, 2)} style={styles.rowPrice} />
-                  <Text style={[styles.rowBadge, monoNum, { color: isUp ? colors.emerald : colors.crimson }]}>
-                    {`${isUp ? '+' : ''}${chg.toFixed(2)}%`}
-                  </Text>
-                </View>
+                <Text style={styles.sym}>{m.symbol}</Text>
+                <FlashValue numericValue={m.priceUsd} formatted={formatUsd(m.priceUsd, 2)} style={styles.price} />
+                <Text style={[styles.metricRight, monoNum, { color: isUp ? colors.emerald : colors.crimson }]}>
+                  {`${isUp ? '+' : ''}${chg.toFixed(2)}%`}
+                </Text>
               </Pressable>
             )
           })}
         </View>
       ) : (
-        <View style={styles.feedCard}>
-          {pinned.map((rwaId, idx) => {
+        <View>
+          {pinned.map((rwaId) => {
             const live = summaryMap.get(rwaId)
             const sym = live?.symbol ?? rwaId.slice(0, 6).toUpperCase()
             return (
               <Pressable
                 key={rwaId}
                 onPress={() => onOpenRwa(rwaId)}
-                style={({ pressed }) => [styles.feedRow, idx === 0 && styles.feedRowFirst, pressed && styles.pressed]}
+                style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
               >
-                <TokenAvatar uri={live?.image ?? imageById[rwaId]} symbol={sym} size={34} />
                 <View style={styles.flex}>
-                  <Text style={styles.rowSym}>{sym}</Text>
-                  <Text style={styles.rowSub}>
+                  <Text style={styles.sym}>{sym}</Text>
+                  <Text style={styles.sub}>
                     {live?.bestMintSymbol ? `Widget · Best ${live.bestMintSymbol}` : 'Pinned to Android widget'}
                   </Text>
                 </View>
-                <View style={styles.rowRight}>
-                  <Text style={[styles.rowPrice, monoNum]}>
+                <View style={styles.rightStack}>
+                  <Text style={[styles.priceRight, monoNum]}>
                     {live ? formatUsd(live.consensusMarkUsd, 2) : 'Open →'}
                   </Text>
                   {live ? (
-                    <Text
-                      style={[
-                        styles.rowBadge,
-                        monoNum,
-                        { color: (live.bestMintBps ?? 999) <= 25 ? colors.emerald : colors.amber },
-                      ]}
-                    >
+                    <Text style={[styles.subBps, monoNum, { color: colors.emerald }]}>
                       {formatBps(live.bestMintBps)}
                     </Text>
                   ) : null}
@@ -169,18 +139,18 @@ export function HomePulseFeed({
             )
           })}
           {alerts.map((al) => (
-            <View key={`al-${al.rwaId}`} style={styles.feedRow}>
+            <View key={`al-${al.rwaId}`} style={styles.row}>
               <Pressable onPress={() => onOpenRwa(al.rwaId)} style={styles.flex}>
-                <Text style={styles.rowSym}>Alert · ${al.symbol}</Text>
-                <Text style={styles.rowSub}>Trigger ≤ +{al.maxBpsPremium} bps vs consensus</Text>
+                <Text style={styles.sym}>Alert · ${al.symbol}</Text>
+                <Text style={styles.sub}>Trigger ≤ +{al.maxBpsPremium} bps</Text>
               </Pressable>
-              <Pressable onPress={() => onRemoveAlert(al.rwaId)} style={styles.removeBtn}>
+              <Pressable onPress={() => onRemoveAlert(al.rwaId)}>
                 <Text style={styles.removeText}>Remove</Text>
               </Pressable>
             </View>
           ))}
           {pinned.length === 0 && alerts.length === 0 ? (
-            <Text style={styles.emptyWatch}>Pin any asset or arm a spread alert from an asset terminal.</Text>
+            <Text style={styles.emptyWatch}>Pin any asset or arm a spread alert from an asset view.</Text>
           ) : null}
         </View>
       )}
@@ -189,59 +159,40 @@ export function HomePulseFeed({
 }
 
 const styles = StyleSheet.create({
+  section: { paddingTop: 4 },
   flex: { flex: 1 },
-  pulseSection: { gap: 10 },
-  segRow: {
+  tabsBar: {
     flexDirection: 'row',
-    backgroundColor: colors.surface,
-    borderRadius: radii.pill,
-    padding: 3,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    gap: 3,
+    gap: 22,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.hairline,
   },
-  segPill: { flex: 1, paddingVertical: 8, borderRadius: radii.pill, alignItems: 'center' },
-  segPillActive: { backgroundColor: colors.surfaceElevated },
-  segText: { color: colors.textSecondary, fontSize: 11, fontWeight: '700' },
-  segTextActive: { color: colors.text, fontWeight: '800' },
-  feedCard: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    borderRadius: radii.md,
-    overflow: 'hidden',
+  tab: {
+    paddingBottom: 10,
+    borderBottomWidth: 2,
+    borderBottomColor: 'transparent',
   },
-  feedRow: {
+  tabActive: {
+    borderBottomColor: colors.text,
+  },
+  tabText: { color: colors.textMuted, fontFamily: fonts.sansSemi, fontSize: 14 },
+  tabTextActive: { color: colors.text },
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 11,
-    paddingHorizontal: 13,
-    paddingVertical: 11,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.hairline,
+    paddingVertical: 14,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.hairline,
+    gap: 12,
   },
-  feedRowFirst: { borderTopWidth: 0 },
-  pressed: { backgroundColor: colors.surfaceElevated },
-  rowSym: { color: colors.text, fontSize: 14, fontWeight: '800' },
-  rowSub: { color: colors.textMuted, fontSize: 11, marginTop: 1 },
-  rowRight: { alignItems: 'flex-end', gap: 2 },
-  rowPrice: { color: colors.text, fontSize: 14, fontWeight: '800' },
-  rowBadge: { fontSize: 11, fontWeight: '800' },
-  momTrack: {
-    height: 4,
-    width: '78%',
-    backgroundColor: colors.surfaceElevated,
-    borderRadius: 2,
-    overflow: 'hidden',
-    marginTop: 5,
-  },
-  momFill: { height: 4, borderRadius: 2 },
-  removeBtn: {
-    backgroundColor: colors.crimsonBg,
-    borderRadius: radii.pill,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-  },
-  removeText: { color: colors.crimson, fontSize: 11, fontWeight: '800' },
-  emptyWatch: { color: colors.textSecondary, fontSize: 12, padding: 14 },
+  rowPressed: { opacity: 0.65 },
+  sym: { color: colors.text, fontFamily: fonts.display, fontSize: 15, width: 62 },
+  price: { color: colors.text, fontFamily: fonts.mono, fontSize: 15, flex: 1 },
+  metricRight: { color: colors.textSecondary, fontFamily: fonts.mono, fontSize: 14 },
+  sub: { color: colors.textSecondary, fontFamily: fonts.sans, fontSize: 12, marginTop: 2 },
+  rightStack: { alignItems: 'flex-end', gap: 2 },
+  priceRight: { color: colors.text, fontFamily: fonts.mono, fontSize: 14 },
+  subBps: { fontFamily: fonts.mono, fontSize: 11 },
+  removeText: { color: colors.crimson, fontFamily: fonts.sansSemi, fontSize: 12 },
+  emptyWatch: { color: colors.textSecondary, fontFamily: fonts.sans, fontSize: 13, paddingVertical: 16 },
 })

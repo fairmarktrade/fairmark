@@ -1,14 +1,15 @@
 import React from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { CoinGeckoBadge } from '@/components/coingecko-badge'
-import { colors } from '@/constants/theme'
+import { HomeNavIcon, MarketsNavIcon, SeekerNavIcon } from '@/components/icons'
+import { colors, fonts } from '@/constants/theme'
 
 export type HomeTab = 'home' | 'markets' | 'seeker'
 
-const TABS: { id: HomeTab; label: string; glyph: string }[] = [
-  { id: 'home', label: 'Home', glyph: '◈' },
-  { id: 'markets', label: 'Markets', glyph: '☰' },
-  { id: 'seeker', label: 'Seeker', glyph: '❖' },
+const TABS: { id: HomeTab; label: string }[] = [
+  { id: 'home', label: 'Home' },
+  { id: 'markets', label: 'Markets' },
+  { id: 'seeker', label: 'Seeker' },
 ]
 
 export function BottomNav({
@@ -30,6 +31,7 @@ export function BottomNav({
       <View style={styles.navRow}>
         {TABS.map((t) => {
           const active = activeTab === t.id
+          const iconColor = active ? colors.text : colors.textMuted
           return (
             <Pressable
               key={t.id}
@@ -38,12 +40,17 @@ export function BottomNav({
               accessibilityState={{ selected: active }}
               style={({ pressed }) => [styles.tabBtn, pressed && styles.pressed]}
             >
-              <View style={[styles.pill, active && styles.pillActive]}>
-                <Text style={[styles.glyph, active && styles.glyphActive]}>{t.glyph}</Text>
-                <Text style={[styles.label, active && styles.labelActive]}>
-                  {t.id === 'home' && alertCount > 0 ? `${t.label} · ${alertCount}` : t.label}
-                </Text>
+              <View style={styles.iconWrap}>
+                {t.id === 'home' ? (
+                  <HomeNavIcon size={20} color={iconColor} />
+                ) : t.id === 'markets' ? (
+                  <MarketsNavIcon size={20} color={iconColor} />
+                ) : (
+                  <SeekerNavIcon size={20} color={iconColor} />
+                )}
+                {t.id === 'home' && alertCount > 0 ? <View style={styles.alertDot} /> : null}
               </View>
+              <Text style={[styles.label, active && styles.labelActive]}>{t.label}</Text>
             </Pressable>
           )
         })}
@@ -55,7 +62,7 @@ export function BottomNav({
 const styles = StyleSheet.create({
   wrap: {
     backgroundColor: colors.bg,
-    borderTopWidth: 1,
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.hairline,
   },
   attributionBar: {
@@ -65,33 +72,28 @@ const styles = StyleSheet.create({
   },
   navRow: {
     flexDirection: 'row',
-    paddingHorizontal: 12,
+    paddingHorizontal: 16,
     paddingTop: 4,
     paddingBottom: 8,
-    gap: 6,
   },
   tabBtn: {
     flex: 1,
-    minHeight: 44,
+    minHeight: 46,
     justifyContent: 'center',
     alignItems: 'center',
+    gap: 4,
   },
-  pressed: { opacity: 0.75 },
-  pill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: 20,
-    overflow: 'hidden',
+  pressed: { opacity: 0.65 },
+  iconWrap: { alignItems: 'center', justifyContent: 'center' },
+  alertDot: {
+    position: 'absolute',
+    top: -1,
+    right: -5,
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
+    backgroundColor: colors.emerald,
   },
-  pillActive: {
-    backgroundColor: colors.surfaceElevated,
-  },
-  glyph: { color: colors.textMuted, fontSize: 13 },
-  glyphActive: { color: colors.emerald },
-  label: { color: colors.textMuted, fontSize: 12, fontWeight: '700' },
-  labelActive: { color: colors.text, fontWeight: '800' },
+  label: { color: colors.textMuted, fontFamily: fonts.sansMed, fontSize: 11, textAlign: 'center', width: '100%' },
+  labelActive: { color: colors.text, fontFamily: fonts.sansSemi },
 })
