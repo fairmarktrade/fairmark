@@ -1,0 +1,72 @@
+# Solana Mobile dApp Store Publisher Configuration
+# Submit with: npx @solana-mobile/dapp-store-cli publish submit -k <publisher-keypair.json> -u <mainnet-rpc>
+publisher:
+  name: MaikersHQ
+  website: https://fairmark.maikers.com
+  email: support@maikers.com
+  media:
+    - purpose: icon
+      uri: ../apps/mobile/assets/images/icon.png
+
+app:
+  name: FairMark
+  address: "" # Populated automatically on first `dapp-store create app`
+  android_package: com.fairmark.seeker
+  urls:
+    license_url: https://fairmark.maikers.com/terms
+    copyright_url: https://github.com/MaikersHQ/fairmark/blob/main/LICENSE
+    privacy_policy_url: https://fairmark.maikers.com/privacy
+    website: https://fairmark.maikers.com
+  media:
+    - purpose: icon
+      uri: ../apps/mobile/assets/images/icon.png
+
+release:
+  address: "" # Populated automatically on first `dapp-store create release`
+  media:
+    - purpose: icon
+      uri: ../apps/mobile/assets/images/icon.png
+    - purpose: banner
+      uri: ../design/brand/02-og-launch-banner.png
+    - purpose: screenshot
+      uri: ../docs/screenshots/seeker-home.png
+    - purpose: screenshot
+      uri: ../docs/screenshots/seeker-nvda-consensus.png
+    - purpose: screenshot
+      uri: ../docs/screenshots/seeker-nvda-execution.png
+    - purpose: screenshot
+      uri: ../docs/screenshots/seeker-nvda-traps.png
+    - purpose: screenshot
+      uri: ../docs/screenshots/seeker-pass.png
+  files:
+    - purpose: install
+      uri: ../fairmark-v1.0.0-seeker.apk
+  catalog:
+    en-US:
+      name: FairMark
+      short_description: Compare Solana tokenized stock mints vs 70+ global venues. Swap via Seed Vault.
+      long_description: >-
+        See the real price before you swap tokenized stocks on Solana.
+        FairMark reconciles 70+ global venues via CoinGecko API into an OI-weighted
+        Global Consensus Mark, strips fake open-interest wash venues, flags colliding
+        tickers and 1g/1oz unit mismatches, surfaces GT security scores, and routes
+        1-tap Jupiter V0 swaps signed natively in Seeker Seed Vault. Built for Seeker OS
+        with a native Home-Screen Widget, Android Share Sheet mint resolver, live spread
+        alerts, .skr identity, SGT hardware verification, and liquid + staked SKR detection.
+        Data by Coingecko API. Consensus marks, mint rankings, and risk labels are computed by FairMark.
+      new_in_version: >-
+        Initial v1.0.0 Solana Seeker release: Global Consensus Engine, Fake-OI trap filter,
+        Overpay Guardrail, 1-tap Seed Vault Jupiter V0 swaps, Home Widget, Share Sheet resolver,
+        SGT + liquid and staked SKR detection, and single native Android 12+ CoinGecko splash.
+      saga_features: >-
+        Native Seeker Connect + Seed Vault signing, Token-2022 Seeker Genesis Token (SGT) verification,
+        .skr domain resolution, on-chain Anchor PDA staked SKR detection, Home-Screen Widget,
+        and Android Share Sheet resolver.
+
+solana_mobile_dapp_publisher_portal:
+  google_store_package: ""
+  testing_instructions: >-
+    1. Open FairMark and explore the Home Cockpit or swipe across Markets tabs (All / Stocks / ETFs / Commodities).
+    2. Tap NVDA or GOLD to view Global Consensus Mark, ranked Solana SPL mints, Spread Ruler, and excluded Fake-OI traps.
+    3. Tap Seeker tab -> Connect with Seeker to test Seed Vault MWA connection, SGT badge, and liquid + staked SKR detection.
+    4. Switch to Devnet under Network & Advanced to stamp a zero-cost on-chain Memo Consensus Proof, or preview live Mainnet Jupiter quotes in TradeSheet.

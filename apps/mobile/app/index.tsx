@@ -2,7 +2,7 @@ import Clipboard from '@react-native-clipboard/clipboard'
 import { useQuery } from '@tanstack/react-query'
 import * as Haptics from 'expo-haptics'
 import { useRouter } from 'expo-router'
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { StyleSheet } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { BottomNav, type HomeTab } from '@/components/bottom-nav'
@@ -16,7 +16,8 @@ import { WalletPanel } from '@/components/wallet-panel'
 import { DEFAULT_API_BASE_URL } from '@/constants/app-config'
 import { colors } from '@/constants/theme'
 import { useNetwork } from '@/features/network/use-network'
-import { fetchMarkets, fetchWalletRwas, fetchWidgetSummary, resolveSharedText } from '@/lib/api'
+import { evaluateTriggeredAlerts } from '@/lib/alerts'
+import { fetchMarkets, fetchWalletRwas, fetchWidgetSummary, formatBps, resolveSharedText } from '@/lib/api'
 import {
   getAlertRules,
   getAttestations,
@@ -47,6 +48,7 @@ export default function HomeScreen() {
   const [apiUrlInput, setApiUrlInput] = useState(DEFAULT_API_BASE_URL)
   const [walletConnectBusy, setWalletConnectBusy] = useState(false)
   const [toast, setToast] = useState<ToastMessage | null>(null)
+  const notifiedAlertsRef = useRef<Set<string>>(new Set())
 
   const showToast = useCallback((text: string, tone: ToastMessage['tone'] = 'mint') => {
     setToast({ id: Date.now(), text, tone })
@@ -94,6 +96,21 @@ export default function HomeScreen() {
       })
       .catch(() => {})
   }, [tab])
+
+  useEffect(() => {
+    const hits = evaluateTriggeredAlerts(alerts, dislocationsQuery.data?.items ?? [])
+    for (const hit of hits) {
+      const key = `${hit.rule.rwaId}:${hit.rule.maxBpsPremium}`
+      if (notifiedAlertsRef.current.has(key)) continue
+      notifiedAlertsRef.current.add(key)
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {})
+      showToast(
+        `${hit.rule.symbol} alert hit: ${hit.bestMintSymbol} ${formatBps(hit.bestMintBps)} (<= +${hit.rule.maxBpsPremium} bps)`,
+        'mint',
+      )
+      break
+    }
+  }, [alerts, dislocationsQuery.data?.items, showToast])
 
   const imageById = useMemo(() => {
     const map: Record<string, string | null> = {}

@@ -2,6 +2,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const {
   withAndroidManifest,
+  withAppBuildGradle,
   withDangerousMod,
   withGradleProperties,
   withMainActivity,
@@ -355,6 +356,34 @@ function withFairMarkAndroid(config) {
       if (existing) existing.value = value
       else mod.modResults.push({ type: 'property', key, value })
     }
+    return mod
+  })
+
+  // 5. Wire production release keystore loading (env / ~/.keys/fairmark/keystore.properties) when present
+  config = withAppBuildGradle(config, (mod) => {
+    const src = mod.modResults.contents
+    if (src.includes('releaseKeystoreProps')) return mod
+    const releaseSigningBlock = `    def releaseKeystoreProps = new Properties()
+    def propsCandidates = [
+        System.getenv('FAIRMARK_KEYSTORE_PROPS') ? new File(System.getenv('FAIRMARK_KEYSTORE_PROPS')) : null,
+        rootProject.file('keystore.properties'),
+        new File(System.getProperty('user.home'), '.keys/fairmark/keystore.properties')
+    ].findAll { it != null && it.exists() }
+    def hasReleaseKeystore = !propsCandidates.isEmpty()
+    if (hasReleaseKeystore) {
+        propsCandidates[0].withInputStream { releaseKeystoreProps.load(it) }
+    }
+    signingConfigs {`
+    mod.modResults.contents = src
+      .replace('    signingConfigs {', releaseSigningBlock)
+      .replace(
+        "            keyPassword 'android'\n        }\n    }",
+        "            keyPassword 'android'\n        }\n        release {\n            if (hasReleaseKeystore) {\n                storeFile file(releaseKeystoreProps.getProperty('storeFile'))\n                storePassword releaseKeystoreProps.getProperty('storePassword')\n                keyAlias releaseKeystoreProps.getProperty('keyAlias')\n                keyPassword releaseKeystoreProps.getProperty('keyPassword')\n                enableV2Signing true\n                enableV3Signing true\n            }\n        }\n    }",
+      )
+      .replace(
+        '            signingConfig signingConfigs.debug\n            def enableShrinkResources',
+        '            signingConfig hasReleaseKeystore ? signingConfigs.release : signingConfigs.debug\n            def enableShrinkResources',
+      )
     return mod
   })
 
