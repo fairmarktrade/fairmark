@@ -1,5 +1,6 @@
 import React from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { FlashValue } from '@/components/live-primitives'
 import { TokenAvatar } from '@/components/token-avatar'
 import { colors, monoNum, radii } from '@/constants/theme'
 import { formatUsd, type RwaMarketRow } from '@/lib/api'
@@ -32,7 +33,7 @@ export function MarketRow({ item, isPinned, onPress }: { item: RwaMarketRow; isP
       </View>
 
       <View style={styles.cardRight}>
-        <Text style={[styles.price, monoNum]}>{formatUsd(item.priceUsd, 2)}</Text>
+        <FlashValue numericValue={item.priceUsd} formatted={formatUsd(item.priceUsd, 2)} style={styles.price} />
         <View
           style={[styles.changePill, chg === null ? styles.changeNeutral : isUp ? styles.changeUp : styles.changeDown]}
         >

@@ -40,7 +40,7 @@ const app = new Hono();
 
 app.use("*", cors());
 
-const FEATURED_WIDGET_IDS = ["nvidia", "tesla", "gold"];
+const FEATURED_WIDGET_IDS = ["nvidia", "gold", "tesla", "circle-internet-group", "spacex"];
 const COMPUTED_DISCLAIMER =
   "Consensus marks, mint rankings, and risk labels are computed by FairMark from Coingecko API data.";
 
@@ -258,30 +258,55 @@ app.get("/api/widget/summary", async (c) => {
     .split(",")
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean)
-    .slice(0, 4);
+    .slice(0, 6);
 
+  const settled = await Promise.allSettled(rawIds.map((id) => buildRwaReconciliation(id)));
   const items: Array<Record<string, unknown>> = [];
-  for (const id of rawIds) {
-    try {
-      const data = await buildRwaReconciliation(id);
-      if (data.reconciliation.healthyVenueCount === 0 && !data.reconciliation.bestSolanaMint) {
-        continue;
-      }
-      items.push({
-        id: data.id,
-        symbol: data.symbol,
-        name: data.name,
-        consensusMarkUsd: data.reconciliation.consensusMarkUsd,
-        dispersionPct: data.reconciliation.dispersionPct,
-        venueCount: data.reconciliation.healthyVenueCount,
-        bestMintSymbol: data.reconciliation.bestSolanaMint?.symbol ?? null,
-        bestMintIssuer: data.reconciliation.bestSolanaMint?.issuerName ?? null,
-        bestMintBps: data.reconciliation.bestSolanaMint?.bpsVsConsensus ?? null,
-        bestMintAddress: data.reconciliation.bestSolanaMint?.solanaMint ?? null,
-      });
-    } catch {
-      // Skip individual asset failure cleanly
+  for (const res of settled) {
+    if (res.status !== "fulfilled") continue;
+    const data = res.value;
+    if (data.reconciliation.healthyVenueCount === 0 && !data.reconciliation.bestSolanaMint) {
+      continue;
     }
+    const best = data.reconciliation.bestSolanaMint;
+    const pricedMints = data.reconciliation.solanaMints.filter(
+      (m) => m.bpsVsConsensus !== null && Math.abs(m.bpsVsConsensus) <= 3900
+    );
+    const worst = pricedMints.reduce<(typeof pricedMints)[number] | null>(
+      (acc, m) =>
+        acc === null || (m.bpsVsConsensus ?? -Infinity) > (acc.bpsVsConsensus ?? -Infinity)
+          ? m
+          : acc,
+      null
+    );
+    const bestBps = best?.bpsVsConsensus ?? null;
+    const worstBps = worst && worst.solanaMint !== best?.solanaMint ? worst.bpsVsConsensus : null;
+    const savingsPer100Usd =
+      bestBps !== null && worstBps !== null && worstBps > bestBps
+        ? Math.round(((worstBps - bestBps) / 10_000) * 100 * 100) / 100
+        : null;
+    items.push({
+      id: data.id,
+      symbol: data.symbol,
+      name: data.name,
+      image: data.image ?? null,
+      consensusMarkUsd: data.reconciliation.consensusMarkUsd,
+      dispersionPct: data.reconciliation.dispersionPct,
+      venueCount: data.reconciliation.healthyVenueCount,
+      change24hPct: data.tokenizedSummary.change24hPct,
+      volume24hUsd: data.tokenizedSummary.volume24hUsd,
+      minHealthyVenueUsd: data.reconciliation.minHealthyVenueUsd,
+      maxHealthyVenueUsd: data.reconciliation.maxHealthyVenueUsd,
+      bestMintSymbol: best?.symbol ?? null,
+      bestMintIssuer: best?.issuerName ?? null,
+      bestMintBps: bestBps,
+      bestMintPriceUsd: best?.priceUsd ?? null,
+      bestMintAddress: best?.solanaMint ?? null,
+      worstMintSymbol: worst && worst.solanaMint !== best?.solanaMint ? worst.symbol : null,
+      worstMintBps: worstBps,
+      savingsPer100Usd,
+      sparkline: data.sparkline.slice(-24),
+    });
   }
 
   return c.json({
@@ -380,4 +405,13 @@ serve({ fetch: app.fetch, port, hostname: "0.0.0.0" }, (info) => {
   console.log(
     `[fairmark-api] listening on http://0.0.0.0:${info.port} (coingecko=${cg.getMode()})`
   );
+  // Warm featured Home cockpit RWAs non-blockingly so first mobile paint is instant
+  const warm = () => {
+    void Promise.allSettled([
+      cg.getRwaMarkets(80, 1),
+      ...FEATURED_WIDGET_IDS.map((id) => buildRwaReconciliation(id)),
+    ]);
+  };
+  warm();
+  setInterval(warm, 50_000).unref();
 });

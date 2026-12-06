@@ -130,7 +130,7 @@ export class CoinGeckoClient {
   async getRwaMarkets(perPage = 60, page = 1): Promise<RwaMarketSummary[]> {
     return this.request<RwaMarketSummary[]>(
       `/rwas/markets?per_page=${perPage}&page=${page}`,
-      60_000
+      25_000
     );
   }
 
@@ -150,18 +150,20 @@ export class CoinGeckoClient {
     const safeId = encodeURIComponent(rwaId.trim().toLowerCase());
     return this.request<RawDerivativeRow[]>(
       `/derivatives?rwa_ids=${safeId}&contract_type=perpetual&order=open_interest_desc`,
-      30_000
+      15_000
     );
   }
 
   async getRwaChart(id: string, days = 7): Promise<Array<[number, number]>> {
     const safeId = encodeURIComponent(id.trim().toLowerCase());
     try {
-      const data = await this.request<{ prices?: Array<[number, number]> }>(
-        `/rwas/${safeId}/market_chart?days=${days}`,
-        180_000
-      );
-      return data.prices ?? [];
+      const data = await this.request<{
+        tokenized_prices?: Array<[number, number]>;
+        prices?: Array<[number, number]>;
+      }>(`/rwas/${safeId}/market_chart?days=${days}`, 180_000);
+      const raw = data.tokenized_prices ?? data.prices ?? [];
+      const step = Math.max(1, Math.floor(raw.length / 32));
+      return raw.filter((_, i) => i % step === 0 || i === raw.length - 1);
     } catch {
       return [];
     }
@@ -246,7 +248,7 @@ export class CoinGeckoClient {
         };
       }>(
         `/onchain/simple/networks/solana/token_price/${encodeURIComponent(joined)}?include_24hr_vol=true&include_24hr_price_change=true&include_total_reserve_in_usd=true`,
-        30_000
+        15_000
       );
       const attrs = resp.data?.attributes;
       for (const mint of unique) {

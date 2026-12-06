@@ -1,5 +1,6 @@
 import React from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { LivePulseDot } from '@/components/live-primitives'
 import { colors, radii } from '@/constants/theme'
 import type { MarketSessionStatus } from '@/lib/api'
 
@@ -28,8 +29,8 @@ export function HomeHeader({
         <Text style={styles.brand}>FAIRMARK</Text>
         {session ? (
           <View style={styles.sessionPill}>
-            <View style={[styles.dot, { backgroundColor: isGap ? colors.amber : colors.emerald }]} />
-            <Text style={[styles.sessionText, { color: isGap ? colors.amber : colors.emerald }]}>
+            <LivePulseDot color={isGap ? colors.amber : colors.emerald} size={6} />
+            <Text style={[styles.sessionText, { color: isGap ? colors.amber : colors.emerald }]} numberOfLines={1}>
               {session.label.toUpperCase()} · {session.etTimeLabel}
             </Text>
           </View>
@@ -73,7 +74,7 @@ const styles = StyleSheet.create({
     paddingTop: 6,
     paddingBottom: 10,
   },
-  brandCol: { gap: 3 },
+  brandCol: { gap: 3, flexShrink: 1 },
   brand: { color: colors.text, fontSize: 19, fontWeight: '900', letterSpacing: 1.4 },
   tagline: { color: colors.textSecondary, fontSize: 11, fontWeight: '600' },
   sessionPill: { flexDirection: 'row', alignItems: 'center', gap: 5 },

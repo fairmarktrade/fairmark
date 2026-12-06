@@ -11,6 +11,34 @@ export interface MarketSessionStatus {
   tradFiOpen: boolean;
   solanaAlwaysOpen: true;
   etTimeLabel: string;
+  nextTransitionIso: string;
+  nextTransitionLabel: string;
+}
+
+const WEEKDAY_INDEX: Record<string, number> = {
+  Sun: 0,
+  Mon: 1,
+  Tue: 2,
+  Wed: 3,
+  Thu: 4,
+  Fri: 5,
+  Sat: 6,
+};
+
+function computeNextTransition(
+  now: Date,
+  weekday: string,
+  hour: number,
+  minute: number,
+  second: number,
+  targetDayOffset: number,
+  targetHour: number,
+  targetMinute: number
+): string {
+  const curSec = hour * 3600 + minute * 60 + second;
+  const targetSec = targetDayOffset * 86400 + targetHour * 3600 + targetMinute * 60;
+  const deltaSec = Math.max(60, targetSec - curSec);
+  return new Date(now.getTime() + deltaSec * 1000).toISOString();
 }
 
 /**
@@ -23,6 +51,7 @@ export function getMarketSessionStatus(now = new Date()): MarketSessionStatus {
     weekday: "short",
     hour: "2-digit",
     minute: "2-digit",
+    second: "2-digit",
     hour12: false,
   }).formatToParts(now);
 
@@ -30,6 +59,7 @@ export function getMarketSessionStatus(now = new Date()): MarketSessionStatus {
   const hourRaw = Number(parts.find((p) => p.type === "hour")?.value ?? "0");
   const hour = hourRaw === 24 ? 0 : hourRaw;
   const minute = Number(parts.find((p) => p.type === "minute")?.value ?? "0");
+  const second = Number(parts.find((p) => p.type === "second")?.value ?? "0");
   const minutesOfDay = hour * 60 + minute;
   const etTimeLabel = `${weekday} ${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")} ET`;
 
@@ -38,6 +68,8 @@ export function getMarketSessionStatus(now = new Date()): MarketSessionStatus {
   const isFriAfterClose = weekday === "Fri" && hour >= 20;
 
   if (isSat || isSunBeforeOpen || isFriAfterClose) {
+    const dayIdx = WEEKDAY_INDEX[weekday] ?? 6;
+    const daysToSun = (7 - dayIdx) % 7;
     return {
       phase: "WEEKEND_GAP",
       label: "Weekend Gap",
@@ -45,6 +77,8 @@ export function getMarketSessionStatus(now = new Date()): MarketSessionStatus {
       tradFiOpen: false,
       solanaAlwaysOpen: true,
       etTimeLabel,
+      nextTransitionIso: computeNextTransition(now, weekday, hour, minute, second, daysToSun, 21, 0),
+      nextTransitionLabel: "23/5 opens",
     };
   }
 
@@ -56,6 +90,8 @@ export function getMarketSessionStatus(now = new Date()): MarketSessionStatus {
       tradFiOpen: false,
       solanaAlwaysOpen: true,
       etTimeLabel,
+      nextTransitionIso: computeNextTransition(now, weekday, hour, minute, second, 0, 21, 0),
+      nextTransitionLabel: "23/5 resumes",
     };
   }
 
@@ -70,8 +106,19 @@ export function getMarketSessionStatus(now = new Date()): MarketSessionStatus {
       tradFiOpen: true,
       solanaAlwaysOpen: true,
       etTimeLabel,
+      nextTransitionIso: computeNextTransition(now, weekday, hour, minute, second, 0, 16, 0),
+      nextTransitionLabel: "Cash closes",
     };
   }
+
+  const beforeCashOpen = weekday !== "Sun" && minutesOfDay < 9 * 60 + 30;
+  const nextTransitionIso = beforeCashOpen
+    ? computeNextTransition(now, weekday, hour, minute, second, 0, 9, 30)
+    : weekday === "Sun"
+      ? computeNextTransition(now, weekday, hour, minute, second, 1, 9, 30)
+      : computeNextTransition(now, weekday, hour, minute, second, 0, 20, 0);
+  const nextTransitionLabel =
+    beforeCashOpen || weekday === "Sun" ? "US cash open" : "Daily pause";
 
   return {
     phase: "EXTENDED_23_5",
@@ -80,5 +127,7 @@ export function getMarketSessionStatus(now = new Date()): MarketSessionStatus {
     tradFiOpen: true,
     solanaAlwaysOpen: true,
     etTimeLabel,
+    nextTransitionIso,
+    nextTransitionLabel,
   };
 }

@@ -3,22 +3,22 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { CoinGeckoBadge } from '@/components/coingecko-badge'
 import { colors } from '@/constants/theme'
 
-export type HomeTab = 'markets' | 'watchlist' | 'seeker'
+export type HomeTab = 'home' | 'markets' | 'seeker'
 
 const TABS: { id: HomeTab; label: string; glyph: string }[] = [
-  { id: 'markets', label: 'Markets', glyph: '◈' },
-  { id: 'watchlist', label: 'Watchlist', glyph: '◎' },
+  { id: 'home', label: 'Home', glyph: '◈' },
+  { id: 'markets', label: 'Markets', glyph: '☰' },
   { id: 'seeker', label: 'Seeker', glyph: '❖' },
 ]
 
 export function BottomNav({
   activeTab,
-  watchlistCount,
+  alertCount = 0,
   coingeckoMode,
   onSelect,
 }: {
   activeTab: HomeTab
-  watchlistCount: number
+  alertCount?: number
   coingeckoMode?: string
   onSelect: (tab: HomeTab) => void
 }) {
@@ -41,7 +41,7 @@ export function BottomNav({
               <View style={[styles.pill, active && styles.pillActive]}>
                 <Text style={[styles.glyph, active && styles.glyphActive]}>{t.glyph}</Text>
                 <Text style={[styles.label, active && styles.labelActive]}>
-                  {t.id === 'watchlist' && watchlistCount > 0 ? `${t.label} (${watchlistCount})` : t.label}
+                  {t.id === 'home' && alertCount > 0 ? `${t.label} · ${alertCount}` : t.label}
                 </Text>
               </View>
             </Pressable>

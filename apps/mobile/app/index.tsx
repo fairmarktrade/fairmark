@@ -7,13 +7,13 @@ import { FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View 
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { BottomNav, type HomeTab } from '@/components/bottom-nav'
 import { DislocationCarousel } from '@/components/dislocation-carousel'
+import { HomeCockpit } from '@/components/home-cockpit'
 import { HomeHeader } from '@/components/home-header'
 import { MarketRow } from '@/components/market-row'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
 import { MarketsSkeleton } from '@/components/skeleton-loader'
 import { ToastBanner, type ToastMessage } from '@/components/toast-banner'
 import { WalletPanel } from '@/components/wallet-panel'
-import { WatchlistPanel } from '@/components/watchlist-panel'
 import { DEFAULT_API_BASE_URL } from '@/constants/app-config'
 import { colors, radii } from '@/constants/theme'
 import { useNetwork } from '@/features/network/use-network'
@@ -29,7 +29,7 @@ import {
   type SpreadAlertRule,
 } from '@/lib/storage'
 
-const FEATURED_DISLOCATION_IDS = ['nvidia', 'gold', 'tesla']
+const FEATURED_DISLOCATION_IDS = ['nvidia', 'gold', 'tesla', 'circle-internet-group', 'spacex']
 
 const ASSET_FILTERS = [
   { id: 'all', label: 'All' },
@@ -51,7 +51,7 @@ export default function HomeScreen() {
   const { account, connect, disconnect } = useSeekerWallet()
   const { networks, selectedNetwork, setSelectedNetwork, getExplorerUrl } = useNetwork()
 
-  const [tab, setTab] = useState<HomeTab>('markets')
+  const [tab, setTab] = useState<HomeTab>('home')
   const [searchOpen, setSearchOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [assetType, setAssetType] = useState('all')
@@ -72,13 +72,13 @@ export default function HomeScreen() {
   const marketsQuery = useQuery({
     queryKey: ['fairmark-markets', search, assetType],
     queryFn: () => fetchMarkets(search, assetType),
-    refetchInterval: 45_000,
+    refetchInterval: 20_000,
   })
 
   const dislocationsQuery = useQuery({
     queryKey: ['fairmark-dislocations'],
     queryFn: () => fetchWidgetSummary(FEATURED_DISLOCATION_IDS),
-    refetchInterval: 60_000,
+    refetchInterval: 15_000,
     retry: 1,
   })
 
@@ -145,17 +145,29 @@ export default function HomeScreen() {
   }
 
   const shortAddr = account?.address ? `${account.address.slice(0, 4)}…${account.address.slice(-4)}` : null
+  const lastSyncedAt = Math.max(marketsQuery.dataUpdatedAt ?? 0, dislocationsQuery.dataUpdatedAt ?? 0)
+
+  const openMarketsTab = (focusSearch = false) => {
+    Haptics.selectionAsync().catch(() => {})
+    setTab('markets')
+    if (focusSearch) setSearchOpen(true)
+  }
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
       <HomeHeader
-        session={marketsQuery.data?.session}
-        showSearchToggle={tab === 'markets'}
-        searchActive={searchOpen || search.length > 0}
+        session={marketsQuery.data?.session ?? dislocationsQuery.data?.session}
+        showSearchToggle={tab === 'home' || tab === 'markets'}
+        searchActive={tab === 'markets' && (searchOpen || search.length > 0)}
         walletConnected={Boolean(account)}
         walletLabel={walletQuery.data?.identity?.skrDomain || shortAddr || 'Connect'}
         onToggleSearch={() => {
           Haptics.selectionAsync().catch(() => {})
+          if (tab !== 'markets') {
+            setTab('markets')
+            setSearchOpen(true)
+            return
+          }
           setSearchOpen((prev) => !prev)
           if (searchOpen) setSearch('')
         }}
@@ -165,7 +177,42 @@ export default function HomeScreen() {
         }}
       />
 
-      {tab === 'markets' ? (
+      {tab === 'home' ? (
+        marketsQuery.isLoading && dislocationsQuery.isLoading ? (
+          <MarketsSkeleton />
+        ) : (
+          <HomeCockpit
+            session={marketsQuery.data?.session ?? dislocationsQuery.data?.session}
+            markets={marketsQuery.data?.markets ?? []}
+            summaryItems={dislocationsQuery.data?.items ?? []}
+            imageById={imageById}
+            pinned={pinned}
+            alerts={alerts}
+            walletConnected={Boolean(account)}
+            walletData={walletQuery.data}
+            clipboardHit={clipboardHit}
+            lastSyncedAt={lastSyncedAt}
+            refreshing={marketsQuery.isRefetching || dislocationsQuery.isRefetching}
+            onRefresh={() => {
+              void marketsQuery.refetch()
+              void dislocationsQuery.refetch()
+              if (account?.address) void walletQuery.refetch()
+            }}
+            onOpenRwa={openRwa}
+            onOpenMarkets={openMarketsTab}
+            onOpenSeeker={() => {
+              Haptics.selectionAsync().catch(() => {})
+              setTab('seeker')
+            }}
+            onRemoveAlert={(rwaId) => {
+              void removeAlertRule(rwaId).then((next) => {
+                setAlerts(next)
+                showToast('Spread alert removed', 'info')
+              })
+            }}
+          />
+        )
+      ) : tab === 'markets' ? (
         <View style={styles.flex}>
           <View style={styles.controls}>
             {searchOpen || search.length > 0 ? (
@@ -179,15 +226,6 @@ export default function HomeScreen() {
                 autoCapitalize="none"
                 autoCorrect={false}
               />
-            ) : null}
-
-            {clipboardHit ? (
-              <Pressable onPress={() => openRwa(clipboardHit.rwaId)} style={styles.clipboardBanner}>
-                <Text style={styles.clipboardTitle}>CLIPBOARD · ${clipboardHit.symbol}</Text>
-                <Text style={styles.clipboardSub} numberOfLines={1}>
-                  Check cheapest Solana mint for “{clipboardHit.text}” →
-                </Text>
-              </Pressable>
             ) : null}
 
             <View style={styles.filterRow}>
@@ -268,21 +306,6 @@ export default function HomeScreen() {
             />
           )}
         </View>
-      ) : tab === 'watchlist' ? (
-        <WatchlistPanel
-          pinned={pinned}
-          summaryItems={dislocationsQuery.data?.items ?? []}
-          imageById={imageById}
-          alerts={alerts}
-          onOpenRwa={openRwa}
-          onRemoveAlert={(rwaId) => {
-            void removeAlertRule(rwaId).then((next) => {
-              setAlerts(next)
-              showToast('Spread alert removed', 'info')
-            })
-          }}
-          onBrowseMarkets={() => setTab('markets')}
-        />
       ) : (
         <WalletPanel
           account={account}
@@ -311,7 +334,7 @@ export default function HomeScreen() {
 
       <BottomNav
         activeTab={tab}
-        watchlistCount={pinned.length + alerts.length}
+        alertCount={alerts.length}
         coingeckoMode={marketsQuery.data?.coingeckoMode}
         onSelect={(next) => {
           Haptics.selectionAsync().catch(() => {})
@@ -338,17 +361,6 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: 14,
   },
-  clipboardBanner: {
-    backgroundColor: colors.cyanBg,
-    borderWidth: 1,
-    borderColor: colors.cyanBorder,
-    borderRadius: radii.md,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    gap: 2,
-  },
-  clipboardTitle: { color: colors.cyan, fontSize: 11, fontWeight: '800', letterSpacing: 0.5 },
-  clipboardSub: { color: colors.text, fontSize: 12, fontWeight: '600' },
   filterRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
   filterGroup: { flexDirection: 'row', gap: 5, flexShrink: 1 },
   filterPill: {

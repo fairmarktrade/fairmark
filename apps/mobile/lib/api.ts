@@ -8,6 +8,8 @@ export interface MarketSessionStatus {
   tradFiOpen: boolean
   solanaAlwaysOpen: true
   etTimeLabel: string
+  nextTransitionIso?: string
+  nextTransitionLabel?: string
 }
 
 export interface RwaMarketRow {
@@ -175,13 +177,23 @@ export interface WidgetSummaryItem {
   id: string
   symbol: string
   name: string
+  image?: string | null
   consensusMarkUsd: number
   dispersionPct: number
   venueCount: number
+  change24hPct?: number | null
+  volume24hUsd?: number | null
+  minHealthyVenueUsd?: number | null
+  maxHealthyVenueUsd?: number | null
   bestMintSymbol: string | null
   bestMintIssuer: string | null
   bestMintBps: number | null
+  bestMintPriceUsd?: number | null
   bestMintAddress: string | null
+  worstMintSymbol?: string | null
+  worstMintBps?: number | null
+  savingsPer100Usd?: number | null
+  sparkline?: Array<{ ts: number; price: number }>
 }
 
 export interface WidgetSummaryResponse {
@@ -295,6 +307,17 @@ export function isUnknownHolding(b: {
   const sym = (b.symbol ?? '').trim().toUpperCase()
   const badSym = UNKNOWN_HOLDING_SYMBOLS.has(sym) || !/[A-Z0-9]/.test(sym)
   return badSym || (b.priceUsd == null && b.valueUsd == null && sym !== 'SOL')
+}
+
+export function formatCountdown(targetIso?: string | null, nowMs = Date.now()): string | null {
+  if (!targetIso) return null
+  const targetMs = Date.parse(targetIso)
+  if (!Number.isFinite(targetMs)) return null
+  const diffSec = Math.max(0, Math.floor((targetMs - nowMs) / 1000))
+  const hours = Math.floor(diffSec / 3600)
+  const mins = Math.floor((diffSec % 3600) / 60)
+  const secs = diffSec % 60
+  return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`
 }
 
 export function formatSignedUsd(n: number | null | undefined, digits = 2): string {
