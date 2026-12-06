@@ -1,12 +1,13 @@
 # Solana Mobile dApp Store Publisher Configuration
-# Submit with: npx @solana-mobile/dapp-store-cli publish submit -k <publisher-keypair.json> -u <mainnet-rpc>
+# Initial app + assets upload: https://publish.solanamobile.com
+# Portal-backed CLI release: DAPP_STORE_API_KEY=<key> npx @solana-mobile/dapp-store-cli --apk-file ../fairmark-v1.0.0-seeker.apk --whats-new "Initial v1.0.0 release" --keypair <publisher-keypair.json>
 publisher:
   name: MaikersHQ
   website: https://fairmark.maikers.com
   email: support@maikers.com
   media:
     - purpose: icon
-      uri: ../apps/mobile/assets/images/icon.png
+      uri: ./assets/icon-512.png
 
 app:
   name: FairMark
@@ -14,30 +15,30 @@ app:
   android_package: com.fairmark.seeker
   urls:
     license_url: https://fairmark.maikers.com/terms
-    copyright_url: https://github.com/MaikersHQ/fairmark/blob/main/LICENSE
+    copyright_url: https://fairmark.maikers.com/terms
     privacy_policy_url: https://fairmark.maikers.com/privacy
     website: https://fairmark.maikers.com
   media:
     - purpose: icon
-      uri: ../apps/mobile/assets/images/icon.png
+      uri: ./assets/icon-512.png
 
 release:
   address: "" # Populated automatically on first `dapp-store create release`
   media:
     - purpose: icon
-      uri: ../apps/mobile/assets/images/icon.png
+      uri: ./assets/icon-512.png
     - purpose: banner
-      uri: ../design/brand/02-og-launch-banner.png
+      uri: ./assets/banner-1200x600.png
     - purpose: screenshot
-      uri: ../docs/screenshots/seeker-home.png
+      uri: ./assets/screenshots/01-home.png
     - purpose: screenshot
-      uri: ../docs/screenshots/seeker-nvda-consensus.png
+      uri: ./assets/screenshots/02-consensus.png
     - purpose: screenshot
-      uri: ../docs/screenshots/seeker-nvda-execution.png
+      uri: ./assets/screenshots/03-execution.png
     - purpose: screenshot
-      uri: ../docs/screenshots/seeker-nvda-traps.png
+      uri: ./assets/screenshots/04-traps.png
     - purpose: screenshot
-      uri: ../docs/screenshots/seeker-pass.png
+      uri: ./assets/screenshots/05-markets.png
   files:
     - purpose: install
       uri: ../fairmark-v1.0.0-seeker.apk
