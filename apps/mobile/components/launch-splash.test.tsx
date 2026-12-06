@@ -12,16 +12,13 @@ describe('LaunchSplash', () => {
     vi.useRealTimers()
   })
 
-  it('renders Long Tail inspired CoinGecko API lockup, split headline, and callouts', async () => {
+  it('renders minimal FairMark wordmark and CoinGecko API lockup', async () => {
     const screen = await render(<LaunchSplash holdMs={5000} fadeMs={10} />)
 
     expect(screen.getByTestId('launch-splash')).toBeTruthy()
+    expect(screen.getByText('FairMark')).toBeTruthy()
     expect(screen.getByText('coingecko')).toBeTruthy()
     expect(screen.getByText('API')).toBeTruthy()
-    expect(screen.getByText('FairMark')).toBeTruthy()
-    expect(screen.getByText('See the')).toBeTruthy()
-    expect(screen.getByText('real price.')).toBeTruthy()
-    expect(screen.getByText('Data by CoinGecko API · Analyst Pro')).toBeTruthy()
   })
 
   it('auto-dismisses after hold duration and notifies onFinish', async () => {
