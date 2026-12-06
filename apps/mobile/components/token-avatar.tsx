@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Image, StyleSheet, Text, View } from 'react-native'
-import { colors } from '@/constants/theme'
+import { colors, fonts } from '@/constants/theme'
 
 const ACCENT_RING: Record<string, string> = {
   NVDA: '#76B900',
@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   monogram: {
-    fontWeight: '900',
+    fontFamily: fonts.display,
     letterSpacing: -0.3,
   },
   img: {

@@ -60,16 +60,16 @@ export function WalletPanel(props: WalletPanelProps) {
         <View style={styles.passHeader}>
           <View style={styles.passBrandRow}>
             <View style={[styles.dot, { backgroundColor: account ? colors.emerald : colors.amber }]} />
-            <Text style={styles.passKicker}>SOLANA SEEKER PASS · {selectedNetwork.label.toUpperCase()}</Text>
+            <Text style={styles.passKicker}>SEEKER PASS · {selectedNetwork.label.toUpperCase()}</Text>
           </View>
           {account ? (
             <Pressable
               onPress={() => setPrivacyMode((p) => !p)}
               accessibilityRole="button"
               accessibilityLabel="Toggle balance privacy mode"
-              style={styles.privacyPill}
+              style={styles.ghostAction}
             >
-              <Text style={styles.privacyText}>{privacyMode ? 'Show' : 'Hide'}</Text>
+              <Text style={styles.ghostActionText}>{privacyMode ? 'Show' : 'Hide'}</Text>
             </Pressable>
           ) : null}
         </View>
@@ -99,14 +99,14 @@ export function WalletPanel(props: WalletPanelProps) {
               ) : null}
             </View>
 
-            <View style={styles.badgeRow}>
-              <Text style={[styles.hwBadge, walletData?.identity?.hasSgt && styles.hwBadgeVerified]}>
+            <View style={styles.metaBand}>
+              <Text style={[styles.hwTag, walletData?.identity?.hasSgt && styles.hwTagVerified]}>
                 {walletData?.identity?.hasSgt ? 'SGT VERIFIED SEEKER' : 'MWA SELF-CUSTODY'}
               </Text>
-              <Text style={[styles.hwBadge, monoNum]}>
+              <Text style={[styles.skrTag, monoNum]}>
                 SKR {mask((walletData?.identity?.skrBalance ?? 0).toFixed(1))}
               </Text>
-              <Pressable onPress={onDisconnect} style={styles.disconnectPill}>
+              <Pressable onPress={onDisconnect} style={styles.disconnectBtn}>
                 <Text style={styles.disconnectText}>Disconnect</Text>
               </Pressable>
             </View>
@@ -115,8 +115,7 @@ export function WalletPanel(props: WalletPanelProps) {
           <View style={styles.connectWrap}>
             <Text style={styles.connectHeadline}>Hardware-Backed Execution</Text>
             <Text style={styles.mutedDesc}>
-              Connect your Seeker Seed Vault or Solana mobile wallet for 1-tap verified RWA swaps and on-chain consensus
-              proofs.
+              Connect Seeker Seed Vault for 1-tap verified RWA swaps and on-chain consensus proofs.
             </Text>
             <SeekerConnectButton
               onPress={onConnect}
@@ -128,10 +127,10 @@ export function WalletPanel(props: WalletPanelProps) {
       </View>
 
       {account ? (
-        <View style={styles.panel}>
+        <View style={styles.section}>
           <Text style={styles.kicker}>PORTFOLIO BALANCES</Text>
           {walletLoading ? (
-            <ActivityIndicator color={colors.emerald} />
+            <ActivityIndicator color={colors.text} style={{ alignSelf: 'flex-start', paddingVertical: 12 }} />
           ) : walletData?.available && visibleBalances.length > 0 ? (
             <>
               {visibleBalances.slice(0, 8).map((b) => {
@@ -187,7 +186,7 @@ export function WalletPanel(props: WalletPanelProps) {
         </View>
       ) : null}
 
-      <View style={styles.panel}>
+      <View style={styles.section}>
         <Text style={styles.kicker}>ON-CHAIN CONSENSUS PROOFS ({attestations.length})</Text>
         {attestations.length === 0 ? (
           <Text style={styles.mutedDesc}>
@@ -214,7 +213,7 @@ export function WalletPanel(props: WalletPanelProps) {
         )}
       </View>
 
-      <View style={styles.panel}>
+      <View style={styles.section}>
         <Pressable
           onPress={() => setAdvancedOpen((p) => !p)}
           accessibilityRole="button"
@@ -231,8 +230,7 @@ export function WalletPanel(props: WalletPanelProps) {
         {advancedOpen ? (
           <View style={styles.advancedBody}>
             <Text style={styles.mutedDesc}>
-              Mainnet routes live Jupiter swaps into verified RWA mints. Devnet runs zero-cost on-chain Memo
-              attestations.
+              Mainnet routes live Jupiter swaps into verified RWA mints. Devnet runs zero-cost Memo attestations.
             </Text>
             <View style={styles.clusterRow}>
               {networks.map((net) => {
@@ -271,124 +269,115 @@ export function WalletPanel(props: WalletPanelProps) {
 }
 
 const styles = StyleSheet.create({
-  scroll: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 24, gap: 14 },
+  scroll: { paddingHorizontal: 18, paddingTop: 10, paddingBottom: 28, gap: 22 },
   flex: { flex: 1 },
   rightCol: { alignItems: 'flex-end' },
   passCard: {
     backgroundColor: colors.surfaceElevated,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.hairlineStrong,
     borderRadius: radii.lg,
-    padding: 18,
+    padding: 20,
     gap: 14,
   },
   passHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  passBrandRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  dot: { width: 7, height: 7, borderRadius: 4 },
-  passKicker: { color: colors.textSecondary, fontSize: 10, fontWeight: '800', letterSpacing: 0.7 },
-  privacyPill: {
-    backgroundColor: colors.surfaceInteractive,
-    borderRadius: radii.pill,
-    paddingHorizontal: 11,
-    paddingVertical: 5,
-  },
-  privacyText: { color: colors.text, fontSize: 11, fontWeight: '700' },
+  passBrandRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  dot: { width: 6, height: 6, borderRadius: 3 },
+  passKicker: { color: colors.textSecondary, fontFamily: fonts.mono, fontSize: 10, letterSpacing: 0.7 },
+  ghostAction: { paddingHorizontal: 8, paddingVertical: 4 },
+  ghostActionText: { color: colors.textSecondary, fontFamily: fonts.sansSemi, fontSize: 12 },
   connectedWrap: { gap: 8 },
   identityTitle: { color: colors.text, fontFamily: fonts.display, fontSize: 22, letterSpacing: -0.4 },
   addrSub: { color: colors.textMuted, fontFamily: fonts.mono, fontSize: 11 },
   totalBlock: { paddingTop: 6, gap: 2 },
-  totalLabel: { color: colors.textMuted, fontFamily: fonts.sansSemi, fontSize: 10, letterSpacing: 0.9 },
-  totalValue: { color: colors.text, fontFamily: fonts.display, fontSize: 34, letterSpacing: -1.0 },
+  totalLabel: { color: colors.textSecondary, fontFamily: fonts.sansSemi, fontSize: 10, letterSpacing: 1.0 },
+  totalValue: { color: colors.text, fontFamily: fonts.display, fontSize: 38, letterSpacing: -1.2 },
   totalPnl: { fontFamily: fonts.mono, fontSize: 12, marginTop: 2 },
-  badgeRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, paddingTop: 4 },
-  hwBadge: {
-    color: colors.textSecondary,
-    backgroundColor: colors.surface,
-    fontSize: 10,
-    fontWeight: '800',
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-    borderRadius: radii.pill,
-    overflow: 'hidden',
-  },
-  hwBadgeVerified: { color: colors.emerald, backgroundColor: colors.emeraldBg },
-  disconnectPill: {
-    marginLeft: 'auto',
-    backgroundColor: colors.surfaceInteractive,
-    borderRadius: radii.pill,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-  },
-  disconnectText: { color: colors.textSecondary, fontSize: 11, fontWeight: '700' },
-  connectWrap: { gap: 10 },
-  connectHeadline: { color: colors.text, fontSize: 18, fontWeight: '800' },
-  panel: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    borderRadius: radii.md,
-    padding: 15,
+  metaBand: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
     gap: 10,
+    paddingTop: 12,
+    marginTop: 4,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.hairline,
   },
-  kicker: { color: colors.textSecondary, fontSize: 11, fontWeight: '800', letterSpacing: 0.7 },
-  mutedDesc: { color: colors.textSecondary, fontSize: 12, lineHeight: 18 },
+  hwTag: { color: colors.textSecondary, fontFamily: fonts.mono, fontSize: 10, letterSpacing: 0.4 },
+  hwTagVerified: { color: colors.emerald, fontFamily: fonts.monoBold },
+  skrTag: { color: colors.textSecondary, fontFamily: fonts.mono, fontSize: 11 },
+  disconnectBtn: { marginLeft: 'auto', paddingVertical: 4 },
+  disconnectText: { color: colors.textMuted, fontFamily: fonts.sansSemi, fontSize: 12 },
+  connectWrap: { gap: 12 },
+  connectHeadline: { color: colors.text, fontFamily: fonts.display, fontSize: 20 },
+  section: { gap: 10 },
+  kicker: { color: colors.textSecondary, fontFamily: fonts.sansSemi, fontSize: 11, letterSpacing: 0.9 },
+  mutedDesc: { color: colors.textSecondary, fontFamily: fonts.sans, fontSize: 13, lineHeight: 19 },
   holdingRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
-    paddingVertical: 6,
-    borderTopWidth: 1,
-    borderTopColor: colors.borderSubtle,
+    gap: 12,
+    paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.hairline,
   },
-  holdingSym: { color: colors.text, fontSize: 14, fontWeight: '800' },
-  holdingName: { color: colors.textMuted, fontSize: 11 },
-  holdingVal: { color: colors.text, fontSize: 14, fontWeight: '800' },
-  holdingAmt: { color: colors.textMuted, fontSize: 11 },
-  holdingPnl: { fontSize: 10, fontWeight: '800', marginTop: 1 },
-  hiddenNote: { color: colors.textMuted, fontSize: 11, paddingTop: 4 },
+  holdingSym: { color: colors.text, fontFamily: fonts.display, fontSize: 15 },
+  holdingName: { color: colors.textSecondary, fontFamily: fonts.sans, fontSize: 12 },
+  holdingVal: { color: colors.text, fontFamily: fonts.monoBold, fontSize: 15 },
+  holdingAmt: { color: colors.textMuted, fontFamily: fonts.mono, fontSize: 11 },
+  holdingPnl: { fontFamily: fonts.mono, fontSize: 10, marginTop: 2 },
+  hiddenNote: { color: colors.textMuted, fontFamily: fonts.sans, fontSize: 11, paddingTop: 2 },
   proofRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    paddingVertical: 8,
-    borderTopWidth: 1,
-    borderTopColor: colors.borderSubtle,
+    paddingVertical: 12,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.hairline,
   },
-  proofSig: { color: colors.cyan, fontSize: 11, marginTop: 2 },
-  explorerArrow: { color: colors.textSecondary, fontSize: 15, fontWeight: '800' },
-  accordionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  accordionSub: { color: colors.textMuted, fontSize: 12, marginTop: 2 },
-  accordionCaret: { color: colors.textSecondary, fontSize: 12, fontWeight: '700' },
-  advancedBody: { gap: 10, paddingTop: 4 },
+  proofSig: { color: colors.cyan, fontFamily: fonts.mono, fontSize: 11, marginTop: 2 },
+  explorerArrow: { color: colors.textSecondary, fontSize: 15 },
+  accordionHead: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.hairline,
+  },
+  accordionSub: { color: colors.textMuted, fontFamily: fonts.sans, fontSize: 12, marginTop: 3 },
+  accordionCaret: { color: colors.textSecondary, fontFamily: fonts.sansSemi, fontSize: 12 },
+  advancedBody: { gap: 12, paddingTop: 4 },
   clusterRow: { flexDirection: 'row', gap: 8 },
   clusterBtn: {
     flex: 1,
-    paddingVertical: 10,
+    paddingVertical: 11,
     borderRadius: radii.pill,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    backgroundColor: colors.surfaceElevated,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.hairlineStrong,
+    backgroundColor: colors.surface,
     alignItems: 'center',
   },
-  clusterBtnActive: { backgroundColor: colors.emeraldBg, borderColor: colors.emeraldBorder },
-  clusterText: { color: colors.textSecondary, fontSize: 12, fontWeight: '700' },
-  clusterTextActive: { color: colors.emerald, fontWeight: '800' },
+  clusterBtnActive: { backgroundColor: colors.ctaBg, borderColor: colors.ctaBg },
+  clusterText: { color: colors.textSecondary, fontFamily: fonts.sansSemi, fontSize: 12 },
+  clusterTextActive: { color: colors.ctaInk, fontFamily: fonts.sansBold },
   apiRow: { flexDirection: 'row', gap: 8 },
   apiInput: {
     flex: 1,
-    backgroundColor: colors.bg,
-    borderWidth: 1,
+    backgroundColor: colors.surfaceElevated,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.hairlineStrong,
     borderRadius: radii.sm,
-    paddingHorizontal: 10,
-    paddingVertical: 9,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
     color: colors.text,
+    fontFamily: fonts.mono,
     fontSize: 12,
   },
   saveBtn: {
     backgroundColor: colors.ctaBg,
     borderRadius: radii.pill,
-    paddingHorizontal: 16,
+    paddingHorizontal: 18,
     justifyContent: 'center',
   },
   saveText: { color: colors.ctaInk, fontFamily: fonts.sansBold, fontSize: 12 },

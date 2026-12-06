@@ -81,3 +81,35 @@ export function ArrowRightIcon({ size = 16, color = '#000000' }: { size?: number
   </svg>`
   return <SvgIcon svg={svg} size={size} />
 }
+
+export function StarIcon({
+  size = 18,
+  color = '#8E929B',
+  filled = false,
+}: {
+  size?: number
+  color?: string
+  filled?: boolean
+}) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="${filled ? color : 'none'}" stroke="${color}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="${size}" height="${size}">
+    <polygon points="12 3.2 14.9 9.1 21.4 10 16.7 14.6 17.8 21 12 17.9 6.2 21 7.3 14.6 2.6 10 9.1 9.1 12 3.2"/>
+  </svg>`
+  return <SvgIcon svg={svg} size={size} />
+}
+
+export function BellIcon({
+  size = 18,
+  color = '#8E929B',
+  active = false,
+}: {
+  size?: number
+  color?: string
+  active?: boolean
+}) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="${size}" height="${size}">
+    <path d="M18 8.5a6 6 0 1 0-12 0c0 6-2.5 7.5-2.5 7.5h17S18 14.5 18 8.5"/>
+    <path d="M10.2 19.5a2 2 0 0 0 3.6 0"/>
+    ${active ? `<circle cx="18.2" cy="5.8" r="2.6" fill="${color}" stroke="none"/>` : ''}
+  </svg>`
+  return <SvgIcon svg={svg} size={size} />
+}

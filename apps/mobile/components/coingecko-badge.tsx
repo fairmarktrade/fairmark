@@ -87,18 +87,19 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   sessionLabel: {
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 0.8,
+    fontFamily: fonts.monoBold,
+    fontSize: 10,
+    letterSpacing: 0.9,
     flex: 1,
   },
   etTime: {
     color: colors.textSecondary,
+    fontFamily: fonts.mono,
     fontSize: 11,
-    fontWeight: '600',
   },
   sessionDetail: {
     color: colors.textSecondary,
+    fontFamily: fonts.sans,
     fontSize: 12,
   },
 })

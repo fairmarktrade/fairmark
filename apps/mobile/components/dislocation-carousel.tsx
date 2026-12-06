@@ -1,7 +1,7 @@
 import React from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { TokenAvatar } from '@/components/token-avatar'
-import { colors, monoNum, radii } from '@/constants/theme'
+import { colors, fonts, monoNum, radii } from '@/constants/theme'
 import { formatBps, formatUsd, type WidgetSummaryItem } from '@/lib/api'
 
 export function DislocationCarousel({
@@ -85,14 +85,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 2,
   },
-  kicker: { color: colors.textSecondary, fontSize: 11, fontWeight: '800', letterSpacing: 0.7 },
-  sub: { color: colors.textMuted, fontSize: 11, fontWeight: '600' },
+  kicker: { color: colors.textMuted, fontFamily: fonts.monoBold, fontSize: 10, letterSpacing: 1.0 },
+  sub: { color: colors.textMuted, fontFamily: fonts.sans, fontSize: 11 },
   scrollContent: { gap: 10, paddingRight: 4 },
   card: {
     width: 204,
-    backgroundColor: colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: colors.hairline,
+    backgroundColor: colors.surface,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.hairlineStrong,
     borderRadius: radii.md,
     padding: 13,
     gap: 10,
@@ -100,8 +100,8 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.85, transform: [{ scale: 0.985 }] },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   titleCol: { flex: 1 },
-  symbol: { color: colors.text, fontSize: 15, fontWeight: '800' },
-  venues: { color: colors.textMuted, fontSize: 11, fontWeight: '600' },
+  symbol: { color: colors.text, fontFamily: fonts.display, fontSize: 15 },
+  venues: { color: colors.textMuted, fontFamily: fonts.mono, fontSize: 10 },
   spreadPill: {
     backgroundColor: colors.surfaceInteractive,
     paddingHorizontal: 7,
@@ -109,19 +109,19 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
   },
   spreadPillHot: { backgroundColor: colors.amberBg },
-  spreadText: { color: colors.textSecondary, fontSize: 11, fontWeight: '800' },
+  spreadText: { color: colors.textSecondary, fontFamily: fonts.monoBold, fontSize: 10 },
   spreadTextHot: { color: colors.amber },
-  mark: { color: colors.text, fontSize: 22, fontWeight: '800', letterSpacing: -0.5 },
+  mark: { color: colors.text, fontFamily: fonts.display, fontSize: 22, letterSpacing: -0.5 },
   mintStrip: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: colors.surface,
+    backgroundColor: colors.bg,
     borderRadius: radii.sm,
     paddingHorizontal: 9,
     paddingVertical: 6,
     gap: 6,
   },
-  mintLabel: { color: colors.textSecondary, fontSize: 11, fontWeight: '700', flex: 1 },
-  mintBps: { fontSize: 11, fontWeight: '800' },
+  mintLabel: { color: colors.textSecondary, fontFamily: fonts.sansSemi, fontSize: 11, flex: 1 },
+  mintBps: { fontFamily: fonts.monoBold, fontSize: 11 },
 })

@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { colors, monoNum, radii } from '@/constants/theme'
+import { colors, fonts, monoNum } from '@/constants/theme'
 import { formatBps, formatUsd, type NormalizedVenue } from '@/lib/api'
 
 export function VenueBreakdown({
@@ -88,57 +88,43 @@ export function VenueBreakdown({
 }
 
 const styles = StyleSheet.create({
-  section: { gap: 10 },
+  section: { gap: 8, paddingTop: 4 },
   flex: { flex: 1 },
   rightCol: { alignItems: 'flex-end' },
   segmentWrap: {
     flexDirection: 'row',
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    borderRadius: radii.pill,
-    padding: 3,
-    gap: 4,
+    gap: 20,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.hairline,
   },
   segBtn: {
-    flex: 1,
-    paddingVertical: 9,
-    borderRadius: radii.pill,
-    alignItems: 'center',
+    paddingBottom: 10,
+    borderBottomWidth: 2,
+    borderBottomColor: 'transparent',
   },
-  segBtnActive: { backgroundColor: colors.surfaceElevated },
-  segBtnTrap: { backgroundColor: colors.crimsonBg },
-  segText: { color: colors.textMuted, fontSize: 12, fontWeight: '700' },
-  segTextActive: { color: colors.text, fontWeight: '800' },
-  segTextTrap: { color: colors.crimson, fontWeight: '800' },
-  card: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.hairline,
-    borderRadius: radii.md,
-    padding: 14,
-    gap: 6,
-  },
-  trapCard: {
-    borderColor: colors.crimsonBorder,
-    backgroundColor: '#140B0F',
-  },
-  trapLead: { color: colors.textSecondary, fontSize: 12, lineHeight: 17, marginBottom: 4 },
-  muted: { color: colors.textSecondary, fontSize: 12, lineHeight: 17 },
+  segBtnActive: { borderBottomColor: colors.text },
+  segBtnTrap: { borderBottomColor: colors.crimson },
+  segText: { color: colors.textMuted, fontFamily: fonts.sansSemi, fontSize: 13 },
+  segTextActive: { color: colors.text },
+  segTextTrap: { color: colors.crimson },
+  card: { paddingTop: 4, gap: 4 },
+  trapCard: { paddingTop: 4, gap: 4 },
+  trapLead: { color: colors.textSecondary, fontFamily: fonts.sans, fontSize: 12, lineHeight: 17, marginBottom: 4 },
+  muted: { color: colors.textSecondary, fontFamily: fonts.sans, fontSize: 12, lineHeight: 17, paddingVertical: 8 },
   venueRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 10,
-    paddingVertical: 8,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.borderSubtle,
+    paddingVertical: 11,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.hairline,
   },
-  venueMarket: { color: colors.text, fontSize: 13, fontWeight: '700' },
-  venueSub: { color: colors.textMuted, fontSize: 11, marginTop: 2 },
-  trapReason: { color: colors.crimson, fontSize: 11, fontWeight: '700', marginTop: 2 },
-  trapPrice: { color: colors.text, fontSize: 13, fontWeight: '800' },
-  venuePrice: { color: colors.text, fontSize: 13, fontWeight: '800' },
-  venueDev: { color: colors.textSecondary, fontSize: 11, marginTop: 2 },
-  methodology: { color: colors.textMuted, fontSize: 11, lineHeight: 16, marginTop: 6 },
+  venueMarket: { color: colors.text, fontFamily: fonts.sansSemi, fontSize: 13 },
+  venueSub: { color: colors.textMuted, fontFamily: fonts.mono, fontSize: 10, marginTop: 2 },
+  trapReason: { color: colors.crimson, fontFamily: fonts.mono, fontSize: 10, marginTop: 2 },
+  trapPrice: { color: colors.text, fontFamily: fonts.monoBold, fontSize: 13 },
+  venuePrice: { color: colors.text, fontFamily: fonts.monoBold, fontSize: 13 },
+  venueDev: { color: colors.textSecondary, fontFamily: fonts.mono, fontSize: 10, marginTop: 2 },
+  methodology: { color: colors.textMuted, fontFamily: fonts.sans, fontSize: 11, lineHeight: 16, marginTop: 8 },
 })

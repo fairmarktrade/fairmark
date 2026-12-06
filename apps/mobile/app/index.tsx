@@ -6,7 +6,6 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { BottomNav, type HomeTab } from '@/components/bottom-nav'
-import { DislocationCarousel } from '@/components/dislocation-carousel'
 import { HomeCockpit } from '@/components/home-cockpit'
 import { HomeHeader } from '@/components/home-header'
 import { MarketRow } from '@/components/market-row'
@@ -15,7 +14,7 @@ import { MarketsSkeleton } from '@/components/skeleton-loader'
 import { ToastBanner, type ToastMessage } from '@/components/toast-banner'
 import { WalletPanel } from '@/components/wallet-panel'
 import { DEFAULT_API_BASE_URL } from '@/constants/app-config'
-import { colors, radii } from '@/constants/theme'
+import { colors, fonts, radii } from '@/constants/theme'
 import { useNetwork } from '@/features/network/use-network'
 import { fetchMarkets, fetchWalletRwas, fetchWidgetSummary, resolveSharedText } from '@/lib/api'
 import {
@@ -280,15 +279,6 @@ export default function HomeScreen() {
                 return (b.volume24hUsd ?? 0) - (a.volume24hUsd ?? 0)
               })}
               keyExtractor={(item) => item.id}
-              ListHeaderComponent={
-                !search.trim() && assetType === 'all' ? (
-                  <DislocationCarousel
-                    items={dislocationsQuery.data?.items ?? []}
-                    imageById={imageById}
-                    onSelect={openRwa}
-                  />
-                ) : undefined
-              }
               renderItem={({ item }) => (
                 <MarketRow item={item} isPinned={pinned.includes(item.id)} onPress={() => openRwa(item.id)} />
               )}
@@ -300,7 +290,7 @@ export default function HomeScreen() {
                     void marketsQuery.refetch()
                     void dislocationsQuery.refetch()
                   }}
-                  tintColor={colors.emerald}
+                  tintColor={colors.text}
                 />
               }
             />
@@ -350,57 +340,64 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   flex: { flex: 1 },
-  controls: { paddingHorizontal: 16, gap: 10, paddingBottom: 10 },
+  controls: { paddingHorizontal: 18, gap: 10 },
   searchInput: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
+    backgroundColor: colors.surfaceElevated,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.hairlineStrong,
     borderRadius: radii.md,
     paddingHorizontal: 14,
     paddingVertical: 11,
     color: colors.text,
+    fontFamily: fonts.sansMed,
     fontSize: 14,
   },
-  filterRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 },
-  filterGroup: { flexDirection: 'row', gap: 5, flexShrink: 1 },
-  filterPill: {
-    paddingHorizontal: 11,
-    paddingVertical: 7,
-    borderRadius: radii.pill,
-    backgroundColor: colors.surface,
+  filterRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: colors.hairline,
+    gap: 8,
   },
-  filterPillActive: { backgroundColor: colors.emeraldBg },
-  filterText: { color: colors.textSecondary, fontSize: 12, fontWeight: '700' },
-  filterTextActive: { color: colors.emerald, fontWeight: '800' },
+  filterGroup: { flexDirection: 'row', gap: 16, flexShrink: 1 },
+  filterPill: {
+    paddingVertical: 10,
+    borderBottomWidth: 2,
+    borderBottomColor: 'transparent',
+  },
+  filterPillActive: { borderBottomColor: colors.text },
+  filterText: { color: colors.textMuted, fontFamily: fonts.sansSemi, fontSize: 13 },
+  filterTextActive: { color: colors.text },
   sortPill: {
     paddingHorizontal: 10,
-    paddingVertical: 7,
+    paddingVertical: 5,
     borderRadius: radii.pill,
-    backgroundColor: colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: colors.hairline,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.hairlineStrong,
+    marginBottom: 4,
   },
-  sortText: { color: colors.text, fontSize: 11, fontWeight: '800' },
-  listContent: { paddingBottom: 16 },
+  sortText: { color: colors.textSecondary, fontFamily: fonts.mono, fontSize: 11 },
+  listContent: { paddingBottom: 20 },
   errorBox: {
-    margin: 16,
+    margin: 18,
     padding: 18,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.surfaceElevated,
     borderColor: colors.crimsonBorder,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     borderRadius: radii.md,
     gap: 6,
   },
-  errorTitle: { color: colors.crimson, fontSize: 15, fontWeight: '800' },
-  errorDetail: { color: colors.text, fontSize: 12, lineHeight: 17 },
-  errorHint: { color: colors.textSecondary, fontSize: 12 },
+  errorTitle: { color: colors.crimson, fontFamily: fonts.display, fontSize: 15 },
+  errorDetail: { color: colors.text, fontFamily: fonts.sans, fontSize: 12, lineHeight: 17 },
+  errorHint: { color: colors.textSecondary, fontFamily: fonts.sans, fontSize: 12 },
   retryBtn: {
     alignSelf: 'flex-start',
     marginTop: 8,
-    backgroundColor: colors.emerald,
-    paddingHorizontal: 16,
-    paddingVertical: 9,
+    backgroundColor: colors.ctaBg,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
     borderRadius: radii.pill,
   },
-  retryText: { color: colors.emeraldInk, fontWeight: '800', fontSize: 12 },
+  retryText: { color: colors.ctaInk, fontFamily: fonts.sansBold, fontSize: 12 },
 })

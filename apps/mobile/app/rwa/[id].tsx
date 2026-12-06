@@ -7,6 +7,7 @@ import { Stack, useLocalSearchParams } from 'expo-router'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { BellIcon, StarIcon } from '@/components/icons'
 import { MintCard } from '@/components/mint-card'
 import { RwaHeroCard } from '@/components/rwa-hero-card'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
@@ -15,7 +16,7 @@ import { StickyTradeDock } from '@/components/sticky-trade-dock'
 import { ToastBanner, type ToastMessage } from '@/components/toast-banner'
 import { TradeSheet, type SwapPreset, type TxStage } from '@/components/trade-sheet'
 import { VenueBreakdown } from '@/components/venue-breakdown'
-import { colors, radii } from '@/constants/theme'
+import { colors, fonts, radii } from '@/constants/theme'
 import { useNetwork } from '@/features/network/use-network'
 import {
   buildSwapTransaction,
@@ -222,17 +223,17 @@ export default function RwaDetailScreen() {
                 onPress={() => void handleTogglePin()}
                 accessibilityRole="button"
                 accessibilityLabel="Pin asset to home screen widget"
-                style={[styles.hdrBtn, isPinned && styles.hdrBtnMint]}
+                style={styles.hdrBtn}
               >
-                <Text style={[styles.hdrGlyph, isPinned && { color: colors.emerald }]}>★</Text>
+                <StarIcon size={19} color={isPinned ? colors.emerald : colors.textSecondary} filled={isPinned} />
               </Pressable>
               <Pressable
                 onPress={() => void handleSetAlert()}
                 accessibilityRole="button"
                 accessibilityLabel="Arm spread alert"
-                style={[styles.hdrBtn, hasAlert && styles.hdrBtnCyan]}
+                style={styles.hdrBtn}
               >
-                <Text style={[styles.hdrGlyph, hasAlert && { color: colors.cyan }]}>◈</Text>
+                <BellIcon size={19} color={hasAlert ? colors.emerald : colors.textSecondary} active={hasAlert} />
               </Pressable>
             </View>
           ),
@@ -385,32 +386,26 @@ export default function RwaDetailScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
-  headerIcons: { flexDirection: 'row', gap: 6 },
+  headerIcons: { flexDirection: 'row', gap: 4 },
   hdrBtn: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.hairline,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  hdrBtnMint: { backgroundColor: colors.emeraldBg, borderColor: colors.emeraldBorder },
-  hdrBtnCyan: { backgroundColor: colors.cyanBg, borderColor: colors.cyanBorder },
-  hdrGlyph: { color: colors.textSecondary, fontSize: 15, fontWeight: '800' },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, gap: 12 },
-  errText: { color: colors.crimson, fontSize: 13, textAlign: 'center' },
+  errText: { color: colors.crimson, fontFamily: fonts.sansMed, fontSize: 13, textAlign: 'center' },
   retryPill: {
-    backgroundColor: colors.emerald,
+    backgroundColor: colors.ctaBg,
     borderRadius: radii.pill,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
+    paddingHorizontal: 20,
+    paddingVertical: 11,
   },
-  retryText: { color: colors.emeraldInk, fontSize: 13, fontWeight: '800' },
-  scroll: { padding: 16, gap: 14, paddingBottom: 24 },
-  section: { gap: 8 },
-  sectionTitle: { color: colors.textSecondary, fontSize: 11, fontWeight: '800', letterSpacing: 0.7 },
+  retryText: { color: colors.ctaInk, fontFamily: fonts.sansBold, fontSize: 13 },
+  scroll: { paddingHorizontal: 18, paddingTop: 10, gap: 18, paddingBottom: 28 },
+  section: { gap: 10 },
+  sectionTitle: { color: colors.textSecondary, fontFamily: fonts.sansSemi, fontSize: 11, letterSpacing: 0.9 },
   emptyBox: { backgroundColor: colors.surface, borderRadius: radii.md, padding: 14 },
-  muted: { color: colors.textSecondary, fontSize: 12, lineHeight: 17 },
+  muted: { color: colors.textSecondary, fontFamily: fonts.sans, fontSize: 12, lineHeight: 17 },
 })

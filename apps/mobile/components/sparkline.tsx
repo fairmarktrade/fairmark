@@ -15,9 +15,10 @@ function buildSmoothCurveSvg(
   const max = Math.max(...prices)
   const span = max - min || 1
   const padX = 4
-  const padTop = 8
+  const padRight = 13
+  const padTop = 10
   const padBottom = 10
-  const plotW = width - padX * 2 - 6
+  const plotW = width - padX - padRight
   const plotH = height - padTop - padBottom
 
   const coords = prices.map((val, idx) => {
@@ -55,10 +56,12 @@ function buildSmoothCurveSvg(
 
 export function Sparkline({
   points,
+  width = 320,
   height = 56,
   accentColor,
 }: {
   points: { ts: number; price: number }[]
+  width?: number
   height?: number
   accentColor?: string
 }) {
@@ -66,9 +69,9 @@ export function Sparkline({
     if (!points || points.length < 2) return null
     const positive = points[points.length - 1].price >= points[0].price
     const stroke = accentColor ?? (positive ? colors.emerald : colors.crimson)
-    const svg = buildSmoothCurveSvg(points, 320, Math.max(44, height), stroke)
+    const svg = buildSmoothCurveSvg(points, Math.max(80, width), Math.max(44, height), stroke)
     return `data:image/svg+xml;base64,${Base64.encode(svg)}`
-  }, [points, height, accentColor])
+  }, [points, width, height, accentColor])
 
   if (!uri) return null
 

@@ -1,6 +1,6 @@
 import React from 'react'
 import { StyleSheet, Text, View } from 'react-native'
-import { colors, monoNum, radii } from '@/constants/theme'
+import { colors, fonts, monoNum, radii } from '@/constants/theme'
 import { formatBps, formatUsd, type RankedSolanaMint } from '@/lib/api'
 
 interface SpreadRulerProps {
@@ -112,8 +112,8 @@ export function SpreadRuler({ consensusMarkUsd, minVenueUsd, maxVenueUsd, solana
 const styles = StyleSheet.create({
   wrap: { gap: 8, paddingTop: 4 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  kicker: { color: colors.textMuted, fontSize: 10, fontWeight: '800', letterSpacing: 0.7 },
-  rangeLabel: { color: colors.textSecondary, fontSize: 11, fontWeight: '600' },
+  kicker: { color: colors.textMuted, fontFamily: fonts.sansSemi, fontSize: 10, letterSpacing: 0.8 },
+  rangeLabel: { color: colors.textSecondary, fontFamily: fonts.mono, fontSize: 11 },
   trackWrap: { height: 22, justifyContent: 'center', position: 'relative' },
   track: {
     height: 6,
@@ -150,5 +150,5 @@ const styles = StyleSheet.create({
   legendRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   swatch: { width: 7, height: 7, borderRadius: 4 },
-  legendText: { color: colors.textSecondary, fontSize: 11, fontWeight: '700' },
+  legendText: { color: colors.textSecondary, fontFamily: fonts.mono, fontSize: 11 },
 })

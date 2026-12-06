@@ -1,6 +1,6 @@
 import React from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { colors, monoNum, radii } from '@/constants/theme'
+import { colors, fonts, monoNum, radii } from '@/constants/theme'
 import { formatBps, formatSecuritySummary, formatUsd, type RankedSolanaMint, type SwapQuoteResponse } from '@/lib/api'
 
 interface TradeReceiptProps {
@@ -115,26 +115,26 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
   },
   swapHalf: { gap: 2 },
-  swapHalfLabel: { color: colors.textMuted, fontSize: 9, fontWeight: '800', letterSpacing: 0.6 },
-  swapHalfVal: { color: colors.text, fontSize: 15, fontWeight: '900' },
-  swapArrow: { color: colors.textMuted, fontSize: 16, fontWeight: '700' },
+  swapHalfLabel: { color: colors.textMuted, fontFamily: fonts.sansSemi, fontSize: 9, letterSpacing: 0.7 },
+  swapHalfVal: { color: colors.text, fontFamily: fonts.display, fontSize: 16 },
+  swapArrow: { color: colors.textMuted, fontSize: 15 },
   receiptBox: {
     backgroundColor: colors.surface,
     borderRadius: radii.md,
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.hairline,
     padding: 14,
-    gap: 9,
+    gap: 10,
   },
   line: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 10 },
-  lineKey: { color: colors.textSecondary, fontSize: 12, fontWeight: '600' },
-  lineVal: { color: colors.text, fontSize: 12, fontWeight: '800', flexShrink: 1, textAlign: 'right' },
+  lineKey: { color: colors.textSecondary, fontFamily: fonts.sans, fontSize: 12 },
+  lineVal: { color: colors.text, fontFamily: fonts.mono, fontSize: 12, flexShrink: 1, textAlign: 'right' },
   savingsLine: {
-    borderTopWidth: 1,
-    borderTopColor: colors.borderSubtle,
-    paddingTop: 9,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.hairline,
+    paddingTop: 10,
     marginTop: 2,
   },
-  savingsKey: { color: colors.emerald, fontSize: 12, fontWeight: '800' },
-  savingsVal: { color: colors.emerald, fontSize: 13, fontWeight: '900' },
+  savingsKey: { color: colors.emerald, fontFamily: fonts.sansSemi, fontSize: 12 },
+  savingsVal: { color: colors.emerald, fontFamily: fonts.monoBold, fontSize: 13 },
 })

@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
-import { colors, radii } from '@/constants/theme'
+import { colors, fonts, radii } from '@/constants/theme'
 
 export interface ToastMessage {
   id: number
@@ -59,6 +59,6 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     maxWidth: '100%',
   },
-  dot: { width: 7, height: 7, borderRadius: 4 },
-  text: { color: colors.text, fontSize: 13, fontWeight: '700' },
+  dot: { width: 6, height: 6, borderRadius: 3 },
+  text: { color: colors.text, fontFamily: fonts.sansSemi, fontSize: 12 },
 })
