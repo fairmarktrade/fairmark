@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { renderBentoShowcase } from "./landing-bento.js";
 import { LANDING_SCRIPT } from "./landing-script.js";
 import { LANDING_CSS } from "./landing-styles.js";
 import type { MarketSessionStatus } from "./session.js";
@@ -24,8 +25,8 @@ export function readPublicAsset(rawName: string): Response | null {
   });
 }
 
-const FM_MARK_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14l-2.2 4H9.4v3.4h7.2l-2 3.8H9.4V21H5V3z" fill="#FFFFFF"/><circle cx="17.8" cy="17.8" r="2.6" fill="#D4FF00"/></svg>`;
-const CG_MARK_SVG = `<svg width="18" height="18" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#FFE866"/><path d="M16 54c1-13 5-25 13-32 7-6 18-5 22 1 3 5 1 11-5 14-5 2-10 2-13 5-2 3-3 8-4 13z" fill="#4BCC00"/><path d="M29 22c-6 4-10 13-11 26l4 2c2-11 6-18 11-22 3-2 7-3 10-3-4-4-10-5-14-3z" fill="#35AF00"/><circle cx="37" cy="27" r="4.2" fill="#FFFFFF"/><circle cx="38.2" cy="26.6" r="2.1" fill="#0D1217"/></svg>`;
+const FM_MARK_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14l-2.2 4H9.4v3.4h7.2l-2 3.8H9.4V21H5V3z" fill="#FFFFFF"/><circle cx="17.8" cy="17.8" r="2.6" fill="#D4FF00"/></svg>`;
+const CG_MARK_SVG = `<svg width="17" height="17" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#FFE866"/><path d="M16 54c1-13 5-25 13-32 7-6 18-5 22 1 3 5 1 11-5 14-5 2-10 2-13 5-2 3-3 8-4 13z" fill="#4BCC00"/><path d="M29 22c-6 4-10 13-11 26l4 2c2-11 6-18 11-22 3-2 7-3 10-3-4-4-10-5-14-3z" fill="#35AF00"/><circle cx="37" cy="27" r="4.2" fill="#FFFFFF"/><circle cx="38.2" cy="26.6" r="2.1" fill="#0D1217"/></svg>`;
 
 function escapeHtml(raw: string): string {
   return raw
@@ -40,11 +41,15 @@ function renderShell(opts: {
   description: string;
   activePath: "/" | "/privacy" | "/terms";
   body: string;
-  topBar?: string;
+  session?: MarketSessionStatus;
   script?: string;
 }): string {
-  const navItem = (href: string, label: string, active: boolean, extraClass = "") =>
-    `<a href="${href}" class="${[active ? "active" : "", extraClass].filter(Boolean).join(" ")}">${label}</a>`;
+  const navItem = (href: string, label: string, active: boolean, extra = "") =>
+    `<a href="${href}" class="${[active ? "active" : "", extra].filter(Boolean).join(" ")}">${label}</a>`;
+  const isGap = opts.session && (opts.session.phase === "WEEKEND_GAP" || opts.session.phase === "DAILY_PAUSE");
+  const statusHtml = opts.session
+    ? `<span class="island-sep"></span><span class="island-status"><span class="pulse-dot${isGap ? " amber" : ""}"></span><span>${escapeHtml(opts.session.label.toUpperCase())}</span><span id="nav-clock" data-iso="${escapeHtml(opts.session.nextTransitionIso ?? "")}">${escapeHtml(opts.session.etTimeLabel)}</span></span>`
+    : "";
 
   return `<!doctype html>
 <html lang="en">
@@ -67,21 +72,25 @@ function renderShell(opts: {
   <style>${LANDING_CSS}</style>
 </head>
 <body>
-  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-atmo" aria-hidden="true"></div>
+  <div class="bg-grain" aria-hidden="true"></div>
   <div class="page">
-    ${opts.topBar ?? ""}
-    <header class="nav">
-      <div class="nav-inner">
+    <div class="island-wrap">
+      <header class="island-nav">
         <a class="brand" href="/">${FM_MARK_SVG}<span>FAIRMARK</span></a>
-        <nav class="nav-links">
-          ${navItem("/#live-terminal", "Live Spreads", false, "hide-sm")}
-          ${navItem("/health", "API Health", false, "hide-sm")}
+        ${statusHtml}
+        <span class="island-sep"></span>
+        <nav class="island-links">
+          ${navItem("/#live-bento", "Live Proof", false, "hide-sm")}
+          ${navItem("/health", "API", false, "hide-sm")}
           ${navItem("/privacy", "Privacy", opts.activePath === "/privacy")}
           ${navItem("/terms", "Terms", opts.activePath === "/terms")}
-          <a class="nav-cta" href="https://github.com/MaikersHQ/fairmark">GitHub ↗</a>
         </nav>
-      </div>
-    </header>
+        <a class="cta-pill white sm" href="https://github.com/MaikersHQ/fairmark/releases/tag/v1.0.0">
+          <span>APK</span><span class="cta-orb">↗</span>
+        </a>
+      </header>
+    </div>
     ${opts.body}
     <footer>
       <div class="foot-inner">
@@ -90,7 +99,7 @@ function renderShell(opts: {
           <a href="/health">/health</a>
           <a href="/privacy">Privacy Policy</a>
           <a href="/terms">Terms of Use</a>
-          <a href="https://github.com/MaikersHQ/fairmark">MaikersHQ / MIT</a>
+          <a href="https://github.com/MaikersHQ/fairmark">GitHub / Source</a>
         </div>
       </div>
     </footer>
@@ -104,118 +113,78 @@ export function renderLandingHtml(params: {
   coingeckoMode: string;
   session: MarketSessionStatus;
 }): string {
-  const isGap = params.session.phase === "WEEKEND_GAP" || params.session.phase === "DAILY_PAUSE";
   const modeText = params.coingeckoMode === "analyst_pro" ? "ANALYST PRO" : params.coingeckoMode.toUpperCase();
-  const topBar = `
-    <div class="tape">
-      <div class="tape-inner">
-        <span class="tape-session">
-          <span class="pulse-dot${isGap ? " amber" : ""}"></span>
-          <span>${escapeHtml(params.session.label.toUpperCase())}</span>
-          <span id="session-countdown" data-iso="${escapeHtml(params.session.nextTransitionIso ?? "")}" style="color:var(--secondary)">${escapeHtml(params.session.etTimeLabel)}</span>
-        </span>
-        <div id="tape-items" class="tape-items">
-          <span class="tape-item"><strong>NVDA</strong> loading live consensus…</span>
-          <span class="tape-item"><strong>GOLD</strong> loading…</span>
-          <span class="tape-item"><strong>TSLA</strong> loading…</span>
-        </div>
-      </div>
-    </div>`;
-
   const body = `
-    <main class="wrap">
+    <main>
       <section class="hero">
-        <div class="hero-grid">
-          <div>
-            <div class="partner-lockup">
-              <span class="cg-badge">${CG_MARK_SVG}<span>coingecko</span><span class="api-chip">API</span></span>
-              <span class="partner-x">×</span>
-              <span class="partner-tag">SOLANA SEEKER · ${escapeHtml(modeText)}</span>
-            </div>
-            <h1 class="hero-h1">See the <span class="accent">real price.</span></h1>
-            <p class="hero-sub">
-              One ticker on Solana can mean four competing SPL mints trading up to <strong>+2,740 bps</strong> apart.
-              FairMark reconciles 70+ global venues into an OI-weighted Global Consensus Mark, strips fake-OI traps, and routes 1-tap Seed Vault swaps.
-            </p>
-            <div class="cta-row">
-              <a class="btn btn-lime" href="https://github.com/MaikersHQ/fairmark/releases/tag/v1.0.0">Download Seeker APK (v1.0.0)</a>
-              <a class="btn btn-ghost" href="#live-terminal">Inspect Live Spreads ↓</a>
-            </div>
-            <div class="stat-strip">
-              <div><div class="stat-val">70+</div><div class="stat-lbl">Global venues / RWA</div></div>
-              <div><div class="stat-val">42 MB</div><div class="stat-lbl">arm64-v8a Seeker APK</div></div>
-              <div><div class="stat-val">0 Keys</div><div class="stat-lbl">Shipped in APK</div></div>
-            </div>
-          </div>
-
-          <div class="device-stage">
-            <div class="seeker-bezel">
-              <div class="seeker-screen">
-                <img id="seeker-img" src="/assets/seeker-home.png" alt="FairMark native app running on physical Solana Seeker" />
+        <div class="wrap">
+          <div class="hero-grid">
+            <div>
+              <div class="eyebrow">
+                ${CG_MARK_SVG}
+                <span style="color:var(--ink)">coingecko</span>
+                <span class="api-chip">API</span>
+                <span>· ${escapeHtml(modeText)}</span>
+              </div>
+              <h1 class="hero-h1">Stop overpaying for <span class="lime">Solana stocks.</span></h1>
+              <p class="hero-lead">
+                Same ticker. Four Solana mints. Up to <strong>$27 wasted per $100</strong> while Wall Street sleeps.
+                See the real global price—and the cheapest mint—before you tap swap on Seeker.
+              </p>
+              <div class="cta-row">
+                <a class="cta-pill lime" href="https://github.com/MaikersHQ/fairmark/releases/tag/v1.0.0">
+                  <span>Get Seeker APK (v1.0.0)</span><span class="cta-orb">↗</span>
+                </a>
+                <a class="cta-pill ghost" href="#live-bento">
+                  <span>Check live spreads</span><span class="cta-orb">↓</span>
+                </a>
+              </div>
+              <div id="hero-tape" class="hero-tape" aria-label="Live consensus spreads">
+                <span class="tape-chip"><strong>NVDA</strong> syncing live…</span>
+                <span class="tape-chip"><strong>GOLD</strong> syncing…</span>
+                <span class="tape-chip"><strong>TSLA</strong> syncing…</span>
               </div>
             </div>
-            <div class="screen-tabs" role="tablist" aria-label="Physical Seeker app screens">
-              <button type="button" class="screen-tab active" data-screen="/assets/seeker-home.png">Home</button>
-              <button type="button" class="screen-tab" data-screen="/assets/seeker-nvda-consensus.png">Consensus</button>
-              <button type="button" class="screen-tab" data-screen="/assets/seeker-nvda-execution.png">TradeSheet</button>
-              <button type="button" class="screen-tab" data-screen="/assets/seeker-nvda-traps.png">Traps</button>
-              <button type="button" class="screen-tab" data-screen="/assets/seeker-pass.png">Seeker Pass</button>
+
+            <div class="device-stage">
+              <div class="seeker-shell">
+                <div class="seeker-screen">
+                  <img id="seeker-img" src="/assets/seeker-home.png" alt="FairMark native app running on physical Solana Seeker" />
+                </div>
+              </div>
+              <div class="float-proof">
+                <span class="float-k">LIVE DISLOCATION · COINGECKO API</span>
+                <span id="float-proof-val" class="float-v">NVDA · Syncing spread…</span>
+              </div>
+              <div class="screen-pills" role="tablist" aria-label="Physical Seeker app screens">
+                <button type="button" class="screen-pill active" data-screen="/assets/seeker-home.png">Home</button>
+                <button type="button" class="screen-pill" data-screen="/assets/seeker-nvda-consensus.png">Consensus</button>
+                <button type="button" class="screen-pill" data-screen="/assets/seeker-nvda-execution.png">TradeSheet</button>
+                <button type="button" class="screen-pill" data-screen="/assets/seeker-nvda-traps.png">Traps</button>
+                <button type="button" class="screen-pill" data-screen="/assets/seeker-pass.png">Seeker Pass</button>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="live-terminal" class="section">
-        <div class="kicker">LIVE PRE-TRADE PROOF · COINGECKO API</div>
-        <h2 class="sec-h2">Live Solana RWA Spread Terminal</h2>
-        <p class="sec-lead">Querying our live Analyst Pro proxy right now. Compare Global Consensus Marks, ranked Solana SPL mints, dollar savings per $100, and excluded fake-OI venues.</p>
-        <div class="terminal">
-          <div class="term-head">
-            <div class="term-tabs">
-              <button type="button" class="term-tab active" data-rwa="nvidia">NVDA</button>
-              <button type="button" class="term-tab" data-rwa="gold">GOLD</button>
-              <button type="button" class="term-tab" data-rwa="tesla">TSLA</button>
-              <button type="button" class="term-tab" data-rwa="circle-internet-group">CRCL</button>
-              <button type="button" class="term-tab" data-rwa="spacex">SPACEX</button>
-            </div>
-            <div id="term-meta" class="term-meta">Connecting to /api/rwa/nvidia…</div>
-          </div>
-          <div class="term-body">
-            <div id="term-left"><div class="mint-sub">Loading live consensus…</div></div>
-            <div id="term-right"><div class="mint-sub">Loading ranked Solana mints…</div></div>
-          </div>
-        </div>
-      </section>
+      ${renderBentoShowcase()}
 
       <section class="section">
-        <div class="kicker">EXECUTION ARCHITECTURE</div>
-        <h2 class="sec-h2">Built natively for Solana Seeker.</h2>
-        <div class="bento">
-          <div class="bento-card wide">
-            <div class="bento-num">01 · CONSENSUS ENGINE</div>
-            <h3>OI-Weighted Trimmed Median + Fake-OI Filter</h3>
-            <p>Aggregates perpetual venues per RWA, recomputes basis directly from <code>(mark - index) / index</code>, and strips wash venues reporting tens of millions in volume on thin open interest.</p>
-          </div>
-          <div class="bento-card narrow">
-            <div class="bento-num">02 · OVERPAY GUARDRAIL</div>
-            <h3>Stop Paying +2,740 bps by Mistake</h3>
-            <p>Flags colliding issuer tickers, 1g vs 1oz Gold unit mismatches, GT security risks, and triggers a 1-tap switch to the #1 liquid Solana mint.</p>
-          </div>
-          <div class="bento-card narrow">
-            <div class="bento-num">03 · SEEKER HARDWARE OS</div>
-            <h3>Seed Vault, Widget, Share Sheet &amp; Staked SKR</h3>
-            <p>Official Seeker Connect MWA signing, native Home-Screen Widget, Android Share Sheet resolver, Token-2022 SGT Pass, and Anchor PDA decoding for staked + unstaking SKR.</p>
-          </div>
-          <div class="bento-card wide">
-            <div class="bento-num">04 · ISOLATED COINGECKO PROXY</div>
-            <h3>Zero API Keys in APK · Live JSON Endpoints</h3>
-            <p>Every mobile call routes through this non-root Node 22 proxy behind Cloudflare Edge TLS with TTL + stale-while-revalidate caching.</p>
-            <div class="ep-list">
-              <a class="ep-link" href="/health">GET /health</a>
-              <a class="ep-link" href="/api/markets">GET /api/markets</a>
-              <a class="ep-link" href="/api/widget/summary">GET /api/widget/summary</a>
-              <a class="ep-link" href="/api/rwa/nvidia">GET /api/rwa/nvidia</a>
-              <a class="ep-link" href="/api/resolve?text=NVDAx">GET /api/resolve</a>
+        <div class="wrap">
+          <div class="bezel reveal">
+            <div class="bezel-core closing-core">
+              <div class="eyebrow" style="margin:0">42 MB · ARM64-V8A · SOLANA SEEKER</div>
+              <h2>One tap before every swap.</h2>
+              <p class="sec-sub">Install FairMark v1.0.0 on your Seeker—or audit the live source-available proxy.</p>
+              <div class="cta-row" style="margin-top:8px;justify-content:center">
+                <a class="cta-pill lime" href="https://github.com/MaikersHQ/fairmark/releases/tag/v1.0.0">
+                  <span>Download Seeker APK</span><span class="cta-orb">↗</span>
+                </a>
+                <a class="cta-pill ghost" href="https://github.com/MaikersHQ/fairmark">
+                  <span>Inspect GitHub Repo</span><span class="cta-orb">↗</span>
+                </a>
+              </div>
             </div>
           </div>
         </div>
@@ -223,11 +192,11 @@ export function renderLandingHtml(params: {
     </main>`;
 
   return renderShell({
-    title: "FairMark — Pre-Trade Execution Intelligence for Solana Seeker",
+    title: "FairMark — Stop Overpaying for Solana Stocks",
     description:
-      "Compare competing Solana tokenized stock mints against 70+ global venues and swap in 1 tap via Seeker Seed Vault. Data by Coingecko API.",
+      "Same ticker, four Solana mints, up to $27 wasted per $100 off-hours. Compare against 70+ global venues and swap via Seeker Seed Vault. Data by Coingecko API.",
     activePath: "/",
-    topBar,
+    session: params.session,
     body,
     script: LANDING_SCRIPT,
   });
@@ -236,12 +205,14 @@ export function renderLandingHtml(params: {
 export function renderPrivacyHtml(): string {
   const body = `
     <main class="wrap-narrow legal-wrap">
-      <div class="kicker">LEGAL · COM.FAIRMARK.SEEKER</div>
+      <div class="eyebrow">LEGAL · COM.FAIRMARK.SEEKER</div>
       <h1>Privacy Policy</h1>
       <p><strong>Last updated:</strong> December 6, 2026 · <strong>Publisher:</strong> MaikersHQ (<code>com.fairmark.seeker</code>)</p>
-      <div class="legal-card">
-        <h2 style="margin-top:0">1. Non-Custodial Architecture</h2>
-        <p style="margin-bottom:0">FairMark never creates, requests, transmits, or stores private keys, seed phrases, or Seed Vault credentials. All transaction signing occurs exclusively inside your Seeker Seed Vault or Mobile Wallet Adapter (MWA) wallet app after explicit approval.</p>
+      <div class="bezel" style="margin:22px 0">
+        <div class="bezel-core" style="padding:22px 24px">
+          <h2 style="margin-top:0">1. Non-Custodial Architecture</h2>
+          <p style="margin-bottom:0">FairMark never creates, requests, transmits, or stores private keys, seed phrases, or Seed Vault credentials. All transaction signing occurs exclusively inside your Seeker Seed Vault or Mobile Wallet Adapter (MWA) wallet app after explicit approval.</p>
+        </div>
       </div>
       <h2>2. Information We Do Not Collect</h2>
       <ul>
@@ -272,12 +243,14 @@ export function renderPrivacyHtml(): string {
 export function renderTermsHtml(): string {
   const body = `
     <main class="wrap-narrow legal-wrap">
-      <div class="kicker">LEGAL · COM.FAIRMARK.SEEKER</div>
+      <div class="eyebrow">LEGAL · COM.FAIRMARK.SEEKER</div>
       <h1>Terms of Use</h1>
       <p><strong>Last updated:</strong> December 6, 2026 · <strong>Publisher:</strong> MaikersHQ (<code>com.fairmark.seeker</code>)</p>
-      <div class="legal-card">
-        <h2 style="margin-top:0">1. Informational Tool — Not Financial Advice</h2>
-        <p style="margin-bottom:0">FairMark provides real-time tokenized RWA market reconciliation and pre-trade spread analysis. Nothing in FairMark constitutes financial, investment, legal, or tax advice or an offer to buy or sell any asset.</p>
+      <div class="bezel" style="margin:22px 0">
+        <div class="bezel-core" style="padding:22px 24px">
+          <h2 style="margin-top:0">1. Informational Tool — Not Financial Advice</h2>
+          <p style="margin-bottom:0">FairMark provides real-time tokenized RWA market reconciliation and pre-trade spread analysis. Nothing in FairMark constitutes financial, investment, legal, or tax advice or an offer to buy or sell any asset.</p>
+        </div>
       </div>
       <h2>2. Data Attribution &amp; Computed Metrics</h2>
       <p>Underlying market prices, derivatives open interest, on-chain liquidity, token security attributes, and wallet balances are sourced from <strong>CoinGecko API</strong> (<code>Data by Coingecko API</code>) and public Solana RPC nodes. Global Consensus Marks, Solana Mint Rankings, Basis Recomputations, Fake-OI Trap Exclusions, Savings Estimates, and Risk Labels are computed by FairMark and may be delayed or incomplete during network disruptions.</p>

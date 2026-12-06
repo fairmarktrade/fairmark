@@ -7,7 +7,7 @@ import {
 } from "./public-pages.js";
 
 describe("public HTML pages", () => {
-  it("renders Carbon Monolith landing with live terminal, Seeker bezel, OG tags, and CoinGecko attribution", () => {
+  it("renders Pitch-Master Carbon Monolith landing with Fluid Island nav, Double-Bezel Bento, and CoinGecko attribution", () => {
     const html = renderLandingHtml({
       coingeckoMode: "analyst_pro",
       session: {
@@ -22,11 +22,13 @@ describe("public HTML pages", () => {
       },
     });
     expect(html).toContain("FAIRMARK");
+    expect(html).toContain("Stop overpaying");
     expect(html).toContain("ANALYST PRO");
     expect(html).toContain("WEEKEND GAP");
     expect(html).toContain("Data by Coingecko API");
     expect(html).toContain("og-github-1280x640.png");
-    expect(html).toContain('id="live-terminal"');
+    expect(html).toContain('id="live-bento"');
+    expect(html).toContain('id="guard-toggle"');
     expect(html).toContain("/assets/seeker-home.png");
     expect(html).toContain('href="/privacy"');
     expect(html).toContain('href="/terms"');
