@@ -1,4 +1,4 @@
-import { getPrimarySkrDomain } from "@solana-mobile/skr-domain";
+import { getPrimarySkrDomain, getSkrDomains } from "@solana-mobile/skr-domain";
 import { address, createSolanaRpc } from "@solana/kit";
 import { fetchStakedSkrBalance, roundSkrUi } from "./skr-staking.js";
 
@@ -259,18 +259,22 @@ async function fetchSgtMints(walletAddress: string): Promise<string[]> {
 export async function lookupSeekerIdentity(walletAddress: string): Promise<SeekerIdentityResult> {
   const rpc = createSolanaRpc(MAINNET_RPC);
 
+  const ownerAddr = address(walletAddress);
   const [skrDomain, sgtMints, skrLiquidBalance, staked] = await Promise.all([
     Promise.race([
-      getPrimarySkrDomain(rpc, address(walletAddress))
-        .then((primary) =>
-          primary
-            ? typeof primary === "string"
-              ? primary
-              : (primary as { domain?: string }).domain ?? null
-            : null
-        )
-        .catch(() => null),
-      new Promise<null>((resolve) => setTimeout(() => resolve(null), 3_500)),
+      (async (): Promise<string | null> => {
+        const primary = await getPrimarySkrDomain(rpc, ownerAddr).catch(() => null);
+        const primaryName = primary
+          ? typeof primary === "string"
+            ? primary
+            : ((primary as { domain?: string }).domain ?? null)
+          : null;
+        if (primaryName) return primaryName;
+        const domains = await getSkrDomains(rpc, ownerAddr).catch(() => []);
+        const first = Array.isArray(domains) ? domains[0] : null;
+        return typeof first === "string" && first.length > 0 ? first : null;
+      })(),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 4_500)),
     ]),
     fetchSgtMints(walletAddress),
     fetchLiquidSkrBalance(walletAddress),
