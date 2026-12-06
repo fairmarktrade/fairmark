@@ -1,24 +1,27 @@
-# FairMark Logo Rationale
+# FairMark Logo & Identity Rationale — Carbon Monolith
 
 ## Brand Job
-Anchor FairMark as a **Swiss Quant Instrument** for tokenized stocks on Solana Seeker: clinical pre-trade execution truth ("See the real price.") rather than another noisy crypto trading app or speculative AI advisor.
+Anchor FairMark as a **Carbon Monolith** pre-trade execution terminal for tokenized stocks on Solana Seeker (*"See the real price."*): Swiss institutional clarity fused with modern fintech restraint (Trade Republic × Linear) — sharp enough for pro Solana traders, effortless enough for mobile-first users.
 
 ## Visual Idea
-**The Calibrated F-Mark:** A single architectural `F` frame with a 45-degree top-left mechanical chamfer and beveled upper spread arm, separated by a razor-clean negative-space calibration notch from a Signal Emerald (`#00E599`) consensus bar, grounded by a quiet lower datum anchor. It compresses the product's exact action—isolating the real consensus mark from noisy venue dispersion—into three geometric shapes that remain legible at 16 px.
+**The Calibrated F-Mark (`F.`):** A bold geometric `F` monogram with 45-degree chamfered horizontal arms paired with a circular **Acid Volt (`#D4FF00`)** equilibrium dot aligned flush to the stem's baseline and upper arm's outer edge. Two atomic forms compress the product's core action — isolating the single verified consensus price from fragmented multi-venue noise — with crisp legibility from 16 px favicons to Seeker launcher icons.
 
 ## System
-- **Primary (`fairmark-primary.svg`):** Obsidian (`#05070A`) frame + Signal Emerald (`#00E599`) calibration bar for Swiss Alabaster (`#F4F3EF`) print, docs, and light decks.
-- **Inverse (`fairmark-inverse.svg`):** Platinum White (`#F4F7FA`) frame + Signal Emerald (`#00E599`) calibration bar for Obsidian dark mobile UI, X graphics, and Seeker splash surfaces.
-- **Mono (`fairmark-mono.svg`):** Pure `currentColor` mark for laser-etched hardware cards, single-ink print, and Android themed monochrome launcher icons.
-- **Small (`fairmark-small.svg`):** Thickened strokes and widened negative-space gap (22 units on 256 viewBox) with lower datum removed so the calibration notch stays crisp at 16 px and 24 px.
-- **Animated (`fairmark-animated.svg`):** 1.2 s CSS-only lock-in reveal where the frame settles and the emerald bar calibrates onto the axis; disables animation cleanly under `prefers-reduced-motion: reduce`.
+- **Primary (`fairmark-primary.svg`):** Pure Black (`#000000`) frame + Acid Volt (`#D4FF00`) equilibrium dot on Stark White (`#FFFFFF`) for light editorial decks and print.
+- **Inverse (`fairmark-inverse.svg`):** Stark White (`#FFFFFF`) frame + Acid Volt (`#D4FF00`) equilibrium dot on True OLED Black (`#000000`) for Seeker mobile UI, social cards, and splash screens.
+- **Mono (`fairmark-mono.svg`):** Pure `currentColor` mark for debossed carbon hardware cards, single-ink print, and Android themed monochrome launcher icons.
+- **Small (`fairmark-small.svg`):** Optical small-size mark with thickened stem and enlarged Acid Volt dot (`r=30` on `256` viewBox) for 16 px–64 px favicons and header chrome.
+- **Animated (`fairmark-animated.svg`):** CSS-only lock-in reveal where the geometric `F` settles and the Acid Volt dot snaps onto the equilibrium datum; honors `prefers-reduced-motion: reduce`.
 
-## Why This Should Work
-- **Distinctive silhouette:** 45-degree chamfered stem + floating emerald middle bar creates an immediately ownable shape that survives monochrome and small-size rendering.
-- **Category fit:** Reads like a precision financial instrument (Bloomberg × Teenage Engineering × Hyperliquid), differentiating sharply from rounded consumer wallet blobs and circular memecoin tokens on the Seeker home screen.
-- **Motion meaning:** The calibration lock-in expresses FairMark's exact functional promise (snapping noisy venues to one consensus mark).
+## Palette & Typography
+- **Void:** `#000000` (true OLED zero-power black canvas)
+- **Carbon:** `#141417` (elevated hero cards, sheets, Seeker Pass)
+- **Stark Ink / Primary CTA:** `#FFFFFF` (`#000000` text on primary buttons)
+- **Acid Volt:** `#D4FF00` (surgical signal for `#1 BEST MINT`, live savings pills, active sparkline curve)
+- **Session Amber:** `#FF9F0A` (Weekend Gap / Daily Pause & authority notices)
+- **Trap Crimson:** `#FF3B30` (thin/overpriced mints, fake-OI traps, negative deltas)
+- **Fonts:** `Space Grotesk` (display/prices), `Plus Jakarta Sans` (interface), `JetBrains Mono` (bps, addresses, tabular telemetry).
 
-## Risks
-- **Trademark:** Not legally cleared; run a formal trademark search in software/fintech classes (Class 9 / Class 36 / Class 42) prior to commercial App Store / Solana dApp Store incorporation.
-- **Recognition:** Replaces the initial prototype circular reticle icon; syncing the Calibrated F-Mark across Android adaptive mipmaps, OG banner, and brand deck immediately prevents split brand equity.
-- **Usage:** Never enclose the mark inside busy thin rings, stretch its 45-degree bevels, or pair Signal Emerald with low-contrast mid-gray backgrounds.
+## Usage & Risks
+- **Trademark:** Not legally cleared; run a formal trademark search in software/fintech classes (Class 9 / Class 36 / Class 42) prior to commercial incorporation.
+- **Discipline:** Never wrap the mark in busy outer rings, apply neon drop shadows/glows, or use Acid Volt as a full-screen background fill.

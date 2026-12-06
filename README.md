@@ -132,10 +132,10 @@ cd android
 
 ## Screenshots (Physical Solana Seeker)
 
-Captured live on a physical Solana Seeker device (`com.fairmark.seeker`, standalone release APK):
+Captured live on a physical Solana Seeker device (`com.fairmark.seeker`, Carbon Monolith standalone release APK):
 
-| Markets (Obsidian v2) | Consensus Spread Ruler & Ranked Mints | Fake-OI Traps Excluded | Seeker Hardware Pass |
-| :---: | :---: | :---: | :---: |
-| ![FairMark Markets on Seeker](./docs/screenshots/seeker-markets.png) | ![NVDA Consensus Spread Ruler and Ranked Mints](./docs/screenshots/seeker-nvda-consensus.png) | ![Fake-OI Traps Excluded](./docs/screenshots/seeker-nvda-execution.png) | ![Solana Seeker Hardware Pass](./docs/screenshots/seeker-pass.png) |
+| Home Cockpit | NVDA Consensus & Ranked Mints | TradeSheet Execution | Fake-OI Traps Excluded | Seeker Hardware Pass |
+| :---: | :---: | :---: | :---: | :---: |
+| ![FairMark Home Cockpit on Seeker](./docs/screenshots/seeker-home.png) | ![NVDA Consensus Spread Ruler and Ranked Mints](./docs/screenshots/seeker-nvda-consensus.png) | ![NVDAX Live Jupiter Execution Sheet](./docs/screenshots/seeker-nvda-execution.png) | ![Fake-OI Traps Excluded](./docs/screenshots/seeker-nvda-traps.png) | ![Solana Seeker Hardware Pass](./docs/screenshots/seeker-pass.png) |
 
 *(Record and link a <=3-minute physical Seeker walkthrough video showing Seed Vault signing and Home-Screen Widget before final Superteam submission.)*
