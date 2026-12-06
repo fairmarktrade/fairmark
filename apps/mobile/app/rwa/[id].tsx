@@ -5,9 +5,9 @@ import { useQuery } from '@tanstack/react-query'
 import * as Haptics from 'expo-haptics'
 import { Stack, useLocalSearchParams } from 'expo-router'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Pressable, RefreshControl, ScrollView, Share, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { BellIcon, StarIcon } from '@/components/icons'
+import { BellIcon, ShareIcon, StarIcon } from '@/components/icons'
 import { MintCard } from '@/components/mint-card'
 import { RwaHeroCard } from '@/components/rwa-hero-card'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
@@ -27,6 +27,7 @@ import {
   USDC_MINT,
   type RankedSolanaMint,
 } from '@/lib/api'
+import { buildShareProofText } from '@/lib/share-proof'
 import { getAlertRules, getPinnedRwas, saveAlertRule, saveAttestation, togglePinnedRwa } from '@/lib/storage'
 
 const SWAP_PRESETS: SwapPreset[] = [
@@ -121,6 +122,14 @@ export default function RwaDetailScreen() {
     })
     setHasAlert(true)
     showToast(`Alert armed: ${data.symbol} ≤ +25 bps`, 'info')
+  }
+
+  const handleShareProof = async () => {
+    if (!data) return
+    await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {})
+    await Share.share({ message: buildShareProofText({ data, activeMint, savingsPer100: bestSavingsPer100 }) }).catch(
+      () => {},
+    )
   }
 
   const handleToggleCluster = () => {
@@ -219,6 +228,14 @@ export default function RwaDetailScreen() {
           title: data ? `${data.symbol} · FairMark` : 'FairMark Route',
           headerRight: () => (
             <View style={styles.headerIcons}>
+              <Pressable
+                onPress={() => void handleShareProof()}
+                accessibilityRole="button"
+                accessibilityLabel="Share live spread proof"
+                style={styles.hdrBtn}
+              >
+                <ShareIcon size={18} color={colors.textSecondary} />
+              </Pressable>
               <Pressable
                 onPress={() => void handleTogglePin()}
                 accessibilityRole="button"
@@ -387,21 +404,10 @@ export default function RwaDetailScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   headerIcons: { flexDirection: 'row', gap: 4 },
-  hdrBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  hdrBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24, gap: 12 },
   errText: { color: colors.crimson, fontFamily: fonts.sansMed, fontSize: 13, textAlign: 'center' },
-  retryPill: {
-    backgroundColor: colors.ctaBg,
-    borderRadius: radii.pill,
-    paddingHorizontal: 20,
-    paddingVertical: 11,
-  },
+  retryPill: { backgroundColor: colors.ctaBg, borderRadius: radii.pill, paddingHorizontal: 20, paddingVertical: 11 },
   retryText: { color: colors.ctaInk, fontFamily: fonts.sansBold, fontSize: 13 },
   scroll: { paddingHorizontal: 18, paddingTop: 10, gap: 18, paddingBottom: 28 },
   section: { gap: 10 },

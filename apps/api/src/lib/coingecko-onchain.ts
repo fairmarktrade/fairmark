@@ -303,7 +303,7 @@ export async function fetchSolanaWalletPnl(
   try {
     const raw = await requester<unknown>(
       `/onchain/wallets/${encodeURIComponent(walletAddress)}/pnl?networks=solana`,
-      60_000
+      180_000
     );
     return parseSolanaWalletPnl(raw);
   } catch {

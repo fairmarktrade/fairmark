@@ -403,13 +403,9 @@ serve({ fetch: app.fetch, port, hostname: "0.0.0.0" }, (info) => {
   console.log(
     `[fairmark-api] listening on http://0.0.0.0:${info.port} (coingecko=${cg.getMode()})`
   );
-  // Warm featured Home cockpit RWAs non-blockingly so first mobile paint is instant
-  const warm = () => {
-    void Promise.allSettled([
-      cg.getRwaMarkets(80, 1),
-      ...FEATURED_WIDGET_IDS.map((id) => buildRwaReconciliation(id)),
-    ]);
-  };
-  warm();
-  setInterval(warm, 50_000).unref();
+  // Warm featured Home cockpit RWAs once on startup; refresh lazily via TTL cache to preserve CoinGecko Analyst quota
+  void Promise.allSettled([
+    cg.getRwaMarkets(80, 1),
+    ...FEATURED_WIDGET_IDS.map((id) => buildRwaReconciliation(id)),
+  ]);
 });

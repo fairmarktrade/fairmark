@@ -131,7 +131,7 @@ export class CoinGeckoClient {
   async getRwaMarkets(perPage = 60, page = 1): Promise<RwaMarketSummary[]> {
     return this.request<RwaMarketSummary[]>(
       `/rwas/markets?per_page=${perPage}&page=${page}`,
-      25_000
+      90_000
     );
   }
 
@@ -143,7 +143,7 @@ export class CoinGeckoClient {
     const safeId = encodeURIComponent(id.trim().toLowerCase());
     return this.request<RwaDetailResponse>(
       `/rwas/${safeId}?tokens=true&tokenized_market_data=true&perps_market_data=true`,
-      45_000
+      180_000
     );
   }
 
@@ -151,7 +151,7 @@ export class CoinGeckoClient {
     const safeId = encodeURIComponent(rwaId.trim().toLowerCase());
     return this.request<RawDerivativeRow[]>(
       `/derivatives?rwa_ids=${safeId}&contract_type=perpetual&order=open_interest_desc`,
-      15_000
+      45_000
     );
   }
 
@@ -161,7 +161,7 @@ export class CoinGeckoClient {
       const data = await this.request<{
         tokenized_prices?: Array<[number, number]>;
         prices?: Array<[number, number]>;
-      }>(`/rwas/${safeId}/market_chart?days=${days}`, 180_000);
+      }>(`/rwas/${safeId}/market_chart?days=${days}`, 600_000);
       const raw = data.tokenized_prices ?? data.prices ?? [];
       const step = Math.max(1, Math.floor(raw.length / 32));
       return raw.filter((_, i) => i % step === 0 || i === raw.length - 1);
@@ -194,7 +194,7 @@ export class CoinGeckoClient {
         }>
       >(
         `/coins/markets?vs_currency=usd&ids=${encodeURIComponent(unique.join(","))}`,
-        45_000
+        180_000
       );
       const map: Record<
         string,
@@ -249,7 +249,7 @@ export class CoinGeckoClient {
         };
       }>(
         `/onchain/simple/networks/solana/token_price/${encodeURIComponent(joined)}?include_24hr_vol=true&include_24hr_price_change=true&include_total_reserve_in_usd=true`,
-        15_000
+        45_000
       );
       const attrs = resp.data?.attributes;
       for (const mint of unique) {
@@ -293,7 +293,7 @@ export class CoinGeckoClient {
                 base_token?: { data?: { id?: string } };
               };
             }>;
-          }>(`/onchain/networks/solana/tokens/${encodeURIComponent(mint)}/pools?page=1`, 45_000);
+          }>(`/onchain/networks/solana/tokens/${encodeURIComponent(mint)}/pools?page=1`, 300_000);
 
           const topPool = resp.data?.[0];
           if (!topPool?.attributes) return;
@@ -383,7 +383,7 @@ export class CoinGeckoClient {
       const [resp, pnl] = await Promise.all([
         this.request<Record<string, unknown>>(
           `/onchain/wallets/${encodeURIComponent(address)}/balances?networks=solana`,
-          30_000
+          60_000
         ),
         fetchSolanaWalletPnl(req, address),
       ]);

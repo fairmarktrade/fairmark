@@ -113,3 +113,12 @@ export function BellIcon({
   </svg>`
   return <SvgIcon svg={svg} size={size} />
 }
+
+export function ShareIcon({ size = 18, color = '#8E929B' }: { size?: number; color?: string }) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" width="${size}" height="${size}">
+    <path d="M12 3v12"/>
+    <polyline points="7.5 7.5 12 3 16.5 7.5"/>
+    <path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>
+  </svg>`
+  return <SvgIcon svg={svg} size={size} />
+}
