@@ -23,6 +23,7 @@ Ready-to-upload assets and copy for the [Solana Mobile Publisher Portal](https:/
 - **Publisher Email:** `code@chainsona.dev`
 - **App Name:** `FairMark`
 - **Android Package:** `com.fairmark.seeker`
+- **On-Chain Release NFT (`v1.0.0`):** [`3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7`](https://solscan.io/token/3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7) (Mainnet submitted)
 - **Website:** `https://fairmark.chainsona.dev`
 - **Privacy Policy URL:** `https://fairmark.chainsona.dev/privacy` (`HTTP 200`)
 - **Terms / License / Copyright URL:** `https://fairmark.chainsona.dev/terms` (`HTTP 200`)

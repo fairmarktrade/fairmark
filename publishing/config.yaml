@@ -23,7 +23,7 @@ app:
       uri: ./assets/icon-512.png
 
 release:
-  address: "" # Populated automatically on first `dapp-store create release`
+  address: "3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7" # Minted Solana dApp Store Release NFT (FairMark v1.0.0)
   media:
     - purpose: icon
       uri: ./assets/icon-512.png

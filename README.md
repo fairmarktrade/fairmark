@@ -9,6 +9,7 @@
 > **Find the real, cheapest, deepest Solana mint across 34 RWA issuers and 70+ global derivative venues. Swap in one tap via Seeker Seed Vault.**
 
 - **Installable Seeker APK (`v1.0.0`, `42.7 MB`, `arm64-v8a`, production-signed):** [Download `fairmark-v1.0.0-seeker.apk` (GitHub Release)](https://github.com/chainsona/fairmark/releases/tag/v1.0.0)
+- **Solana dApp Store Release NFT (Mainnet `v1.0.0` submitted):** [`3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7`](https://solscan.io/token/3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7)
 - **Live Hosted Proxy & Web Spread Terminal:** [https://fairmark.chainsona.dev](https://fairmark.chainsona.dev) ([`/health`](https://fairmark.chainsona.dev/health) · [Privacy Policy](https://fairmark.chainsona.dev/privacy) · [Terms of Use](https://fairmark.chainsona.dev/terms))
 
 Built for **Long Tail: Seeker Mobile Apps with Coingecko Data** (Solana Mobile x CoinGecko API x Superteam Earn).
@@ -66,7 +67,7 @@ All CoinGecko calls run exclusively through `apps/api` (Hono proxy backend with 
   - `ACTION_SEND` and `ACTION_PROCESS_TEXT` intent filters forwarding shared text or raw SPL mints to `fairmark://resolve`.
   - Live armed Spread Alerts with tactile haptic + toast notification triggers when a `#1` mint drops within threshold, plus 1-tap native Android `Share Proof` (`Share.share`) with live spread, savings, and CoinGecko attribution.
   - Single native Android 12+ splash screen (`windowSplashScreenAnimatedIcon` + `windowSplashScreenBrandingImage` with `coingecko API` lockup).
-  - Ready for Solana dApp Store submission: production release-signed `arm64-v8a` R8 APK, live `/privacy` & `/terms`, and [`publishing/config.yaml`](./publishing/config.yaml).
+  - Submitted to the Solana Mobile dApp Store (`v1.0.0` production release-signed `arm64-v8a` R8 APK, live `/privacy` & `/terms`, [`publishing/config.yaml`](./publishing/config.yaml), on-chain Release NFT [`3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7`](https://solscan.io/token/3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7)).
 
 ---
 
