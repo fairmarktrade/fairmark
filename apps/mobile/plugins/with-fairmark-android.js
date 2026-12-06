@@ -272,6 +272,35 @@ function withFairMarkAndroid(config) {
           fs.writeFileSync(proguardPath, `${cur.trimEnd()}\n${keepRule}\n`)
         }
       }
+
+      // Wire native Android 12+ bottom CoinGecko branding image so there is one unified OS splash screen
+      const brandingSrc = path.join(mod.modRequest.projectRoot, 'assets/images/splash-branding.png')
+      if (fs.existsSync(brandingSrc)) {
+        for (const bucket of [
+          'drawable-mdpi',
+          'drawable-hdpi',
+          'drawable-xhdpi',
+          'drawable-xxhdpi',
+          'drawable-xxxhdpi',
+        ]) {
+          const dir = path.join(root, 'app/src/main/res', bucket)
+          fs.mkdirSync(dir, { recursive: true })
+          fs.copyFileSync(brandingSrc, path.join(dir, 'splashscreen_branding.png'))
+        }
+        const stylesPath = path.join(root, 'app/src/main/res/values/styles.xml')
+        if (fs.existsSync(stylesPath)) {
+          const stylesXml = fs.readFileSync(stylesPath, 'utf8')
+          if (!stylesXml.includes('windowSplashScreenBrandingImage')) {
+            fs.writeFileSync(
+              stylesPath,
+              stylesXml.replace(
+                '<item name="windowSplashScreenAnimatedIcon">@drawable/splashscreen_logo</item>',
+                '<item name="windowSplashScreenAnimatedIcon">@drawable/splashscreen_logo</item>\n    <item name="android:windowSplashScreenBrandingImage" tools:targetApi="s">@drawable/splashscreen_branding</item>',
+              ),
+            )
+          }
+        }
+      }
       return mod
     },
   ])

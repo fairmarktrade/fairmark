@@ -5,10 +5,10 @@ import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
 import 'react-native-reanimated'
 import { AppProviders } from '@/components/app-providers'
-import { LaunchSplash } from '@/components/launch-splash'
 import { colors, fonts } from '@/constants/theme'
 
 void SplashScreen.preventAutoHideAsync().catch(() => {})
+SplashScreen.setOptions({ duration: 320, fade: true })
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -23,9 +23,11 @@ export default function RootLayout() {
   })
 
   useEffect(() => {
-    if (fontsLoaded || fontError) {
+    if (!fontsLoaded && !fontError) return
+    const timer = setTimeout(() => {
       void SplashScreen.hideAsync().catch(() => {})
-    }
+    }, 550)
+    return () => clearTimeout(timer)
   }, [fontsLoaded, fontError])
 
   if (!fontsLoaded && !fontError) return null
@@ -57,7 +59,6 @@ export default function RootLayout() {
           }}
         />
       </Stack>
-      <LaunchSplash />
       <StatusBar style="light" />
     </AppProviders>
   )
