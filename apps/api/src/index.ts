@@ -6,7 +6,7 @@ import { cors } from "hono/cors";
 import { z } from "zod";
 import { CoinGeckoClient } from "./lib/coingecko.js";
 import { reconcileRwaMarket } from "./lib/consensus.js";
-import { renderLandingHtml, renderPrivacyHtml, renderTermsHtml } from "./lib/public-pages.js";
+import { readPublicAsset, renderLandingHtml, renderPrivacyHtml, renderTermsHtml } from "./lib/public-pages.js";
 import { resolveSharedTextToRwa } from "./lib/resolver.js";
 import { getMarketSessionStatus } from "./lib/session.js";
 import {
@@ -41,6 +41,7 @@ const COMPUTED_DISCLAIMER =
 app.get("/", (c) => c.html(renderLandingHtml({ coingeckoMode: cg.getMode(), session: getMarketSessionStatus() })));
 app.get("/privacy", (c) => c.html(renderPrivacyHtml()));
 app.get("/terms", (c) => c.html(renderTermsHtml()));
+app.get("/assets/:file", (c) => readPublicAsset(c.req.param("file")) ?? c.notFound());
 
 app.get("/health", (c) =>
   c.json({
