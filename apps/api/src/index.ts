@@ -6,15 +6,12 @@ import { cors } from "hono/cors";
 import { z } from "zod";
 import { CoinGeckoClient } from "./lib/coingecko.js";
 import { reconcileRwaMarket } from "./lib/consensus.js";
+import { renderLandingHtml, renderPrivacyHtml, renderTermsHtml } from "./lib/public-pages.js";
 import { resolveSharedTextToRwa } from "./lib/resolver.js";
 import { getMarketSessionStatus } from "./lib/session.js";
 import {
-  buildJupiterSwapTx,
-  fetchJupiterQuote,
-  lookupSeekerIdentity,
-  SKR_MINT,
-  SOL_MINT,
-  USDC_MINT,
+  buildJupiterSwapTx, fetchJupiterQuote, lookupSeekerIdentity,
+  SKR_MINT, SOL_MINT, USDC_MINT,
 } from "./lib/solana.js";
 import { attachStakedSkrToBalances } from "./lib/wallet-balances.js";
 
@@ -41,8 +38,12 @@ const FEATURED_WIDGET_IDS = ["nvidia", "gold", "tesla", "circle-internet-group",
 const COMPUTED_DISCLAIMER =
   "Consensus marks, mint rankings, and risk labels are computed by FairMark from Coingecko API data.";
 
-app.get("/health", (c) => {
-  return c.json({
+app.get("/", (c) => c.html(renderLandingHtml({ coingeckoMode: cg.getMode(), session: getMarketSessionStatus() })));
+app.get("/privacy", (c) => c.html(renderPrivacyHtml()));
+app.get("/terms", (c) => c.html(renderTermsHtml()));
+
+app.get("/health", (c) =>
+  c.json({
     ok: true,
     service: "fairmark-api",
     coingeckoMode: cg.getMode(),
@@ -50,8 +51,8 @@ app.get("/health", (c) => {
     cache: cg.cacheStats(),
     attribution: "Data by Coingecko API",
     computedDisclaimer: COMPUTED_DISCLAIMER,
-  });
-});
+  })
+);
 
 app.get("/api/markets", async (c) => {
   const q = (c.req.query("q") || "").trim().toLowerCase();
@@ -90,10 +91,7 @@ app.get("/api/markets", async (c) => {
       computedDisclaimer: COMPUTED_DISCLAIMER,
     });
   } catch (err) {
-    return c.json(
-      { error: err instanceof Error ? err.message : "Failed to fetch RWA markets" },
-      502
-    );
+    return c.json({ error: err instanceof Error ? err.message : "Failed to fetch RWA markets" }, 502);
   }
 });
 

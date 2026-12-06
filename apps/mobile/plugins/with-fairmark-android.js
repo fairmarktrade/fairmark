@@ -1,6 +1,11 @@
 const fs = require('node:fs')
 const path = require('node:path')
-const { withAndroidManifest, withDangerousMod, withMainActivity } = require('@expo/config-plugins')
+const {
+  withAndroidManifest,
+  withDangerousMod,
+  withGradleProperties,
+  withMainActivity,
+} = require('@expo/config-plugins')
 
 const WIDGET_LAYOUT_XML = `<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -258,6 +263,15 @@ function withFairMarkAndroid(config) {
       fs.writeFileSync(path.join(pkgPath, 'FairMarkWidgetProvider.kt'), buildWidgetKotlin(pkg))
       fs.writeFileSync(path.join(layoutDir, 'fairmark_widget.xml'), WIDGET_LAYOUT_XML)
       fs.writeFileSync(path.join(xmlDir, 'fairmark_widget_info.xml'), WIDGET_INFO_XML)
+
+      const proguardPath = path.join(root, 'app/proguard-rules.pro')
+      const keepRule = `-keep class ${pkg}.** { *; }`
+      if (fs.existsSync(proguardPath)) {
+        const cur = fs.readFileSync(proguardPath, 'utf8')
+        if (!cur.includes(keepRule)) {
+          fs.writeFileSync(proguardPath, `${cur.trimEnd()}\n${keepRule}\n`)
+        }
+      }
       return mod
     },
   ])
@@ -296,6 +310,21 @@ function withFairMarkAndroid(config) {
       contents = contents.replace('super.onCreate(null)', 'handleFairMarkShareIntent(intent)\n    super.onCreate(null)')
       contents = contents.replace(/\}\s*$/, `${helper}\n}\n`)
       mod.modResults.contents = contents
+    }
+    return mod
+  })
+
+  // 4. Target arm64-v8a (Solana Seeker) with R8 minify + resource shrinking for compact release APKs
+  config = withGradleProperties(config, (mod) => {
+    const overrides = {
+      reactNativeArchitectures: 'arm64-v8a',
+      'android.enableMinifyInReleaseBuilds': 'true',
+      'android.enableShrinkResourcesInReleaseBuilds': 'true',
+    }
+    for (const [key, value] of Object.entries(overrides)) {
+      const existing = mod.modResults.find((item) => item.type === 'property' && item.key === key)
+      if (existing) existing.value = value
+      else mod.modResults.push({ type: 'property', key, value })
     }
     return mod
   })
