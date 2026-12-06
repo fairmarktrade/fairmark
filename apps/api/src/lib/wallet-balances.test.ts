@@ -5,7 +5,9 @@ import {
   parseSolanaMultiTokens,
 } from "./coingecko-onchain.js";
 import {
+  SKR_TOKEN_MINT,
   enrichAndFilterWalletBalances,
+  mergeStakedSkrBalance,
   parseWalletBalancesPayload,
   selectAddressesForTokenMeta,
 } from "./wallet-balances.js";
@@ -248,5 +250,37 @@ describe("wallet-balances enrichment and unknown/spam token filter", () => {
       WRAPPED_SOL_MINT,
       "UnknownMint11111111111111111111111111111111",
     ]);
+  });
+
+  it("injects priced Seeker (Staked) holding row and updates totalValueUsd", () => {
+    const base = [
+      {
+        tokenAddress: NATIVE_SOL_WALLET_ADDRESS,
+        symbol: "SOL",
+        name: "Solana",
+        network: "solana",
+        balance: 0.1,
+        priceUsd: 60,
+        valueUsd: 6,
+        imageUrl: null,
+      },
+    ];
+    const merged = mergeStakedSkrBalance({
+      balances: base,
+      skrStakedBalance: 10_000,
+      skrUnstakingBalance: 500,
+      skrMeta: {
+        priceUsd: 0.008,
+        imageUrl: "https://coin-images.coingecko.com/skr.png",
+      },
+    });
+    expect(merged.balances).toHaveLength(2);
+    expect(merged.balances[0].tokenAddress).toBe(`${SKR_TOKEN_MINT}:staked`);
+    expect(merged.balances[0].symbol).toBe("SKR");
+    expect(merged.balances[0].name).toBe("Seeker (Staked + Unstaking)");
+    expect(merged.balances[0].balance).toBe(10_500);
+    expect(merged.balances[0].valueUsd).toBeCloseTo(84, 2);
+    expect(merged.balances[0].imageUrl).toBe("https://coin-images.coingecko.com/skr.png");
+    expect(merged.totalValueUsd).toBeCloseTo(90, 2);
   });
 });

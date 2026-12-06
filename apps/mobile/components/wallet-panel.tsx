@@ -6,7 +6,14 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 import type { SeekerWalletAccount } from '@/components/seeker-wallet-provider'
 import { TokenAvatar } from '@/components/token-avatar'
 import { colors, fonts, monoNum, radii } from '@/constants/theme'
-import { formatSignedUsd, formatTokenAmount, formatUsd, isUnknownHolding, type WalletRwasResponse } from '@/lib/api'
+import {
+  formatSignedUsd,
+  formatSkrSummary,
+  formatTokenAmount,
+  formatUsd,
+  isUnknownHolding,
+  type WalletRwasResponse,
+} from '@/lib/api'
 import type { AttestationRecord } from '@/lib/storage'
 
 interface WalletPanelProps {
@@ -53,6 +60,7 @@ export function WalletPanel(props: WalletPanelProps) {
   const rawBalances = walletData?.balances ?? []
   const visibleBalances = rawBalances.filter((b) => !isUnknownHolding(b))
   const hiddenCount = (walletData?.hiddenTokenCount ?? 0) + (rawBalances.length - visibleBalances.length)
+  const skrSummary = formatSkrSummary(walletData?.identity)
 
   return (
     <ScrollView contentContainerStyle={styles.scroll}>
@@ -103,8 +111,9 @@ export function WalletPanel(props: WalletPanelProps) {
               <Text style={[styles.hwTag, walletData?.identity?.hasSgt && styles.hwTagVerified]}>
                 {walletData?.identity?.hasSgt ? 'SGT VERIFIED SEEKER' : 'MWA SELF-CUSTODY'}
               </Text>
-              <Text style={[styles.skrTag, monoNum]}>
-                SKR {mask((walletData?.identity?.skrBalance ?? 0).toFixed(1))}
+              <Text style={[styles.skrTag, skrSummary.hasStaked && styles.skrTagStaked, monoNum]}>
+                SKR {mask(skrSummary.amountText)}
+                {skrSummary.badge ? ` · ${skrSummary.badge}` : ''}
               </Text>
               <Pressable onPress={onDisconnect} style={styles.disconnectBtn}>
                 <Text style={styles.disconnectText}>Disconnect</Text>
@@ -306,6 +315,7 @@ const styles = StyleSheet.create({
   hwTag: { color: colors.textSecondary, fontFamily: fonts.mono, fontSize: 10, letterSpacing: 0.4 },
   hwTagVerified: { color: colors.emerald, fontFamily: fonts.monoBold },
   skrTag: { color: colors.textSecondary, fontFamily: fonts.mono, fontSize: 11 },
+  skrTagStaked: { color: colors.text, fontFamily: fonts.monoBold },
   disconnectBtn: { marginLeft: 'auto', paddingVertical: 4 },
   disconnectText: { color: colors.textMuted, fontFamily: fonts.sansSemi, fontSize: 12 },
   connectWrap: { gap: 12 },

@@ -133,6 +133,9 @@ export interface SeekerIdentityResponse {
   skrDomain: string | null
   hasSgt: boolean
   skrBalance: number
+  skrLiquidBalance?: number
+  skrStakedBalance?: number
+  skrUnstakingBalance?: number
 }
 
 export interface WalletRwasResponse {
@@ -297,6 +300,20 @@ export function formatTokenAmount(balance: number): string {
   return balance.toFixed(abs < 0.001 ? 6 : 4).replace(/\.?0+$/, '')
 }
 
+export function formatSkrSummary(identity?: SeekerIdentityResponse | null): {
+  amountText: string
+  badge: string | null
+  hasStaked: boolean
+} {
+  const total = identity?.skrBalance ?? 0
+  const staked = identity?.skrStakedBalance ?? 0
+  const unstaking = identity?.skrUnstakingBalance ?? 0
+  const amountText = formatTokenAmount(total)
+  const badge =
+    staked > 0 && unstaking > 0 ? 'STAKED + COOLDOWN' : staked > 0 ? 'STAKED' : unstaking > 0 ? 'UNSTAKING' : null
+  return { amountText, badge, hasStaked: staked > 0 || unstaking > 0 }
+}
+
 const UNKNOWN_HOLDING_SYMBOLS = new Set(['', '?', 'UNKNOWN', 'NULL', 'UNDEFINED', 'N/A'])
 
 export function isUnknownHolding(b: {
@@ -306,7 +323,7 @@ export function isUnknownHolding(b: {
 }): boolean {
   const sym = (b.symbol ?? '').trim().toUpperCase()
   const badSym = UNKNOWN_HOLDING_SYMBOLS.has(sym) || !/[A-Z0-9]/.test(sym)
-  return badSym || (b.priceUsd == null && b.valueUsd == null && sym !== 'SOL')
+  return badSym || (b.priceUsd == null && b.valueUsd == null && sym !== 'SOL' && sym !== 'SKR')
 }
 
 export function formatCountdown(targetIso?: string | null, nowMs = Date.now()): string | null {

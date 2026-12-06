@@ -145,4 +145,60 @@ describe('WalletPanel', () => {
     expect(screen.queryByText('?')).toBeNull()
     expect(screen.getByText('3 unverified or NFT items hidden')).toBeTruthy()
   })
+
+  it('displays staked SKR badge and Seeker (Staked) holding row with privacy masking', async () => {
+    const screen = await render(
+      <WalletPanel
+        account={{ address: '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU' as never, label: 'Seeker' }}
+        shortAddr="7xKX…gAsU"
+        walletData={{
+          wallet: '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU',
+          identity: {
+            address: '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU',
+            skrDomain: null,
+            hasSgt: true,
+            skrBalance: 11029.32,
+            skrLiquidBalance: 0,
+            skrStakedBalance: 11029.32,
+            skrUnstakingBalance: 0,
+          },
+          coingeckoMode: 'analyst_pro',
+          available: true,
+          balances: [
+            {
+              tokenAddress: 'SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3:staked',
+              symbol: 'SKR',
+              name: 'Seeker (Staked)',
+              network: 'solana',
+              balance: 11029.32,
+              priceUsd: 0.0078,
+              valueUsd: 86.03,
+            },
+          ],
+          totalValueUsd: 86.03,
+          attribution: 'Data by Coingecko API',
+        }}
+        walletLoading={false}
+        walletConnectBusy={false}
+        networks={[mainnet, devnet]}
+        selectedNetwork={mainnet}
+        attestations={[]}
+        apiUrlInput="https://fairmark.maikers.com"
+        onConnect={vi.fn()}
+        onDisconnect={vi.fn()}
+        onSelectNetwork={vi.fn()}
+        onChangeApiUrl={vi.fn()}
+        onSaveApiUrl={vi.fn()}
+        getExplorerUrl={(p) => `https://explorer.solana.com/${p}`}
+      />,
+    )
+
+    expect(screen.getByText('SKR 11,029.32 · STAKED')).toBeTruthy()
+    expect(screen.getByText('Seeker (Staked)')).toBeTruthy()
+    expect(screen.getAllByText('$86.03').length).toBeGreaterThan(0)
+
+    await fireEvent.press(screen.getByText('Hide'))
+    expect(screen.getByText('SKR •••••• · STAKED')).toBeTruthy()
+    expect(screen.queryByText('11,029.32')).toBeNull()
+  })
 })

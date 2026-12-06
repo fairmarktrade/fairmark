@@ -5,6 +5,7 @@ import type {
 
 export const NATIVE_SOL_WALLET_ADDRESS = "11111111111111111111111111111111";
 export const WRAPPED_SOL_MINT = "So11111111111111111111111111111111111111112";
+export const SKR_TOKEN_MINT = "SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3";
 
 export interface WalletBalanceEnriched {
   tokenAddress: string;
@@ -241,4 +242,70 @@ export function enrichAndFilterWalletBalances(
     hiddenTokenCount: hiddenMints.length,
     totalValueUsd,
   };
+}
+
+export function mergeStakedSkrBalance(params: {
+  balances: WalletBalanceEnriched[];
+  skrStakedBalance: number;
+  skrUnstakingBalance: number;
+  skrMeta?: { priceUsd: number | null; imageUrl: string | null } | null;
+}): { balances: WalletBalanceEnriched[]; totalValueUsd: number } {
+  const totalStaked =
+    Math.round((Math.max(0, params.skrStakedBalance) + Math.max(0, params.skrUnstakingBalance)) * 1_000_000) /
+    1_000_000;
+  if (totalStaked <= 0) {
+    return {
+      balances: params.balances,
+      totalValueUsd: params.balances.reduce((sum, b) => sum + (b.valueUsd ?? 0), 0),
+    };
+  }
+
+  const liquidSkr = params.balances.find((b) => b.tokenAddress === SKR_TOKEN_MINT);
+  const priceUsd = liquidSkr?.priceUsd ?? params.skrMeta?.priceUsd ?? null;
+  const imageUrl = liquidSkr?.imageUrl ?? params.skrMeta?.imageUrl ?? null;
+  const valueUsd = priceUsd !== null && priceUsd > 0 ? totalStaked * priceUsd : null;
+
+  const name =
+    params.skrStakedBalance > 0 && params.skrUnstakingBalance > 0
+      ? "Seeker (Staked + Unstaking)"
+      : params.skrStakedBalance > 0
+        ? "Seeker (Staked)"
+        : "Seeker (Unstaking)";
+
+  const stakedRow: WalletBalanceEnriched = {
+    tokenAddress: `${SKR_TOKEN_MINT}:staked`,
+    symbol: "SKR",
+    name,
+    network: "solana",
+    balance: totalStaked,
+    priceUsd,
+    valueUsd,
+    imageUrl,
+    realizedPnlUsd: null,
+    unrealizedPnlUsd: null,
+    unrealizedPnlPct: null,
+  };
+
+  const merged = [...params.balances, stakedRow].sort(
+    (a, b) => (b.valueUsd ?? -1) - (a.valueUsd ?? -1)
+  );
+  const totalValueUsd = merged.reduce((sum, b) => sum + (b.valueUsd ?? 0), 0);
+  return { balances: merged, totalValueUsd };
+}
+
+export async function attachStakedSkrToBalances(params: {
+  balances: WalletBalanceEnriched[];
+  skrStakedBalance: number;
+  skrUnstakingBalance: number;
+  fetchSkrMeta: () => Promise<{ priceUsd: number | null; imageUrl: string | null } | null>;
+}): Promise<{ balances: WalletBalanceEnriched[]; totalValueUsd: number }> {
+  const hasStaked = params.skrStakedBalance + params.skrUnstakingBalance > 0;
+  const hasLiquid = params.balances.some((b) => b.tokenAddress === SKR_TOKEN_MINT);
+  const skrMeta = hasStaked && !hasLiquid ? await params.fetchSkrMeta().catch(() => null) : null;
+  return mergeStakedSkrBalance({
+    balances: params.balances,
+    skrStakedBalance: params.skrStakedBalance,
+    skrUnstakingBalance: params.skrUnstakingBalance,
+    skrMeta,
+  });
 }

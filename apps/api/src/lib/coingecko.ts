@@ -4,6 +4,7 @@ import {
   fetchSolanaTokenMeta,
   fetchSolanaTokenSecurityMap,
   fetchSolanaWalletPnl,
+  type SolanaMultiTokenMeta,
   type SolanaTokenSecurity,
   type WalletBalanceEnriched,
 } from "./coingecko-onchain.js";
@@ -346,13 +347,14 @@ export class CoinGeckoClient {
   }
 
   async getSolanaTokenIdentity(mint: string) {
-    if (!this.apiKey) return null;
-    return fetchSolanaTokenIdentity((p, ttl) => this.request(p, ttl), mint);
+    return this.apiKey ? fetchSolanaTokenIdentity((p, ttl) => this.request(p, ttl), mint) : null;
   }
 
-  /**
-   * CoinGecko Solana Wallet API (Analyst+): balances + PnL + batch token metadata/filter
-   */
+  async getSolanaTokenMeta(mints: string[]): Promise<Record<string, SolanaMultiTokenMeta>> {
+    return this.apiKey ? fetchSolanaTokenMeta((p, ttl) => this.request(p, ttl), mints) : {};
+  }
+
+  // CoinGecko Solana Wallet API (Analyst+): balances + PnL + batch token metadata/filter
   async getSolanaWalletBalances(address: string): Promise<{
     available: boolean;
     balances: WalletBalanceItem[];

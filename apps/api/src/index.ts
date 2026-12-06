@@ -5,28 +5,25 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { z } from "zod";
 import { CoinGeckoClient } from "./lib/coingecko.js";
-import {
-  reconcileRwaMarket,
-  type OnchainMintMetrics,
-} from "./lib/consensus.js";
+import { reconcileRwaMarket } from "./lib/consensus.js";
 import { resolveSharedTextToRwa } from "./lib/resolver.js";
 import { getMarketSessionStatus } from "./lib/session.js";
 import {
   buildJupiterSwapTx,
   fetchJupiterQuote,
   lookupSeekerIdentity,
+  SKR_MINT,
   SOL_MINT,
   USDC_MINT,
 } from "./lib/solana.js";
+import { attachStakedSkrToBalances } from "./lib/wallet-balances.js";
 
-// Zero-dependency .env loader (never commits secrets; reads apps/api/.env)
 function loadLocalEnv() {
   const envPath = path.resolve(process.cwd(), ".env");
   if (!fs.existsSync(envPath)) return;
   for (const line of fs.readFileSync(envPath, "utf8").split("\n")) {
     const trimmed = line.trim();
-    if (!trimmed || trimmed.startsWith("#")) continue;
-    const eq = trimmed.indexOf("=");
+    const eq = trimmed && !trimmed.startsWith("#") ? trimmed.indexOf("=") : -1;
     if (eq === -1) continue;
     const k = trimmed.slice(0, eq).trim();
     const v = trimmed.slice(eq + 1).trim().replace(/^["']|["']$/g, "");
@@ -115,15 +112,9 @@ async function buildRwaReconciliation(id: string) {
   const solanaCoinIds = solanaTokens.map((t) => t.id);
 
   const [onchainByMint, perTokenMarkets, securityByMint] = await Promise.all([
-    cg
-      .getSolanaMintOnchainMetrics(solanaMints)
-      .catch((): Awaited<ReturnType<typeof cg.getSolanaMintOnchainMetrics>> => ({})),
-    cg
-      .getCoinMarketsByIds(solanaCoinIds)
-      .catch((): Awaited<ReturnType<typeof cg.getCoinMarketsByIds>> => ({})),
-    cg
-      .getSolanaTokenSecurity(solanaMints)
-      .catch((): Awaited<ReturnType<typeof cg.getSolanaTokenSecurity>> => ({})),
+    cg.getSolanaMintOnchainMetrics(solanaMints).catch(() => ({} as Awaited<ReturnType<typeof cg.getSolanaMintOnchainMetrics>>)),
+    cg.getCoinMarketsByIds(solanaCoinIds).catch(() => ({} as Awaited<ReturnType<typeof cg.getCoinMarketsByIds>>)),
+    cg.getSolanaTokenSecurity(solanaMints).catch(() => ({} as Awaited<ReturnType<typeof cg.getSolanaTokenSecurity>>)),
   ]);
 
   const enrichedTokens = tokens.map((t) => {
@@ -333,14 +324,22 @@ app.get("/api/wallet/:address/rwas", async (c) => {
   const { sgtMints, ...identity } = rawIdentity;
   const sgtSet = new Set(sgtMints);
   const { hiddenMints, hiddenTokenCount: _rawHidden, ...publicWalletData } = walletData;
-  // SGT hardware pass is promoted to Seeker Pass header, so exclude from hidden count
   const hiddenTokenCount = hiddenMints.filter((m) => !sgtSet.has(m)).length;
+  const merged = await attachStakedSkrToBalances({
+    balances: publicWalletData.balances,
+    skrStakedBalance: identity.skrStakedBalance,
+    skrUnstakingBalance: identity.skrUnstakingBalance,
+    fetchSkrMeta: async () => (await cg.getSolanaTokenMeta([SKR_MINT]))[SKR_MINT] ?? null,
+  });
 
   return c.json({
     wallet,
     identity,
     coingeckoMode: cg.getMode(),
     ...publicWalletData,
+    available: publicWalletData.available || merged.balances.length > 0,
+    balances: merged.balances,
+    totalValueUsd: merged.totalValueUsd,
     hiddenTokenCount,
     attribution: "Data by Coingecko API",
     computedDisclaimer: COMPUTED_DISCLAIMER,

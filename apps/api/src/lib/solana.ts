@@ -1,5 +1,6 @@
 import { getPrimarySkrDomain } from "@solana-mobile/skr-domain";
 import { address, createSolanaRpc } from "@solana/kit";
+import { fetchStakedSkrBalance, roundSkrUi } from "./skr-staking.js";
 
 export const SOL_MINT = "So11111111111111111111111111111111111111112";
 export const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
@@ -132,32 +133,63 @@ export async function probeSolanaMintViaJupiter(
   }
 }
 
-export async function lookupSeekerIdentity(walletAddress: string): Promise<{
+export interface SeekerIdentityResult {
   address: string;
   skrDomain: string | null;
   hasSgt: boolean;
   skrBalance: number;
+  skrLiquidBalance: number;
+  skrStakedBalance: number;
+  skrUnstakingBalance: number;
   sgtMints: string[];
-}> {
-  const rpc = createSolanaRpc(MAINNET_RPC);
-  let skrDomain: string | null = null;
-  let hasSgt = false;
-  let skrBalance = 0;
-  const sgtMints: string[] = [];
+}
 
+async function fetchLiquidSkrBalance(walletAddress: string): Promise<number> {
   try {
-    const primary = await Promise.race([
-      getPrimarySkrDomain(rpc, address(walletAddress)),
-      new Promise<null>((resolve) => setTimeout(() => resolve(null), 3_500)),
-    ]);
-    if (primary) {
-      skrDomain =
-        typeof primary === "string" ? primary : (primary as { domain?: string }).domain ?? null;
+    // Query by { mint: SKR_MINT } so both classic SPL Token and Token-2022 accounts are detected
+    const r = await fetch(MAINNET_RPC, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      signal: AbortSignal.timeout(4_500),
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "getTokenAccountsByOwner",
+        params: [walletAddress, { mint: SKR_MINT }, { encoding: "jsonParsed" }],
+      }),
+    });
+    if (!r.ok) return 0;
+    const json = (await r.json()) as {
+      result?: {
+        value?: Array<{
+          account?: {
+            data?: {
+              parsed?: { info?: { tokenAmount?: { uiAmount?: number | null; amount?: string; decimals?: number } } };
+            };
+          };
+        }>;
+      };
+    };
+    let total = 0;
+    for (const acc of json.result?.value ?? []) {
+      const ta = acc.account?.data?.parsed?.info?.tokenAmount;
+      if (!ta) continue;
+      const amt =
+        typeof ta.uiAmount === "number" && Number.isFinite(ta.uiAmount)
+          ? ta.uiAmount
+          : ta.amount && typeof ta.decimals === "number"
+            ? Number(ta.amount) / 10 ** ta.decimals
+            : 0;
+      if (Number.isFinite(amt) && amt > 0) total += amt;
     }
+    return roundSkrUi(total);
   } catch {
-    // Public RPCs sometimes rate-limit getProgramAccounts; fail soft
+    return 0;
   }
+}
 
+async function fetchSgtMints(walletAddress: string): Promise<string[]> {
+  const sgtMints: string[] = [];
   try {
     const r = await fetch(MAINNET_RPC, {
       method: "POST",
@@ -170,65 +202,93 @@ export async function lookupSeekerIdentity(walletAddress: string): Promise<{
         params: [walletAddress, { programId: TOKEN_2022_PROGRAM }, { encoding: "jsonParsed" }],
       }),
     });
-    if (r.ok) {
-      const json = (await r.json()) as {
-        result?: {
-          value?: Array<{
-            account?: {
-              data?: {
-                parsed?: {
-                  info?: { mint?: string; tokenAmount?: { uiAmount?: number; decimals?: number } };
-                };
+    if (!r.ok) return sgtMints;
+    const json = (await r.json()) as {
+      result?: {
+        value?: Array<{
+          account?: {
+            data?: {
+              parsed?: {
+                info?: { mint?: string; tokenAmount?: { uiAmount?: number; decimals?: number } };
               };
             };
-          }>;
-        };
-      };
-      const accounts = json.result?.value ?? [];
-      const nftMints: string[] = [];
-      for (const acc of accounts) {
-        const info = acc.account?.data?.parsed?.info;
-        if (!info?.mint) continue;
-        if (info.mint === SKR_MINT) {
-          skrBalance = info.tokenAmount?.uiAmount ?? 0;
-        }
-        if (info.tokenAmount?.decimals === 0 && info.tokenAmount?.uiAmount === 1) {
-          nftMints.push(info.mint);
-        }
-      }
-      // Batch verify up to 25 Token-2022 NFTs in a single RPC call (avoids N+1 timeouts)
-      if (nftMints.length > 0) {
-        const checkedMints = nftMints.slice(0, 25);
-        const mRes = await fetch(MAINNET_RPC, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          signal: AbortSignal.timeout(4_500),
-          body: JSON.stringify({
-            jsonrpc: "2.0",
-            id: 2,
-            method: "getMultipleAccounts",
-            params: [checkedMints, { encoding: "jsonParsed" }],
-          }),
-        });
-        if (mRes.ok) {
-          const mJson = (await mRes.json()) as {
-            result?: {
-              value?: Array<{ data?: { parsed?: { info?: { mintAuthority?: string } } } } | null>;
-            };
           };
-          const vals = mJson.result?.value ?? [];
-          vals.forEach((v, idx) => {
-            if (v?.data?.parsed?.info?.mintAuthority === SGT_MINT_AUTHORITY && checkedMints[idx]) {
-              sgtMints.push(checkedMints[idx]);
-            }
-          });
-          hasSgt = sgtMints.length > 0;
-        }
+        }>;
+      };
+    };
+    const nftMints: string[] = [];
+    for (const acc of json.result?.value ?? []) {
+      const info = acc.account?.data?.parsed?.info;
+      if (!info?.mint) continue;
+      if (info.tokenAmount?.decimals === 0 && info.tokenAmount?.uiAmount === 1) {
+        nftMints.push(info.mint);
       }
     }
+    if (nftMints.length === 0) return sgtMints;
+
+    const checkedMints = nftMints.slice(0, 25);
+    const mRes = await fetch(MAINNET_RPC, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      signal: AbortSignal.timeout(4_500),
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 2,
+        method: "getMultipleAccounts",
+        params: [checkedMints, { encoding: "jsonParsed" }],
+      }),
+    });
+    if (!mRes.ok) return sgtMints;
+    const mJson = (await mRes.json()) as {
+      result?: {
+        value?: Array<{ data?: { parsed?: { info?: { mintAuthority?: string } } } } | null>;
+      };
+    };
+    const vals = mJson.result?.value ?? [];
+    vals.forEach((v, idx) => {
+      if (v?.data?.parsed?.info?.mintAuthority === SGT_MINT_AUTHORITY && checkedMints[idx]) {
+        sgtMints.push(checkedMints[idx]);
+      }
+    });
   } catch {
     // Fail soft
   }
+  return sgtMints;
+}
 
-  return { address: walletAddress, skrDomain, hasSgt, skrBalance, sgtMints };
+export async function lookupSeekerIdentity(walletAddress: string): Promise<SeekerIdentityResult> {
+  const rpc = createSolanaRpc(MAINNET_RPC);
+
+  const [skrDomain, sgtMints, skrLiquidBalance, staked] = await Promise.all([
+    Promise.race([
+      getPrimarySkrDomain(rpc, address(walletAddress))
+        .then((primary) =>
+          primary
+            ? typeof primary === "string"
+              ? primary
+              : (primary as { domain?: string }).domain ?? null
+            : null
+        )
+        .catch(() => null),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 3_500)),
+    ]),
+    fetchSgtMints(walletAddress),
+    fetchLiquidSkrBalance(walletAddress),
+    fetchStakedSkrBalance(MAINNET_RPC, walletAddress),
+  ]);
+
+  const skrStakedBalance = staked.stakedBalance;
+  const skrUnstakingBalance = staked.unstakingBalance;
+  const skrBalance = roundSkrUi(skrLiquidBalance + skrStakedBalance + skrUnstakingBalance);
+
+  return {
+    address: walletAddress,
+    skrDomain,
+    hasSgt: sgtMints.length > 0,
+    skrBalance,
+    skrLiquidBalance,
+    skrStakedBalance,
+    skrUnstakingBalance,
+    sgtMints,
+  };
 }
