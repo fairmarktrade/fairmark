@@ -1,5 +1,5 @@
 ---
-date: 2026-12-05
+date: 2026-12-06
 ---
 
 # FairMark RWA Consensus & Seeker Execution Specification
@@ -54,18 +54,22 @@ This diagram shows the exact request, filtering, ranking, and Seed Vault signing
 - Main entities: `FairMark Mobile` handles UI rendering, deep-link routing, and Seed Vault signing; `FairMark API` executes parallel CoinGecko fetches and deterministic consensus calculations; `CoinGecko API` supplies issuer census, derivative markets, and Solana DEX pool depth; `Seed Vault / RPC` signs and confirms Version 0 transactions.
 - Flow: 1. Mobile calls `GET /api/rwa/:id`. 2. API fetches issuer tokens, derivative venues, and per-mint prices/pools in parallel. 3. Consensus engine trims outlier venues, excludes stale/fake-OI venues, recomputes basis from `(mark - index) / index`, detects symbol collisions, and ranks Solana mints by slippage-adjusted bps. 4. User taps Swap (Mainnet) or Stamp Consensus Proof (Devnet/Mainnet). 5. Mobile requests a compact Version 0 swap transaction or builds a Memo instruction and delegates signing to Seeker Connect.
 - Failure/edge paths: Raw venue `funding_rate` and `basis` fields suffer cross-venue scale mismatches, so the engine ignores raw basis strings and recomputes basis directly from numeric mark and index prices. Transactions are kept compact Version 0 because Seeker Seed Vault rejects oversized Transaction V1 payloads.
-- References: [Consensus engine](../../apps/api/src/lib/consensus.ts), [Consensus tests](../../apps/api/src/lib/consensus.test.ts), [Ticker resolver](../../apps/api/src/lib/resolver.ts), [Solana helper](../../apps/api/src/lib/solana.ts), [Execution panel](../../apps/mobile/components/execution-panel.tsx).
+- References: [Consensus engine](../../apps/api/src/lib/consensus.ts), [Consensus tests](../../apps/api/src/lib/consensus.test.ts), [Ticker resolver](../../apps/api/src/lib/resolver.ts), [Solana helper](../../apps/api/src/lib/solana.ts), [SKR staking PDA reader](../../apps/api/src/lib/skr-staking.ts), [TradeSheet execution modal](../../apps/mobile/components/trade-sheet.tsx).
 
 ## Data Model and API Contract
 
 | Endpoint | Purpose | Caching |
 | --- | --- | --- |
-| `GET /api/markets` | Tokenized RWA catalog + 23/5 TradFi session status | 45s TTL + SWR |
-| `GET /api/rwa/:id` | Global Consensus Mark, ranked Solana mints, fake-OI traps, 7d sparkline | 30s TTL + SWR |
+| `GET /health` | Service status, CoinGecko mode, 23/5 session phase, cache hit/miss stats | No cache |
+| `GET /api/markets` | Tokenized RWA catalog + 23/5 TradFi session status | 90s TTL + SWR |
+| `GET /api/rwa/:id` | Global Consensus Mark, ranked Solana mints, fake-OI traps, 7d sparkline | 45s–600s component TTLs + SWR |
+| `GET /api/widget/summary` | Featured Seeker Home Widget + landing live spread summary | Uses cached reconciliations |
 | `GET /api/resolve?text=...` | Extracts `$CASHTAG`, base58 SPL mint, or issuer alias from shared text | Uses cached `/rwas/list` |
-| `GET /api/identity/:address` | Resolves `.skr` domain, Token-2022 SGT hardware status, `SKR` balance | 120s TTL |
-| `GET /api/wallet/:address` | Fetches CoinGecko Solana Wallet API token balances (Analyst Pro) | 45s TTL |
-| `POST /api/swap/quote` | Fetches Jupiter v6 Mainnet quote and builds compact Version 0 swap TX | No cache |
+| `GET /api/identity/:address` | Resolves `.skr` domain, Token-2022 SGT hardware status, liquid + staked + unstaking `SKR` | 120s TTL |
+| `GET /api/wallet/:address` | CoinGecko Solana Wallet API token balances (Analyst Pro) | 60s TTL |
+| `GET /api/wallet/:address/rwas` | Enriched Solana RWA + priced `Seeker (Staked)` balances and wallet PnL | 60s–180s TTL |
+| `GET /api/swap/quote` & `POST /api/swap/build` | Fetches Jupiter Mainnet quote and builds compact Version 0 swap TX | No cache |
+| `GET /`, `/privacy`, `/terms` | Carbon Monolith live spread landing page and dApp Store legal pages | Static/in-memory HTML |
 
 ## Acceptance Criteria
 

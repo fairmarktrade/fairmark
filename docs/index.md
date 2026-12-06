@@ -1,25 +1,27 @@
 ---
-date: 2026-12-05
+date: 2026-12-06
 ---
 
 # FairMark Documentation Index
 
-AI-agent browsing map for FairMark specifications, architecture diagrams, and delivery learning stories.
+AI-agent browsing map for FairMark specifications, competitive research, architecture diagrams, and delivery learning stories.
 
 ## Specs
 
 | Document | Description |
 | --- | --- |
 | [FairMark RWA Reconciliation Spec](./specs/01a246a3947973bd-fairmark-rwa-reconciliation.md) | Defines FairMark's Global Consensus Mark engine, fake-OI filtering, Solana SPL mint ranking, Android OS surfaces, API contract, and PlantUML architecture diagrams. |
+| [FairMark vs Jupiter & Dec 2026 RWA Positioning](./specs/01a24d3159a07603-fairmark-vs-jupiter-positioning.md) | Live X-verified competitive analysis against Jupiter and Solana RWA rails, Long Tail 5-track EV math, Darwin red-team risks, and dApp Store readiness checklist. |
 
 ## Stories
 
 | Document | Type | Description |
 | --- | --- | --- |
 | [Seeker MVP Delivery & Dispersion Verification](./stories/01a246a3948c78b9-seeker-mvp-delivery.md) | success | Captures live CoinGecko NVDA dispersion evidence, fake-OI trap detection, Seeker Connect architecture patterns, and production deployment follow-ups. |
+| [Production Hardening, Staked SKR & CoinGecko Quota Guard](./stories/01a24d3159c27426-production-hardening-and-quota-guard.md) | success | Records Anchor PDA staked SKR decoding, 42.7 MB arm64-v8a production signing, single native Android 12+ splash, CoinGecko idle quota burn elimination, and 1-tap Share Proof. |
 
 ## Other Docs
 
 | Document | Description |
 | --- | --- |
-| [Repository README](../README.md) | Project overview, CoinGecko API & Solana Mobile integration details, local setup, and APK build commands. |
+| [Repository README](../README.md) | Project overview, FairMark vs Jupiter positioning, CoinGecko API & Solana Mobile integration details, local setup, and APK build commands. |

@@ -30,6 +30,10 @@ FairMark turns that cross-venue microstructure signal into a **phone-native Seek
 3. **Clipboard Auto-Detect and Haptics:** Copies `$NVDA` or a base58 Solana mint address for one-tap lookup with tactile feedback.
 4. **One-Tap Seed Vault Execution and On-Chain Consensus Proof:** Swaps into the verified cheapest liquid Solana mint via Jupiter on Mainnet, or stamps an immutable FairMark Consensus Proof via Solana Memo on Mainnet or Devnet (verifiable out of the box with Seeker Seed Vault and Devnet Fake Wallet).
 
+### FairMark vs Jupiter (Pre-Trade Referee Above Execution)
+
+FairMark and Jupiter are complementary layers, not competing swap routers. Jupiter optimizes execution *inside* a single chosen SPL mint—and ~60% of its tokenized-stock volume occurs after Wall Street closes, when issuer RFQs shut off and thin pools can diverge up to `+2,755 bps` (`$27.50` saved per `$100` on live Sunday `NVDA`). FairMark sits above Jupiter as the unconflicted Seeker pre-trade referee: it strips fake-OI wash venues across 69+ CoinGecko markets, ranks every competing Solana issuer mint (`xStocks`, `Ondo`, `Backpack`/`Sunrise`, `PreStocks`), blocks overpriced or colliding mints, and then executes verified swaps through Jupiter + Seed Vault with an on-chain Memo Consensus Proof. See full X-verified analysis in [FairMark vs Jupiter & Dec 2026 RWA Positioning](./docs/specs/01a24d3159a07603-fairmark-vs-jupiter-positioning.md).
+
 ### Why This Is Not a Starter Recipe Reskin
 
 Unlike the `rwa-analytics` starter recipe (which renders a static issuer table in a browser), FairMark computes an **OI-weighted trimmed-median Global Consensus Mark** across 70+ derivative venues, **recomputes basis directly from `(mark - index) / index`** (avoiding raw venue funding/basis scale mismatches), **automatically excludes fake-OI traps**, **flags colliding ticker symbols**, ranks Solana mints by **net slippage-adjusted edge**, and executes **native Android Share Sheet -> Home Widget -> Seeker Connect Seed Vault swaps and on-chain proofs**.
@@ -60,7 +64,7 @@ All CoinGecko calls run exclusively through `apps/api` (Hono proxy backend with 
 - **Native Android OS Integrations & dApp Store Readiness (`apps/mobile/plugins/with-fairmark-android.js`):**
   - `FairMarkWidgetProvider.kt` -- Native Android home-screen widget.
   - `ACTION_SEND` and `ACTION_PROCESS_TEXT` intent filters forwarding shared text or raw SPL mints to `fairmark://resolve`.
-  - Live armed Spread Alerts with tactile haptic + toast notification triggers when a `#1` mint drops within threshold.
+  - Live armed Spread Alerts with tactile haptic + toast notification triggers when a `#1` mint drops within threshold, plus 1-tap native Android `Share Proof` (`Share.share`) with live spread, savings, and CoinGecko attribution.
   - Single native Android 12+ splash screen (`windowSplashScreenAnimatedIcon` + `windowSplashScreenBrandingImage` with `coingecko API` lockup).
   - Ready for Solana dApp Store submission: production release-signed `arm64-v8a` R8 APK, live `/privacy` & `/terms`, and [`publishing/config.yaml`](./publishing/config.yaml).
 
@@ -136,7 +140,9 @@ cd android
 
 - [Documentation Index](./docs/index.md)
 - [RWA Reconciliation Architecture Spec](./docs/specs/01a246a3947973bd-fairmark-rwa-reconciliation.md)
+- [FairMark vs Jupiter & Dec 2026 RWA Positioning](./docs/specs/01a24d3159a07603-fairmark-vs-jupiter-positioning.md)
 - [Seeker MVP Delivery Story](./docs/stories/01a246a3948c78b9-seeker-mvp-delivery.md)
+- [Production Hardening & Quota Guard Story](./docs/stories/01a24d3159c27426-production-hardening-and-quota-guard.md)
 - [Brand Kit & Vector Logo System](./design/brand/logo/brand-rationale.md) ([3x3 Studio Board](./design/brand/01-brandkit-master.png) | [Interactive SVG Preview](./design/brand/logo/brand-preview.html))
 - [App Launch Kit & Human Runbook](./launch-kit/HUMAN-RUNBOOK.md) ([Hackathon Calendar](./launch-kit/01-hackathon-calendar-dec6-15.md) | [Post-Hackathon Engine](./launch-kit/02-post-hackathon-growth-engine.md) | [Promo Video 1080p](./launch-kit/video/fairmark-promo-v2-1080p.mp4) | [Vertical 9:16](./launch-kit/video/fairmark-promo-vertical-9x16.mp4))
 - [Privacy Policy](./PRIVACY.md) (`https://fairmark.maikers.com/privacy`) · [Terms of Use](./TERMS.md) (`https://fairmark.maikers.com/terms`) · [License (All Rights Reserved)](./LICENSE)
