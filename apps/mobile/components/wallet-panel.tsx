@@ -263,7 +263,7 @@ export function WalletPanel(props: WalletPanelProps) {
                 style={styles.apiInput}
                 autoCapitalize="none"
                 autoCorrect={false}
-                placeholder="https://fairmark.maikers.com"
+                placeholder="https://fairmark.chainsona.dev"
                 placeholderTextColor={colors.textMuted}
               />
               <Pressable onPress={onSaveApiUrl} style={styles.saveBtn}>

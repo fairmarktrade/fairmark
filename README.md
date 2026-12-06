@@ -8,8 +8,8 @@
 
 > **Find the real, cheapest, deepest Solana mint across 34 RWA issuers and 70+ global derivative venues. Swap in one tap via Seeker Seed Vault.**
 
-- **Installable Seeker APK (`v1.0.0`, `42.7 MB`, `arm64-v8a`, production-signed):** [Download `fairmark-v1.0.0-seeker.apk` (GitHub Release)](https://github.com/MaikersHQ/fairmark/releases/tag/v1.0.0)
-- **Live Hosted Proxy & Web Spread Terminal:** [https://fairmark.maikers.com](https://fairmark.maikers.com) ([`/health`](https://fairmark.maikers.com/health) · [Privacy Policy](https://fairmark.maikers.com/privacy) · [Terms of Use](https://fairmark.maikers.com/terms))
+- **Installable Seeker APK (`v1.0.0`, `42.7 MB`, `arm64-v8a`, production-signed):** [Download `fairmark-v1.0.0-seeker.apk` (GitHub Release)](https://github.com/chainsona/fairmark/releases/tag/v1.0.0)
+- **Live Hosted Proxy & Web Spread Terminal:** [https://fairmark.chainsona.dev](https://fairmark.chainsona.dev) ([`/health`](https://fairmark.chainsona.dev/health) · [Privacy Policy](https://fairmark.chainsona.dev/privacy) · [Terms of Use](https://fairmark.chainsona.dev/terms))
 
 Built for **Long Tail: Seeker Mobile Apps with Coingecko Data** (Solana Mobile x CoinGecko API x Superteam Earn).
 
@@ -80,7 +80,7 @@ All CoinGecko calls run exclusively through `apps/api` (Hono proxy backend with 
 
 ### Hosted Proxy (Zero Local Setup Required)
 
-The standalone release APK defaults to our hosted FairMark CoinGecko proxy at `https://fairmark.maikers.com` (non-root Node 22 container behind Cloudflare Edge TLS; health check at `https://fairmark.maikers.com/health`). You can also override the API URL in-app under the **Seeker** tab or self-host `apps/api/Dockerfile`.
+The standalone release APK defaults to our hosted FairMark CoinGecko proxy at `https://fairmark.chainsona.dev` (non-root Node 22 container behind Cloudflare Edge TLS; health check at `https://fairmark.chainsona.dev/health`). You can also override the API URL in-app under the **Seeker** tab or self-host `apps/api/Dockerfile`.
 
 ### 1. Self-Host the CoinGecko Proxy Backend (`apps/api`)
 
@@ -123,7 +123,7 @@ npm run android
 
 Download the production-signed `arm64-v8a` Solana Seeker APK directly from GitHub Releases:
 
-- **Latest Release (`v1.0.0`):** [https://github.com/MaikersHQ/fairmark/releases/tag/v1.0.0](https://github.com/MaikersHQ/fairmark/releases/tag/v1.0.0) (`fairmark-v1.0.0-seeker.apk`)
+- **Latest Release (`v1.0.0`):** [https://github.com/chainsona/fairmark/releases/tag/v1.0.0](https://github.com/chainsona/fairmark/releases/tag/v1.0.0) (`fairmark-v1.0.0-seeker.apk`)
 
 Or build locally (automatically loads a release keystore from `FAIRMARK_KEYSTORE_PROPS` or `~/.keys/fairmark/keystore.properties` when present, falling back to debug signing for local contributors):
 
@@ -145,7 +145,7 @@ cd android
 - [Production Hardening & Quota Guard Story](./docs/stories/01a24d3159c27426-production-hardening-and-quota-guard.md)
 - [Brand Kit & Vector Logo System](./design/brand/logo/brand-rationale.md) ([3x3 Studio Board](./design/brand/01-brandkit-master.png) | [Interactive SVG Preview](./design/brand/logo/brand-preview.html))
 - [App Launch Kit & Human Runbook](./launch-kit/HUMAN-RUNBOOK.md) ([Hackathon Calendar](./launch-kit/01-hackathon-calendar-dec6-15.md) | [Post-Hackathon Engine](./launch-kit/02-post-hackathon-growth-engine.md) | [Promo Video 1080p](./launch-kit/video/fairmark-promo-v2-1080p.mp4) | [Vertical 9:16](./launch-kit/video/fairmark-promo-vertical-9x16.mp4))
-- [Privacy Policy](./PRIVACY.md) (`https://fairmark.maikers.com/privacy`) · [Terms of Use](./TERMS.md) (`https://fairmark.maikers.com/terms`) · [License (All Rights Reserved)](./LICENSE)
+- [Privacy Policy](./PRIVACY.md) (`https://fairmark.chainsona.dev/privacy`) · [Terms of Use](./TERMS.md) (`https://fairmark.chainsona.dev/terms`) · [License (All Rights Reserved)](./LICENSE)
 
 ## Screenshots (Physical Solana Seeker)
 

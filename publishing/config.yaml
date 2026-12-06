@@ -2,9 +2,9 @@
 # Initial app + assets upload: https://publish.solanamobile.com
 # Portal-backed CLI release: DAPP_STORE_API_KEY=<key> npx @solana-mobile/dapp-store-cli --apk-file ../fairmark-v1.0.0-seeker.apk --whats-new "Initial v1.0.0 release" --keypair <publisher-keypair.json>
 publisher:
-  name: MaikersHQ
-  website: https://fairmark.maikers.com
-  email: support@maikers.com
+  name: Soona
+  website: https://fairmark.chainsona.dev
+  email: code@chainsona.dev
   media:
     - purpose: icon
       uri: ./assets/icon-512.png
@@ -14,10 +14,10 @@ app:
   address: "" # Populated automatically on first `dapp-store create app`
   android_package: com.fairmark.seeker
   urls:
-    license_url: https://fairmark.maikers.com/terms
-    copyright_url: https://fairmark.maikers.com/terms
-    privacy_policy_url: https://fairmark.maikers.com/privacy
-    website: https://fairmark.maikers.com
+    license_url: https://fairmark.chainsona.dev/terms
+    copyright_url: https://fairmark.chainsona.dev/terms
+    privacy_policy_url: https://fairmark.chainsona.dev/privacy
+    website: https://fairmark.chainsona.dev
   media:
     - purpose: icon
       uri: ./assets/icon-512.png

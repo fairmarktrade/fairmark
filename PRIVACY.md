@@ -1,8 +1,8 @@
 # FairMark Privacy Policy
 
 **Last updated:** December 6, 2026  
-**Publisher:** MaikersHQ (`com.fairmark.seeker`)  
-**Live policy URL:** https://fairmark.maikers.com/privacy
+**Publisher:** Soona (`com.fairmark.seeker`)  
+**Live policy URL:** https://fairmark.chainsona.dev/privacy
 
 ## 1. Non-Custodial by Design
 
@@ -31,8 +31,8 @@ Uninstalling the app or clearing app storage removes all local data immediately.
 
 To display live market consensus, token safety, portfolio balances, and swap quotes, the app communicates with:
 
-- **FairMark API Proxy (`https://fairmark.maikers.com`):** Transiently fetches and caches public market data from **CoinGecko API** (`Data by Coingecko API`), public Solana RPC state (`.skr` domain, SGT ownership, liquid & staked SKR balances), and **Jupiter** swap quotes/transactions. When you connect a wallet, your public Solana address is forwarded solely to retrieve public on-chain balances and build unsigned swap transactions; FairMark does not store wallet-to-IP logs or build user profiles.
-- **Cloudflare Edge:** Routes HTTPS traffic to `fairmark.maikers.com` for TLS termination and DDoS protection under Cloudflare's standard network security practices.
+- **FairMark API Proxy (`https://fairmark.chainsona.dev`):** Transiently fetches and caches public market data from **CoinGecko API** (`Data by Coingecko API`), public Solana RPC state (`.skr` domain, SGT ownership, liquid & staked SKR balances), and **Jupiter** swap quotes/transactions. When you connect a wallet, your public Solana address is forwarded solely to retrieve public on-chain balances and build unsigned swap transactions; FairMark does not store wallet-to-IP logs or build user profiles.
+- **Cloudflare Edge:** Routes HTTPS traffic to `fairmark.chainsona.dev` for TLS termination and DDoS protection under Cloudflare's standard network security practices.
 - **Solana Blockchain & RPC Providers:** Signed transactions and on-chain Memo attestations you approve are broadcast to the public Solana network and are permanently visible on-chain.
 
 ## 5. Children's Privacy
@@ -41,4 +41,4 @@ FairMark is intended for users aged 18+ and is not directed to children under 13
 
 ## 6. Changes & Contact
 
-Updates to this policy are published at https://fairmark.maikers.com/privacy and in this repository. For privacy inquiries, open an issue at https://github.com/MaikersHQ/fairmark or contact MaikersHQ via the support email listed on our Solana dApp Store publisher listing.
+Updates to this policy are published at https://fairmark.chainsona.dev/privacy and in this repository. For privacy inquiries, open an issue at https://github.com/chainsona/fairmark or contact Soona via the support email listed on our Solana dApp Store publisher listing.

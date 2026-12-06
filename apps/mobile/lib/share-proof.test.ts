@@ -27,6 +27,6 @@ describe('buildShareProofText', () => {
     expect(text).toContain('Est. Savings vs Worst Mint: $27.63 per $100')
     expect(text).toContain('Fake-OI Traps Excluded: 6')
     expect(text).toContain('Data by @coingecko_api')
-    expect(text).toContain('https://fairmark.maikers.com')
+    expect(text).toContain('https://fairmark.chainsona.dev')
   })
 })

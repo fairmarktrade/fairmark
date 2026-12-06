@@ -145,7 +145,7 @@ class FairMarkWidgetProvider : AppWidgetProvider() {
 
         try {
             val prefs = context.getSharedPreferences("fairmark_prefs", Context.MODE_PRIVATE)
-            val baseUrl = prefs.getString("api_url", "https://fairmark.maikers.com") ?: "https://fairmark.maikers.com"
+            val baseUrl = prefs.getString("api_url", "https://fairmark.chainsona.dev") ?: "https://fairmark.chainsona.dev"
             val conn = (URL("\$baseUrl/api/widget/summary").openConnection() as HttpURLConnection).apply {
                 connectTimeout = 8000
                 readTimeout = 8000

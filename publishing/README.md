@@ -14,18 +14,18 @@ Ready-to-upload assets and copy for the [Solana Mobile Publisher Portal](https:/
 | **Screenshot 3 (Jupiter Trade Sheet)** | [`assets/screenshots/03-execution.png`](./assets/screenshots/03-execution.png) | `1200×2670` PNG, clean `9:41` bar | Ready |
 | **Screenshot 4 (Fake-OI Traps)** | [`assets/screenshots/04-traps.png`](./assets/screenshots/04-traps.png) | `1200×2670` PNG, clean `9:41` bar | Ready |
 | **Screenshot 5 (Markets Catalog)** | [`assets/screenshots/05-markets.png`](./assets/screenshots/05-markets.png) | `1200×2670` PNG, clean `9:41` bar | Ready |
-| **Production Release APK** | [`../fairmark-v1.0.0-seeker.apk`](../fairmark-v1.0.0-seeker.apk) | `42.7 MB`, `arm64-v8a`, `targetSdk=36`, RSA-2048 signed (`v2+v3`, `CN=FairMark, O=MaikersHQ`) | Ready |
+| **Production Release APK** | [`../fairmark-v1.0.0-seeker.apk`](../fairmark-v1.0.0-seeker.apk) | `42.7 MB`, `arm64-v8a`, `targetSdk=36`, RSA-2048 signed (`v2+v3`, `CN=FairMark, O=Soona`) | Ready |
 
 ## Portal Metadata (Copy-Paste Ready)
 
-- **Publisher Name:** `MaikersHQ`
-- **Publisher Website:** `https://fairmark.maikers.com`
-- **Publisher Email:** `support@maikers.com`
+- **Publisher Name:** `Soona`
+- **Publisher Website:** `https://fairmark.chainsona.dev`
+- **Publisher Email:** `code@chainsona.dev`
 - **App Name:** `FairMark`
 - **Android Package:** `com.fairmark.seeker`
-- **Website:** `https://fairmark.maikers.com`
-- **Privacy Policy URL:** `https://fairmark.maikers.com/privacy` (`HTTP 200`)
-- **Terms / License / Copyright URL:** `https://fairmark.maikers.com/terms` (`HTTP 200`)
+- **Website:** `https://fairmark.chainsona.dev`
+- **Privacy Policy URL:** `https://fairmark.chainsona.dev/privacy` (`HTTP 200`)
+- **Terms / License / Copyright URL:** `https://fairmark.chainsona.dev/terms` (`HTTP 200`)
 - **Short Description (79 chars):**
   `Compare Solana tokenized stock mints vs 70+ global venues. Swap via Seed Vault.`
 - **Long Description, What's New & Testing Instructions:** see [`config.yaml`](./config.yaml).
@@ -37,5 +37,5 @@ DAPP_STORE_API_KEY="<portal-api-key>" \
   npx @solana-mobile/dapp-store-cli \
   --apk-file ../fairmark-v1.0.0-seeker.apk \
   --whats-new "Initial v1.0.0 Solana Seeker release" \
-  --keypair <dedicated-maikers-publisher-keypair.json>
+  --keypair <dedicated-soona-publisher-keypair.json>
 ```

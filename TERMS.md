@@ -1,8 +1,8 @@
 # FairMark Terms of Use
 
 **Last updated:** December 6, 2026  
-**Publisher:** MaikersHQ (`com.fairmark.seeker`)  
-**Live terms URL:** https://fairmark.maikers.com/terms
+**Publisher:** Soona (`com.fairmark.seeker`)  
+**Live terms URL:** https://fairmark.chainsona.dev/terms
 
 ## 1. Informational Software Only — Not Financial Advice
 
@@ -25,4 +25,4 @@ Tokenized stocks, ETFs, and commodities may be restricted in certain jurisdictio
 
 ## 5. License & Warranty Disclaimer
 
-FairMark is provided **"AS IS"** without warranty of any kind under an [All Rights Reserved (Source-Available) License](LICENSE). To the maximum extent permitted by law, MaikersHQ and its contributors shall not be liable for any trading losses, slippage, smart-contract exploits, RPC failures, or indirect damages arising from use of the software.
+FairMark is provided **"AS IS"** without warranty of any kind under an [All Rights Reserved (Source-Available) License](LICENSE). To the maximum extent permitted by law, Soona and its contributors shall not be liable for any trading losses, slippage, smart-contract exploits, RPC failures, or indirect damages arising from use of the software.

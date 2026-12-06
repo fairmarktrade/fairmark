@@ -63,9 +63,9 @@ function renderShell(opts: {
   <meta property="og:type" content="website" />
   <meta property="og:title" content="${escapeHtml(opts.title)}" />
   <meta property="og:description" content="${escapeHtml(opts.description)}" />
-  <meta property="og:image" content="https://fairmark.maikers.com/assets/og-github-1280x640.png" />
+  <meta property="og:image" content="https://fairmark.chainsona.dev/assets/og-github-1280x640.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://fairmark.maikers.com/assets/og-github-1280x640.png" />
+  <meta name="twitter:image" content="https://fairmark.chainsona.dev/assets/og-github-1280x640.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
@@ -86,7 +86,7 @@ function renderShell(opts: {
           ${navItem("/privacy", "Privacy", opts.activePath === "/privacy")}
           ${navItem("/terms", "Terms", opts.activePath === "/terms")}
         </nav>
-        <a class="cta-pill white sm" href="https://github.com/MaikersHQ/fairmark/releases/tag/v1.0.0">
+        <a class="cta-pill white sm" href="https://github.com/chainsona/fairmark/releases/tag/v1.0.0">
           <span>APK</span><span class="cta-orb">↗</span>
         </a>
       </header>
@@ -99,7 +99,7 @@ function renderShell(opts: {
           <a href="/health">/health</a>
           <a href="/privacy">Privacy Policy</a>
           <a href="/terms">Terms of Use</a>
-          <a href="https://github.com/MaikersHQ/fairmark">GitHub / Source</a>
+          <a href="https://github.com/chainsona/fairmark">GitHub / Source</a>
         </div>
       </div>
     </footer>
@@ -132,7 +132,7 @@ export function renderLandingHtml(params: {
                 See the real global price—and the cheapest mint—before you tap swap on Seeker.
               </p>
               <div class="cta-row">
-                <a class="cta-pill lime" href="https://github.com/MaikersHQ/fairmark/releases/tag/v1.0.0">
+                <a class="cta-pill lime" href="https://github.com/chainsona/fairmark/releases/tag/v1.0.0">
                   <span>Get Seeker APK (v1.0.0)</span><span class="cta-orb">↗</span>
                 </a>
                 <a class="cta-pill ghost" href="#live-bento">
@@ -178,10 +178,10 @@ export function renderLandingHtml(params: {
               <h2>One tap before every swap.</h2>
               <p class="sec-sub">Install FairMark v1.0.0 on your Seeker—or audit the live source-available proxy.</p>
               <div class="cta-row" style="margin-top:8px;justify-content:center">
-                <a class="cta-pill lime" href="https://github.com/MaikersHQ/fairmark/releases/tag/v1.0.0">
+                <a class="cta-pill lime" href="https://github.com/chainsona/fairmark/releases/tag/v1.0.0">
                   <span>Download Seeker APK</span><span class="cta-orb">↗</span>
                 </a>
-                <a class="cta-pill ghost" href="https://github.com/MaikersHQ/fairmark">
+                <a class="cta-pill ghost" href="https://github.com/chainsona/fairmark">
                   <span>Inspect GitHub Repo</span><span class="cta-orb">↗</span>
                 </a>
               </div>
@@ -207,7 +207,7 @@ export function renderPrivacyHtml(): string {
     <main class="wrap-narrow legal-wrap">
       <div class="eyebrow">LEGAL · COM.FAIRMARK.SEEKER</div>
       <h1>Privacy Policy</h1>
-      <p><strong>Last updated:</strong> December 6, 2026 · <strong>Publisher:</strong> MaikersHQ (<code>com.fairmark.seeker</code>)</p>
+      <p><strong>Last updated:</strong> December 6, 2026 · <strong>Publisher:</strong> Soona (<code>com.fairmark.seeker</code>)</p>
       <div class="bezel" style="margin:22px 0">
         <div class="bezel-core" style="padding:22px 24px">
           <h2 style="margin-top:0">1. Non-Custodial Architecture</h2>
@@ -224,17 +224,17 @@ export function renderPrivacyHtml(): string {
       <p>Preferences (selected Solana cluster, custom proxy URL, pinned watchlist tickers, local Consensus Proof signatures, and Android Home Widget snapshots) remain strictly on your device and are erased when you clear app storage or uninstall FairMark.</p>
       <h2>4. Network Requests &amp; Third-Party Services</h2>
       <ul>
-        <li><strong>FairMark API Proxy (<code>fairmark.maikers.com</code>):</strong> Transiently fetches and caches public market data from <strong>CoinGecko API</strong>, public Solana RPC state (<code>.skr</code> domains, SGT ownership, liquid &amp; staked SKR balances), and <strong>Jupiter</strong> quotes/unsigned swap payloads. Public wallet addresses sent for portfolio or swap queries are processed transiently and never stored.</li>
-        <li><strong>Cloudflare Edge:</strong> Provides HTTPS/TLS termination and DDoS mitigation for <code>fairmark.maikers.com</code>.</li>
+        <li><strong>FairMark API Proxy (<code>fairmark.chainsona.dev</code>):</strong> Transiently fetches and caches public market data from <strong>CoinGecko API</strong>, public Solana RPC state (<code>.skr</code> domains, SGT ownership, liquid &amp; staked SKR balances), and <strong>Jupiter</strong> quotes/unsigned swap payloads. Public wallet addresses sent for portfolio or swap queries are processed transiently and never stored.</li>
+        <li><strong>Cloudflare Edge:</strong> Provides HTTPS/TLS termination and DDoS mitigation for <code>fairmark.chainsona.dev</code>.</li>
         <li><strong>Solana Blockchain:</strong> Signed transactions and Memo attestations you approve are broadcast to the public Solana network and are permanently visible on-chain.</li>
       </ul>
       <h2>5. Children's Privacy &amp; Contact</h2>
-      <p>FairMark is intended for users aged 18+. For privacy questions, open an issue at <a style="color:var(--cyan)" href="https://github.com/MaikersHQ/fairmark">github.com/MaikersHQ/fairmark</a> or use the support contact listed on our Solana dApp Store listing.</p>
+      <p>FairMark is intended for users aged 18+. For privacy questions, open an issue at <a style="color:var(--cyan)" href="https://github.com/chainsona/fairmark">github.com/chainsona/fairmark</a> or use the support contact listed on our Solana dApp Store listing.</p>
     </main>`;
 
   return renderShell({
     title: "Privacy Policy — FairMark",
-    description: "Privacy Policy for FairMark (com.fairmark.seeker) by MaikersHQ.",
+    description: "Privacy Policy for FairMark (com.fairmark.seeker) by Soona.",
     activePath: "/privacy",
     body,
   });
@@ -245,7 +245,7 @@ export function renderTermsHtml(): string {
     <main class="wrap-narrow legal-wrap">
       <div class="eyebrow">LEGAL · COM.FAIRMARK.SEEKER</div>
       <h1>Terms of Use</h1>
-      <p><strong>Last updated:</strong> December 6, 2026 · <strong>Publisher:</strong> MaikersHQ (<code>com.fairmark.seeker</code>)</p>
+      <p><strong>Last updated:</strong> December 6, 2026 · <strong>Publisher:</strong> Soona (<code>com.fairmark.seeker</code>)</p>
       <div class="bezel" style="margin:22px 0">
         <div class="bezel-core" style="padding:22px 24px">
           <h2 style="margin-top:0">1. Informational Tool — Not Financial Advice</h2>
@@ -262,7 +262,7 @@ export function renderTermsHtml(): string {
 
   return renderShell({
     title: "Terms of Use — FairMark",
-    description: "Terms of Use and Risk Disclaimer for FairMark (com.fairmark.seeker) by MaikersHQ.",
+    description: "Terms of Use and Risk Disclaimer for FairMark (com.fairmark.seeker) by Soona.",
     activePath: "/terms",
     body,
   });
