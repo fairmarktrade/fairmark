@@ -1,9 +1,14 @@
 import { useFonts } from 'expo-font'
 import { Stack } from 'expo-router'
+import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
+import { useEffect } from 'react'
 import 'react-native-reanimated'
 import { AppProviders } from '@/components/app-providers'
+import { LaunchSplash } from '@/components/launch-splash'
 import { colors, fonts } from '@/constants/theme'
+
+void SplashScreen.preventAutoHideAsync().catch(() => {})
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -16,6 +21,12 @@ export default function RootLayout() {
     [fonts.mono]: require('../assets/fonts/JetBrainsMono-Medium.ttf'),
     [fonts.monoBold]: require('../assets/fonts/JetBrainsMono-Bold.ttf'),
   })
+
+  useEffect(() => {
+    if (fontsLoaded || fontError) {
+      void SplashScreen.hideAsync().catch(() => {})
+    }
+  }, [fontsLoaded, fontError])
 
   if (!fontsLoaded && !fontError) return null
 
@@ -46,6 +57,7 @@ export default function RootLayout() {
           }}
         />
       </Stack>
+      <LaunchSplash />
       <StatusBar style="light" />
     </AppProviders>
   )
