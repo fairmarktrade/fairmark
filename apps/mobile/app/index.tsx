@@ -3,18 +3,18 @@ import { useQuery } from '@tanstack/react-query'
 import * as Haptics from 'expo-haptics'
 import { useRouter } from 'expo-router'
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { FlatList, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native'
+import { StyleSheet } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { BottomNav, type HomeTab } from '@/components/bottom-nav'
 import { HomeCockpit } from '@/components/home-cockpit'
 import { HomeHeader } from '@/components/home-header'
-import { MarketRow } from '@/components/market-row'
+import { MARKET_SORT_MODES, MarketsPanel, type MarketAssetFilterId } from '@/components/markets-panel'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
 import { MarketsSkeleton } from '@/components/skeleton-loader'
 import { ToastBanner, type ToastMessage } from '@/components/toast-banner'
 import { WalletPanel } from '@/components/wallet-panel'
 import { DEFAULT_API_BASE_URL } from '@/constants/app-config'
-import { colors, fonts, radii } from '@/constants/theme'
+import { colors } from '@/constants/theme'
 import { useNetwork } from '@/features/network/use-network'
 import { fetchMarkets, fetchWalletRwas, fetchWidgetSummary, resolveSharedText } from '@/lib/api'
 import {
@@ -30,21 +30,6 @@ import {
 
 const FEATURED_DISLOCATION_IDS = ['nvidia', 'gold', 'tesla', 'circle-internet-group', 'spacex']
 
-const ASSET_FILTERS = [
-  { id: 'all', label: 'All' },
-  { id: 'stock', label: 'Stocks' },
-  { id: 'etf', label: 'ETFs' },
-  { id: 'commodity', label: 'Commodities' },
-]
-
-const SORT_MODES = [
-  { id: 'vol', label: 'Vol ▾' },
-  { id: 'cap', label: 'Cap ▾' },
-  { id: 'movers', label: '24h ▾' },
-] as const
-
-type SortMode = (typeof SORT_MODES)[number]['id']
-
 export default function HomeScreen() {
   const router = useRouter()
   const { account, connect, disconnect } = useSeekerWallet()
@@ -53,9 +38,8 @@ export default function HomeScreen() {
   const [tab, setTab] = useState<HomeTab>('home')
   const [searchOpen, setSearchOpen] = useState(false)
   const [search, setSearch] = useState('')
-  const [assetType, setAssetType] = useState('all')
+  const [assetType, setAssetType] = useState<MarketAssetFilterId>('all')
   const [sortIdx, setSortIdx] = useState(0)
-  const sortMode: SortMode = SORT_MODES[sortIdx].id
   const [clipboardHit, setClipboardHit] = useState<{ text: string; rwaId: string; symbol: string } | null>(null)
   const [pinned, setPinned] = useState<string[]>(['nvidia', 'tesla', 'gold'])
   const [alerts, setAlerts] = useState<SpreadAlertRule[]>([])
@@ -69,8 +53,8 @@ export default function HomeScreen() {
   }, [])
 
   const marketsQuery = useQuery({
-    queryKey: ['fairmark-markets', search, assetType],
-    queryFn: () => fetchMarkets(search, assetType),
+    queryKey: ['fairmark-markets', search],
+    queryFn: () => fetchMarkets(search, 'all'),
     refetchInterval: 20_000,
   })
 
@@ -212,90 +196,27 @@ export default function HomeScreen() {
           />
         )
       ) : tab === 'markets' ? (
-        <View style={styles.flex}>
-          <View style={styles.controls}>
-            {searchOpen || search.length > 0 ? (
-              <TextInput
-                value={search}
-                onChangeText={setSearch}
-                placeholder="Search 1,909 tokenized stocks, ETFs, gold..."
-                placeholderTextColor={colors.textMuted}
-                style={styles.searchInput}
-                autoFocus={searchOpen}
-                autoCapitalize="none"
-                autoCorrect={false}
-              />
-            ) : null}
-
-            <View style={styles.filterRow}>
-              <View style={styles.filterGroup}>
-                {ASSET_FILTERS.map((f) => (
-                  <Pressable
-                    key={f.id}
-                    onPress={() => {
-                      Haptics.selectionAsync().catch(() => {})
-                      setAssetType(f.id)
-                    }}
-                    style={[styles.filterPill, assetType === f.id && styles.filterPillActive]}
-                  >
-                    <Text style={[styles.filterText, assetType === f.id && styles.filterTextActive]}>{f.label}</Text>
-                  </Pressable>
-                ))}
-              </View>
-              <Pressable
-                onPress={() => {
-                  Haptics.selectionAsync().catch(() => {})
-                  setSortIdx((prev) => (prev + 1) % SORT_MODES.length)
-                }}
-                accessibilityRole="button"
-                accessibilityLabel="Cycle market sort order"
-                style={styles.sortPill}
-              >
-                <Text style={styles.sortText}>{SORT_MODES[sortIdx].label}</Text>
-              </Pressable>
-            </View>
-          </View>
-
-          {marketsQuery.isLoading ? (
-            <MarketsSkeleton />
-          ) : marketsQuery.isError ? (
-            <View style={styles.errorBox}>
-              <Text style={styles.errorTitle}>Market Feed Unavailable</Text>
-              <Text style={styles.errorDetail}>
-                {marketsQuery.error instanceof Error ? marketsQuery.error.message : 'Unable to reach FairMark proxy'}
-              </Text>
-              <Text style={styles.errorHint}>
-                Check internet / Private DNS connection or override API URL in the Seeker tab.
-              </Text>
-              <Pressable onPress={() => void marketsQuery.refetch()} style={styles.retryBtn}>
-                <Text style={styles.retryText}>Retry Feed</Text>
-              </Pressable>
-            </View>
-          ) : (
-            <FlatList
-              data={[...(marketsQuery.data?.markets ?? [])].sort((a, b) => {
-                if (sortMode === 'cap') return (b.marketCapUsd ?? 0) - (a.marketCapUsd ?? 0)
-                if (sortMode === 'movers') return Math.abs(b.change24hPct ?? 0) - Math.abs(a.change24hPct ?? 0)
-                return (b.volume24hUsd ?? 0) - (a.volume24hUsd ?? 0)
-              })}
-              keyExtractor={(item) => item.id}
-              renderItem={({ item }) => (
-                <MarketRow item={item} isPinned={pinned.includes(item.id)} onPress={() => openRwa(item.id)} />
-              )}
-              contentContainerStyle={styles.listContent}
-              refreshControl={
-                <RefreshControl
-                  refreshing={marketsQuery.isRefetching}
-                  onRefresh={() => {
-                    void marketsQuery.refetch()
-                    void dislocationsQuery.refetch()
-                  }}
-                  tintColor={colors.text}
-                />
-              }
-            />
-          )}
-        </View>
+        <MarketsPanel
+          markets={marketsQuery.data?.markets ?? []}
+          pinned={pinned}
+          search={search}
+          searchOpen={searchOpen}
+          assetType={assetType}
+          sortIdx={sortIdx}
+          isLoading={marketsQuery.isLoading}
+          isError={marketsQuery.isError}
+          errorMessage={marketsQuery.error instanceof Error ? marketsQuery.error.message : undefined}
+          refreshing={marketsQuery.isRefetching}
+          onChangeSearch={setSearch}
+          onChangeAssetType={setAssetType}
+          onCycleSort={() => setSortIdx((prev) => (prev + 1) % MARKET_SORT_MODES.length)}
+          onOpenRwa={openRwa}
+          onRefresh={() => {
+            void marketsQuery.refetch()
+            void dislocationsQuery.refetch()
+          }}
+          onRetry={() => void marketsQuery.refetch()}
+        />
       ) : (
         <WalletPanel
           account={account}
@@ -339,65 +260,4 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
-  flex: { flex: 1 },
-  controls: { paddingHorizontal: 18, gap: 10 },
-  searchInput: {
-    backgroundColor: colors.surfaceElevated,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.hairlineStrong,
-    borderRadius: radii.md,
-    paddingHorizontal: 14,
-    paddingVertical: 11,
-    color: colors.text,
-    fontFamily: fonts.sansMed,
-    fontSize: 14,
-  },
-  filterRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: colors.hairline,
-    gap: 8,
-  },
-  filterGroup: { flexDirection: 'row', gap: 16, flexShrink: 1 },
-  filterPill: {
-    paddingVertical: 10,
-    borderBottomWidth: 2,
-    borderBottomColor: 'transparent',
-  },
-  filterPillActive: { borderBottomColor: colors.text },
-  filterText: { color: colors.textMuted, fontFamily: fonts.sansSemi, fontSize: 13 },
-  filterTextActive: { color: colors.text },
-  sortPill: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: radii.pill,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.hairlineStrong,
-    marginBottom: 4,
-  },
-  sortText: { color: colors.textSecondary, fontFamily: fonts.mono, fontSize: 11 },
-  listContent: { paddingBottom: 20 },
-  errorBox: {
-    margin: 18,
-    padding: 18,
-    backgroundColor: colors.surfaceElevated,
-    borderColor: colors.crimsonBorder,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: radii.md,
-    gap: 6,
-  },
-  errorTitle: { color: colors.crimson, fontFamily: fonts.display, fontSize: 15 },
-  errorDetail: { color: colors.text, fontFamily: fonts.sans, fontSize: 12, lineHeight: 17 },
-  errorHint: { color: colors.textSecondary, fontFamily: fonts.sans, fontSize: 12 },
-  retryBtn: {
-    alignSelf: 'flex-start',
-    marginTop: 8,
-    backgroundColor: colors.ctaBg,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-    borderRadius: radii.pill,
-  },
-  retryText: { color: colors.ctaInk, fontFamily: fonts.sansBold, fontSize: 12 },
 })
