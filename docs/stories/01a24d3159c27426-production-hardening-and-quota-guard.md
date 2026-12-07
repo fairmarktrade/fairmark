@@ -62,5 +62,4 @@ Hardening the release surface—decoding on-chain staked `SKR`, cutting APK size
 
 ## Follow-up Check
 
-- Record the `<= 3 min` physical Seeker demo video (Seed Vault MWA connect, `soona.skr` + SGT + staked `SKR`, live `NVDA` spread, Devnet Memo proof) and attach it to the Superteam Earn submission.
-- Flip `chainsona/fairmark` from `PRIVATE` to `PUBLIC` immediately before final hackathon submission (`2026-12-15 23:59 UTC`).
+- Record the `<= 3 min` physical Seeker demo video (Seed Vault MWA connect, `soona.skr` + SGT + staked `SKR`, live `NVDA` spread, Devnet Memo proof) and submit to Superteam Earn (`2026-12-15 23:59 UTC`). (`chainsona/fairmark` flipped `PUBLIC` and Release `v1.0.0` download verified on 2026-12-07.)
