@@ -20,7 +20,7 @@
     "web": "expo start --web"
   },
   "displayName": "FairMark",
-  "description": "Skyscanner for Tokenized Stocks on Solana Seeker.",
+  "description": "Pre-trade execution terminal for tokenized stocks on Solana Seeker.",
   "usecase": "Mobile",
   "keywords": [
     "expo",

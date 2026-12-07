@@ -1,4 +1,4 @@
-# FairMark - Skyscanner for Tokenized Stocks on Solana Seeker
+# FairMark - Pre-Trade Execution Terminal for Tokenized Stocks on Solana Seeker
 
 [![Expo SDK 58](https://img.shields.io/badge/Expo-SDK_58-000020?logo=expo&logoColor=white)](https://expo.dev)
 [![React Native 0.88](https://img.shields.io/badge/React_Native-0.88-61DAFB?logo=react&logoColor=black)](https://reactnative.dev)
