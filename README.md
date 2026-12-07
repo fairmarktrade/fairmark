@@ -11,7 +11,7 @@
 > **Stop overpaying for Solana tokenized stocks. Compare every competing SPL mint against a fake-OI-filtered 69+ venue CoinGecko consensus mark, then swap in one tap via Seeker Seed Vault.**
 
 - **Installable Seeker APK (`v1.0.0`, `42.7 MB`, `arm64-v8a`, production-signed):** [Download `fairmark-v1.0.0-seeker.apk` (GitHub Release)](https://github.com/chainsona/fairmark/releases/tag/v1.0.0)
-- **Solana dApp Store (`v1.0.0` submitted — Mainnet Release NFT):** [`3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7`](https://solscan.io/token/3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7)
+- **Solana dApp Store (`v1.0.0` rejected for unused storage permissions; `v1.0.1` ready for resubmission — [postmortem](docs/stories/01a2528e131a71b8-dapp-store-permissions-rejection.md)):** `v1.0.0` Release NFT [`3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7`](https://solscan.io/token/3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7)
 - **Live Hosted Proxy & Spread Terminal:** [https://fairmark.chainsona.dev](https://fairmark.chainsona.dev) ([`/health`](https://fairmark.chainsona.dev/health) · [Privacy](https://fairmark.chainsona.dev/privacy) · [Terms](https://fairmark.chainsona.dev/terms))
 
 Built for **Long Tail: Seeker Mobile Apps with Coingecko Data**. *Data by Coingecko API* is attributed on every screen, splash, and widget; computed marks, rankings, and trap labels are disclosed as FairMark calculations.

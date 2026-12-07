@@ -1,6 +1,6 @@
 # Solana Mobile dApp Store Publisher Configuration
 # Initial app + assets upload: https://publish.solanamobile.com
-# Portal-backed CLI release: DAPP_STORE_API_KEY=<key> npx @solana-mobile/dapp-store-cli --apk-file ../fairmark-v1.0.0-seeker.apk --whats-new "Initial v1.0.0 release" --keypair <publisher-keypair.json>
+# Portal-backed CLI release: DAPP_STORE_API_KEY=<key> npx @solana-mobile/dapp-store-cli --apk-file ../fairmark-v1.0.1-seeker.apk --whats-new "Initial v1.0.1 release" --keypair <publisher-keypair.json>
 publisher:
   name: Soona
   website: https://fairmark.chainsona.dev
@@ -23,7 +23,7 @@ app:
       uri: ./assets/icon-512.png
 
 release:
-  address: "3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7" # Minted Solana dApp Store Release NFT (FairMark v1.0.0)
+  address: "3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7" # Release NFT for FairMark v1.0.0 (rejected 2026-12-07: unused storage permissions); replace with the v1.0.1 Release NFT after resubmission
   media:
     - purpose: icon
       uri: ./assets/icon-512.png
@@ -41,7 +41,7 @@ release:
       uri: ./assets/screenshots/05-markets.png
   files:
     - purpose: install
-      uri: ../fairmark-v1.0.0-seeker.apk
+      uri: ../fairmark-v1.0.1-seeker.apk
   catalog:
     en-US:
       name: FairMark
@@ -56,7 +56,7 @@ release:
         alerts, .skr identity, SGT hardware verification, and liquid + staked SKR detection.
         Data by Coingecko API. Consensus marks, mint rankings, and risk labels are computed by FairMark.
       new_in_version: >-
-        Initial v1.0.0 Solana Seeker release: Global Consensus Engine, Fake-OI trap filter,
+        Initial v1.0.1 Solana Seeker release: Global Consensus Engine, Fake-OI trap filter,
         Overpay Guardrail, 1-tap Seed Vault Jupiter V0 swaps, Home Widget, Share Sheet resolver,
         SGT + liquid and staked SKR detection, and single native Android 12+ CoinGecko splash.
       saga_features: >-

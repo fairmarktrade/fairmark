@@ -58,7 +58,7 @@ Hardening the release surface—decoding on-chain staked `SKR`, cutting APK size
 ## Limits
 
 - Upgrading a device from a debug-signed build to the production-signed APK requires `adb uninstall com.fairmark.seeker` first because the signing certificate changed.
-- Solana dApp Store `v1.0.0` submission is awaiting Solana Mobile reviewer approval in the Publisher Portal queue.
+- Solana dApp Store `v1.0.0` submission was rejected on 2026-12-07 for unused storage permissions; `v1.0.1` fixes it (see [permissions postmortem](./01a2528e131a71b8-dapp-store-permissions-rejection.md)).
 
 ## Follow-up Check
 
