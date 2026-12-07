@@ -19,14 +19,14 @@ Ready-to-upload assets and copy for the [Solana Mobile Publisher Portal](https:/
 ## Portal Metadata (Copy-Paste Ready)
 
 - **Publisher Name:** `Soona`
-- **Publisher Website:** `https://fairmark.chainsona.dev`
+- **Publisher Website:** `https://fairmark.trade`
 - **Publisher Email:** `code@chainsona.dev`
 - **App Name:** `FairMark`
 - **Android Package:** `com.fairmark.seeker`
 - **On-Chain Release NFT (`v1.0.0`):** [`3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7`](https://solscan.io/token/3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7) (Mainnet submitted; rejected 2026-12-07 for unused storage permissions, fixed in `v1.0.1`, see [postmortem](../docs/stories/01a2528e131a71b8-dapp-store-permissions-rejection.md))
-- **Website:** `https://fairmark.chainsona.dev`
-- **Privacy Policy URL:** `https://fairmark.chainsona.dev/privacy` (`HTTP 200`)
-- **Terms / License / Copyright URL:** `https://fairmark.chainsona.dev/terms` (`HTTP 200`)
+- **Website:** `https://fairmark.trade`
+- **Privacy Policy URL:** `https://fairmark.trade/privacy` (`HTTP 200`)
+- **Terms / License / Copyright URL:** `https://fairmark.trade/terms` (`HTTP 200`)
 - **Short Description (79 chars):**
   `Compare Solana tokenized stock mints vs 70+ global venues. Swap via Seed Vault.`
 - **Long Description, What's New & Testing Instructions:** see [`config.yaml`](./config.yaml).

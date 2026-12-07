@@ -63,9 +63,9 @@ function renderShell(opts: {
   <meta property="og:type" content="website" />
   <meta property="og:title" content="${escapeHtml(opts.title)}" />
   <meta property="og:description" content="${escapeHtml(opts.description)}" />
-  <meta property="og:image" content="https://fairmark.chainsona.dev/assets/og-github-1280x640.png" />
+  <meta property="og:image" content="https://fairmark.trade/assets/og-github-1280x640.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:image" content="https://fairmark.chainsona.dev/assets/og-github-1280x640.png" />
+  <meta name="twitter:image" content="https://fairmark.trade/assets/og-github-1280x640.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
@@ -224,8 +224,8 @@ export function renderPrivacyHtml(): string {
       <p>Preferences (selected Solana cluster, custom proxy URL, pinned watchlist tickers, local Consensus Proof signatures, and Android Home Widget snapshots) remain strictly on your device and are erased when you clear app storage or uninstall FairMark.</p>
       <h2>4. Network Requests &amp; Third-Party Services</h2>
       <ul>
-        <li><strong>FairMark API Proxy (<code>fairmark.chainsona.dev</code>):</strong> Transiently fetches and caches public market data from <strong>CoinGecko API</strong>, public Solana RPC state (<code>.skr</code> domains, SGT ownership, liquid &amp; staked SKR balances), and <strong>Jupiter</strong> quotes/unsigned swap payloads. Public wallet addresses sent for portfolio or swap queries are processed transiently and never stored.</li>
-        <li><strong>Cloudflare Edge:</strong> Provides HTTPS/TLS termination and DDoS mitigation for <code>fairmark.chainsona.dev</code>.</li>
+        <li><strong>FairMark API Proxy (<code>fairmark.trade</code>):</strong> Transiently fetches and caches public market data from <strong>CoinGecko API</strong>, public Solana RPC state (<code>.skr</code> domains, SGT ownership, liquid &amp; staked SKR balances), and <strong>Jupiter</strong> quotes/unsigned swap payloads. Public wallet addresses sent for portfolio or swap queries are processed transiently and never stored.</li>
+        <li><strong>Cloudflare Edge:</strong> Provides HTTPS/TLS termination and DDoS mitigation for <code>fairmark.trade</code>.</li>
         <li><strong>Solana Blockchain:</strong> Signed transactions and Memo attestations you approve are broadcast to the public Solana network and are permanently visible on-chain.</li>
       </ul>
       <h2>5. Children's Privacy &amp; Contact</h2>

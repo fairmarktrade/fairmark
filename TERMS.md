@@ -2,7 +2,7 @@
 
 **Last updated:** December 6, 2026  
 **Publisher:** Soona (`com.fairmark.seeker`)  
-**Live terms URL:** https://fairmark.chainsona.dev/terms
+**Live terms URL:** https://fairmark.trade/terms
 
 ## 1. Informational Software Only — Not Financial Advice
 

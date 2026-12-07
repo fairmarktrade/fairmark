@@ -2,7 +2,7 @@
 /**
  * FairMark Live Social Post Generator
  * Pulls live cross-venue consensus, Solana mint rankings, and fake-OI traps
- * from https://fairmark.chainsona.dev and prints ready-to-paste X posts.
+ * from https://fairmark.trade and prints ready-to-paste X posts.
  *
  * Usage:
  *   node scripts/generate-spread-post.mjs
@@ -15,7 +15,7 @@ const getArg = (prefix, fallback) => {
   return hit ? hit.slice(prefix.length) : fallback;
 };
 
-const BASE = getArg("--base=", "https://fairmark.chainsona.dev").replace(/\/$/, "");
+const BASE = getArg("--base=", "https://fairmark.trade").replace(/\/$/, "");
 const IDS = getArg("--ids=", "nvidia,tesla,apple,gold")
   .split(",")
   .map((s) => s.trim().toLowerCase())

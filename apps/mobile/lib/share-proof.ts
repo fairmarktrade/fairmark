@@ -23,6 +23,6 @@ export function buildShareProofText(params: {
     lines.push(`Fake-OI Traps Excluded: ${rec.trapVenueCount}`)
   }
   lines.push('Checked on FairMark for @solanamobile Seeker · Data by @coingecko_api')
-  lines.push('https://fairmark.chainsona.dev')
+  lines.push('https://fairmark.trade')
   return lines.join('\n')
 }

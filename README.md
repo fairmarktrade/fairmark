@@ -12,7 +12,7 @@
 
 - **Installable Seeker APK (`v1.0.0`, `42.7 MB`, `arm64-v8a`, production-signed):** [Download `fairmark-v1.0.0-seeker.apk` (GitHub Release)](https://github.com/chainsona/fairmark/releases/tag/v1.0.0)
 - **Solana dApp Store (`v1.0.0` rejected for unused storage permissions; `v1.0.1` ready for resubmission — [postmortem](docs/stories/01a2528e131a71b8-dapp-store-permissions-rejection.md)):** `v1.0.0` Release NFT [`3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7`](https://solscan.io/token/3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7)
-- **Live Hosted Proxy & Spread Terminal:** [https://fairmark.chainsona.dev](https://fairmark.chainsona.dev) ([`/health`](https://fairmark.chainsona.dev/health) · [Privacy](https://fairmark.chainsona.dev/privacy) · [Terms](https://fairmark.chainsona.dev/terms))
+- **Live Hosted Proxy & Spread Terminal:** [https://fairmark.trade](https://fairmark.trade) ([`/health`](https://fairmark.trade/health) · [Privacy](https://fairmark.trade/privacy) · [Terms](https://fairmark.trade/terms))
 
 Built for **Long Tail: Seeker Mobile Apps with Coingecko Data**. *Data by Coingecko API* is attributed on every screen, splash, and widget; computed marks, rankings, and trap labels are disclosed as FairMark calculations.
 
@@ -35,7 +35,7 @@ Deep competitive analysis: [FairMark vs Jupiter & Dec 2026 RWA Positioning](./do
 
 ## How Coingecko API Is Used
 
-All CoinGecko Analyst Pro calls run behind `apps/api` (`https://fairmark.chainsona.dev`) with SWR caching. **Zero API keys ship in the APK or repository.**
+All CoinGecko Analyst Pro calls run behind `apps/api` (`https://fairmark.trade`) with SWR caching. **Zero API keys ship in the APK or repository.**
 
 | CoinGecko Endpoint | Role in FairMark |
 | --- | --- |
@@ -67,7 +67,7 @@ All CoinGecko Analyst Pro calls run behind `apps/api` (`https://fairmark.chainso
 
 ## Setup and Local Run
 
-The release APK defaults to `https://fairmark.chainsona.dev` (zero local setup required for judges; switch to Devnet under **Seeker -> Network & Advanced** to stamp free Memo proofs via Seed Vault or Fake Wallet).
+The release APK defaults to `https://fairmark.trade` (zero local setup required for judges; switch to Devnet under **Seeker -> Network & Advanced** to stamp free Memo proofs via Seed Vault or Fake Wallet).
 
 ### 1. Self-Host Proxy (`apps/api`)
 
@@ -106,4 +106,4 @@ cd apps/mobile && npx expo prebuild -p android && cd android && ./gradlew assemb
 - [RWA Reconciliation Spec](./docs/specs/01a246a3947973bd-fairmark-rwa-reconciliation.md) · [FairMark vs Jupiter Positioning](./docs/specs/01a24d3159a07603-fairmark-vs-jupiter-positioning.md)
 - [MVP Delivery Story](./docs/stories/01a246a3948c78b9-seeker-mvp-delivery.md) · [Production Hardening & Quota Guard](./docs/stories/01a24d3159c27426-production-hardening-and-quota-guard.md)
 - [Solana dApp Store Publishing Kit](./publishing/README.md) · [Brand Kit](./design/brand/logo/brand-rationale.md)
-- [Privacy Policy](./PRIVACY.md) (`https://fairmark.chainsona.dev/privacy`) · [Terms of Use](./TERMS.md) (`https://fairmark.chainsona.dev/terms`) · [License (All Rights Reserved)](./LICENSE)
+- [Privacy Policy](./PRIVACY.md) (`https://fairmark.trade/privacy`) · [Terms of Use](./TERMS.md) (`https://fairmark.trade/terms`) · [License (All Rights Reserved)](./LICENSE)
