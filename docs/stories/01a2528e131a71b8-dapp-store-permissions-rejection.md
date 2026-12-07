@@ -64,7 +64,7 @@ Reviewer note for the resubmission:
 | --- | --- | --- |
 | Block storage permissions in `app.json` | Soona | done (`67c670a`) |
 | Keep cleartext HTTP debug-only, add plugin test | Soona | done (`7db4de2`) |
-| Resubmit `v1.0.1` in the publisher portal with the reviewer note (copy, APK checksum, and What's New options in [`publishing/README.md`](../../publishing/README.md#v101-resubmission-publisher-portal)) | Soona | open |
+| Resubmit `v1.0.1` in the publisher portal with the reviewer note | Soona | done (2026-12-08, Release NFT `Hgx9rukw3kmAJTYnMTFm9VRwPss2cxUQwdDg6ZjK9MR3`) |
 | Add `aapt2 dump permissions` to the release checklist in [`publishing/README.md`](../../publishing/README.md) | Soona | done |
 
 ## Prevention Guidance

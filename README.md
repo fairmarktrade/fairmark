@@ -11,7 +11,7 @@
 > **Stop overpaying for Solana tokenized stocks. Compare every competing SPL mint against a fake-OI-filtered 69+ venue CoinGecko consensus mark, then swap in one tap via Seeker Seed Vault.**
 
 - **Installable Seeker APK (`v1.0.0`, `42.7 MB`, `arm64-v8a`, production-signed):** [Download `fairmark-v1.0.0-seeker.apk` (GitHub Release)](https://github.com/chainsona/fairmark/releases/tag/v1.0.0)
-- **Solana dApp Store (`v1.0.0` rejected for unused storage permissions; `v1.0.1` ready for resubmission — [postmortem](docs/stories/01a2528e131a71b8-dapp-store-permissions-rejection.md)):** `v1.0.0` Release NFT [`3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7`](https://solscan.io/token/3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7)
+- **Solana dApp Store (`v1.0.1` submitted 2026-12-08, in review — Mainnet Release NFT [`Hgx9rukw3kmAJTYnMTFm9VRwPss2cxUQwdDg6ZjK9MR3`](https://solscan.io/token/Hgx9rukw3kmAJTYnMTFm9VRwPss2cxUQwdDg6ZjK9MR3)):** `v1.0.0` was rejected for unused storage permissions ([postmortem](docs/stories/01a2528e131a71b8-dapp-store-permissions-rejection.md))
 - **Live Hosted Proxy & Spread Terminal:** [https://fairmark.trade](https://fairmark.trade) ([`/health`](https://fairmark.trade/health) · [Privacy](https://fairmark.trade/privacy) · [Terms](https://fairmark.trade/terms))
 
 Built for **Long Tail: Seeker Mobile Apps with Coingecko Data**. *Data by Coingecko API* is attributed on every screen, splash, and widget; computed marks, rankings, and trap labels are disclosed as FairMark calculations.
@@ -53,7 +53,7 @@ All CoinGecko Analyst Pro calls run behind `apps/api` (`https://fairmark.trade`)
 - **V0 Jupiter Swaps & On-Chain Memo Proofs:** Signs compact Version 0 swaps via Seed Vault (protected by an Overpay Guardrail) plus Devnet/Mainnet Solana Memo Consensus Proofs for zero-cost Fake Wallet / judge verification.
 - **Seeker Identity & `SKR` Stack:** Live `.skr` resolution (`@solana-mobile/skr-domain` with `getSkrDomains` fallback), Token-2022 **SGT** verification, classic SPL liquid `SKR`, and Anchor PDA decoding for staked + unstaking `SKR` (`SKRskrmtL83pcL4YqLWt6iPefDqwXQWHSw9S9vz94BZ`).
 - **Native Android OS Triggers (`apps/mobile/plugins/with-fairmark-android.js`):** `FairMarkWidgetProvider.kt` home-screen widget, `ACTION_SEND` / `ACTION_PROCESS_TEXT` Share Sheet resolver, live spread alerts, 1-tap `Share Proof`, and single native Android 12+ CoinGecko splash.
-- **Solana dApp Store Submitted:** Production RSA-2048 signed `42.7 MB` `arm64-v8a` APK, verified asset kit in [`publishing/`](./publishing/README.md), and minted Mainnet Release NFT [`3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7`](https://solscan.io/token/3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7).
+- **Solana dApp Store Submitted:** Production RSA-2048 signed `42.7 MB` `arm64-v8a` APK, verified asset kit in [`publishing/`](./publishing/README.md), and minted Mainnet Release NFT [`Hgx9rukw3kmAJTYnMTFm9VRwPss2cxUQwdDg6ZjK9MR3`](https://solscan.io/token/Hgx9rukw3kmAJTYnMTFm9VRwPss2cxUQwdDg6ZjK9MR3) (`v1.0.1`).
 
 ---
 

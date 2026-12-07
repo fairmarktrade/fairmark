@@ -23,7 +23,7 @@ app:
       uri: ./assets/icon-512.png
 
 release:
-  address: "3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7" # Release NFT for FairMark v1.0.0 (rejected 2026-12-07: unused storage permissions); replace with the v1.0.1 Release NFT after resubmission
+  address: "Hgx9rukw3kmAJTYnMTFm9VRwPss2cxUQwdDg6ZjK9MR3" # Release NFT for FairMark v1.0.1 (submitted 2026-12-08); v1.0.0 NFT 3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7 was rejected 2026-12-07
   media:
     - purpose: icon
       uri: ./assets/icon-512.png

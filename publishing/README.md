@@ -23,7 +23,7 @@ Ready-to-upload assets and copy for the [Solana Mobile Publisher Portal](https:/
 - **Publisher Email:** `code@chainsona.dev`
 - **App Name:** `FairMark`
 - **Android Package:** `com.fairmark.seeker`
-- **On-Chain Release NFT (`v1.0.0`):** [`3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7`](https://solscan.io/token/3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7) (Mainnet submitted; rejected 2026-12-07 for unused storage permissions, fixed in `v1.0.1`, see [postmortem](../docs/stories/01a2528e131a71b8-dapp-store-permissions-rejection.md))
+- **On-Chain Release NFT (`v1.0.1`):** [`Hgx9rukw3kmAJTYnMTFm9VRwPss2cxUQwdDg6ZjK9MR3`](https://solscan.io/token/Hgx9rukw3kmAJTYnMTFm9VRwPss2cxUQwdDg6ZjK9MR3) (Mainnet, submitted 2026-12-08, in review). `v1.0.0` NFT [`3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7`](https://solscan.io/token/3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7) was rejected 2026-12-07 for unused storage permissions ([postmortem](../docs/stories/01a2528e131a71b8-dapp-store-permissions-rejection.md)).
 - **Website:** `https://fairmark.trade`
 - **Privacy Policy URL:** `https://fairmark.trade/privacy` (`HTTP 200`)
 - **Terms / License / Copyright URL:** `https://fairmark.trade/terms` (`HTTP 200`)
@@ -54,7 +54,7 @@ Ready-to-upload assets and copy for the [Solana Mobile Publisher Portal](https:/
   Removed READ/WRITE_EXTERNAL_STORAGE (unused template defaults) and disabled cleartext HTTP in release. Remaining: INTERNET (market data, swaps, RPC, widget), VIBRATE (haptic feedback), ACCESS_NETWORK_STATE (React Native connectivity checks).
   ```
 
-- **After approval:** replace `release.address` in [`config.yaml`](./config.yaml) with the new `v1.0.1` Release NFT and update the root README store line.
+- **Submitted 2026-12-08:** Release NFT [`Hgx9rukw3kmAJTYnMTFm9VRwPss2cxUQwdDg6ZjK9MR3`](https://solscan.io/token/Hgx9rukw3kmAJTYnMTFm9VRwPss2cxUQwdDg6ZjK9MR3); its install file SHA-256 matches the APK above, with `versionCode=2` and the four permissions listed.
 
 ## Portal-Backed CLI Command (Subsequent Releases)
 
