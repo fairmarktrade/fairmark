@@ -64,7 +64,7 @@ Reviewer note for the resubmission:
 | --- | --- | --- |
 | Block storage permissions in `app.json` | Soona | done (`67c670a`) |
 | Keep cleartext HTTP debug-only, add plugin test | Soona | done (`7db4de2`) |
-| Resubmit `v1.0.1` in the publisher portal with the reviewer note | Soona | open |
+| Resubmit `v1.0.1` in the publisher portal with the reviewer note (copy, APK checksum, and What's New options in [`publishing/README.md`](../../publishing/README.md#v101-resubmission-publisher-portal)) | Soona | open |
 | Add `aapt2 dump permissions` to the release checklist in [`publishing/README.md`](../../publishing/README.md) | Soona | done |
 
 ## Prevention Guidance

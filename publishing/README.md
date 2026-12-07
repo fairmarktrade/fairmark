@@ -31,6 +31,44 @@ Ready-to-upload assets and copy for the [Solana Mobile Publisher Portal](https:/
   `Compare Solana tokenized stock mints vs 70+ global venues. Swap via Seed Vault.`
 - **Long Description, What's New & Testing Instructions:** see [`config.yaml`](./config.yaml).
 
+## v1.0.1 Resubmission (Publisher Portal)
+
+`v1.0.0` was rejected on 2026-12-07 for unused permissions ([postmortem](../docs/stories/01a2528e131a71b8-dapp-store-permissions-rejection.md)). Create a new submission with:
+
+- **APK:** [`../fairmark-v1.0.1-seeker.apk`](../fairmark-v1.0.1-seeker.apk), `versionCode=2`, built from `d45f89c` (API `https://fairmark.trade`), SHA-256 `814bff09d8b75147fc5ff2d006b52fc7633922ea63678896ea87c15a09407a44`. The file is gitignored; rebuild it from that commit if it is missing.
+- **What's New** (owner picks one; both reuse facts from [`config.yaml`](./config.yaml)). No store user had `v1.0.0`, so both frame `v1.0.1` as the first release.
+
+  Option A (recommended):
+
+  ```text
+  First Solana Seeker release:
+  • Global Consensus Mark from 70+ venues (Data by Coingecko API)
+  • Fake open-interest trap filter and Overpay Guardrail
+  • 1-tap Jupiter swaps signed in Seed Vault
+  • Home-screen widget and Share Sheet mint resolver
+  • SGT verification, .skr identity, liquid + staked SKR detection
+  ```
+
+  Option B (Option A plus a permissions line):
+
+  ```text
+  First Solana Seeker release:
+  • Global Consensus Mark from 70+ venues (Data by Coingecko API)
+  • Fake open-interest trap filter and Overpay Guardrail
+  • 1-tap Jupiter swaps signed in Seed Vault
+  • Home-screen widget and Share Sheet mint resolver
+  • SGT verification, .skr identity, liquid + staked SKR detection
+  • Fewer permissions: no storage access, HTTPS only
+  ```
+
+- **Reviewer note** (notes field, not What's New):
+
+  ```text
+  Removed READ/WRITE_EXTERNAL_STORAGE (unused template defaults) and disabled cleartext HTTP in release. Remaining: INTERNET (market data, swaps, RPC, widget), VIBRATE (haptic feedback), ACCESS_NETWORK_STATE (React Native connectivity checks).
+  ```
+
+- **After approval:** replace `release.address` in [`config.yaml`](./config.yaml) with the new `v1.0.1` Release NFT and update the root README store line.
+
 ## Portal-Backed CLI Command (Subsequent Releases)
 
 ```bash
