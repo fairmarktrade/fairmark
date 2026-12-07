@@ -55,7 +55,7 @@ Reviewer note for the resubmission:
 - `aapt2 dump permissions fairmark-v1.0.1-seeker.apk` lists only the four permissions in the table above.
 - `aapt2 dump xmltree --file AndroidManifest.xml` on the release APK shows no `usesCleartextTraffic` attribute; the debug APK still has it set to `true`.
 - `apksigner verify --print-certs` shows the same certificate SHA-256 (`a610e2e3…691856`) as `v1.0.0`, so the release key is unchanged.
-- The JS bundle still targets `https://fairmark.chainsona.dev`.
+- After the [fairmark.trade cutover](./01a2529e74af71f4-fairmark-trade-domain-cutover.md), the APK was rebuilt from `d45f89c`; the JS bundle and widget default to `https://fairmark.trade`.
 - [`with-fairmark-android.test.ts`](../../apps/mobile/plugins/with-fairmark-android.test.ts) asserts the storage and overlay permissions stay blocked and the release `<application>` gets no cleartext flag.
 
 ## Corrective Actions

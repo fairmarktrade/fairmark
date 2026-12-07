@@ -98,12 +98,16 @@ Release APK build (auto-loads `~/.keys/fairmark/keystore.properties` or falls ba
 cd apps/mobile && npx expo prebuild -p android && cd android && ./gradlew assembleRelease
 ```
 
+### 3. Public Domain (`fairmark.trade`)
+
+Cloudflare serves `https://fairmark.trade` and forwards it to the API tunnel through a Worker. Setup, deploy, and verify steps: [`infra/cloudflare/fairmark-trade-proxy`](./infra/cloudflare/fairmark-trade-proxy/README.md).
+
 ---
 
 ## Documentation & Legal
 
 - [Documentation Index](./docs/index.md) — specs, PlantUML architecture diagrams, and delivery stories
 - [RWA Reconciliation Spec](./docs/specs/01a246a3947973bd-fairmark-rwa-reconciliation.md) · [FairMark vs Jupiter Positioning](./docs/specs/01a24d3159a07603-fairmark-vs-jupiter-positioning.md)
-- [MVP Delivery Story](./docs/stories/01a246a3948c78b9-seeker-mvp-delivery.md) · [Production Hardening & Quota Guard](./docs/stories/01a24d3159c27426-production-hardening-and-quota-guard.md)
+- [MVP Delivery Story](./docs/stories/01a246a3948c78b9-seeker-mvp-delivery.md) · [Production Hardening & Quota Guard](./docs/stories/01a24d3159c27426-production-hardening-and-quota-guard.md) · [dApp Store Permissions Postmortem](./docs/stories/01a2528e131a71b8-dapp-store-permissions-rejection.md) · [fairmark.trade Cutover](./docs/stories/01a2529e74af71f4-fairmark-trade-domain-cutover.md)
 - [Solana dApp Store Publishing Kit](./publishing/README.md) · [Brand Kit](./design/brand/logo/brand-rationale.md)
 - [Privacy Policy](./PRIVACY.md) (`https://fairmark.trade/privacy`) · [Terms of Use](./TERMS.md) (`https://fairmark.trade/terms`) · [License (All Rights Reserved)](./LICENSE)
