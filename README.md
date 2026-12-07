@@ -100,7 +100,7 @@ cd apps/mobile && npx expo prebuild -p android && cd android && ./gradlew assemb
 
 ### 3. Public Domain (`fairmark.trade`)
 
-Cloudflare serves `https://fairmark.trade` and forwards it to the API tunnel through a Worker. Setup, deploy, and verify steps: [`infra/cloudflare/fairmark-trade-proxy`](./infra/cloudflare/fairmark-trade-proxy/README.md).
+Production runs on the Maikers `mkr` host as a Docker Compose project published through Cloudflare Tunnel. Hostnames, ingress changes, redeploy, and rollback: [`infra/mkr`](./infra/mkr/README.md).
 
 ---
 
