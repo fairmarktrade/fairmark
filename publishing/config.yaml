@@ -1,6 +1,6 @@
 # Solana Mobile dApp Store Publisher Configuration
 # Initial app + assets upload: https://publish.solanamobile.com
-# Portal-backed CLI release: DAPP_STORE_API_KEY=<key> npx @solana-mobile/dapp-store-cli --apk-file ../fairmark-v1.0.1-seeker.apk --whats-new "Initial v1.0.1 release" --keypair <publisher-keypair.json>
+# Portal-backed CLI release: DAPP_STORE_API_KEY=<key> npx @solana-mobile/dapp-store-cli --apk-file ../fairmark-v1.0.1-seeker.apk --whats-new "<release.catalog.en-US.new_in_version below>" --keypair <publisher-keypair.json>
 publisher:
   name: Soona
   website: https://fairmark.trade
@@ -55,10 +55,14 @@ release:
         with a native Home-Screen Widget, Android Share Sheet mint resolver, live spread
         alerts, .skr identity, SGT hardware verification, and liquid + staked SKR detection.
         Data by Coingecko API. Consensus marks, mint rankings, and risk labels are computed by FairMark.
-      new_in_version: >-
-        Initial v1.0.1 Solana Seeker release: Global Consensus Engine, Fake-OI trap filter,
-        Overpay Guardrail, 1-tap Seed Vault Jupiter V0 swaps, Home Widget, Share Sheet resolver,
-        SGT + liquid and staked SKR detection, and single native Android 12+ CoinGecko splash.
+      new_in_version: |-
+        First Solana Seeker release:
+        • Global Consensus Mark from 70+ venues (Data by Coingecko API)
+        • Fake open-interest trap filter and Overpay Guardrail
+        • 1-tap Jupiter swaps signed in Seed Vault
+        • Home-screen widget and Share Sheet mint resolver
+        • SGT verification, .skr identity, liquid + staked SKR detection
+        • Fewer permissions: no storage access, HTTPS only
       saga_features: >-
         Native Seeker Connect + Seed Vault signing, Token-2022 Seeker Genesis Token (SGT) verification,
         .skr domain resolution, on-chain Anchor PDA staked SKR detection, Home-Screen Widget,
