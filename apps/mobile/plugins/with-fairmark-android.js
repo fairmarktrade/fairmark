@@ -217,8 +217,9 @@ function withFairMarkAndroid(config) {
       }
     }
 
-    // Allow cleartext HTTP for local USB adb-reverse proxy testing
-    app.$['android:usesCleartextTraffic'] = 'true'
+    // Cleartext HTTP (local USB adb-reverse proxy testing) stays debug-only: Expo's
+    // src/debug and src/debugOptimized manifests already set usesCleartextTraffic=true,
+    // so release builds ship HTTPS-only for dApp Store review.
 
     app.receiver = app.receiver || []
     const hasWidget = app.receiver.some((r) => r.$['android:name'] === '.FairMarkWidgetProvider')
