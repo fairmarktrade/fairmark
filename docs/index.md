@@ -18,6 +18,7 @@ AI-agent browsing map for FairMark specifications, competitive research, archite
 | Document | Type | Description |
 | --- | --- | --- |
 | [Seeker MVP Delivery & Dispersion Verification](./stories/01a246a3948c78b9-seeker-mvp-delivery.md) | success | Captures live CoinGecko NVDA dispersion evidence, fake-OI trap detection, Seeker Connect architecture patterns, and production deployment follow-ups. |
+| [Repository Moved to the fairmarktrade Org](./stories/01a257fe0d8171e0-github-org-transfer.md) | workflow | Records the GitHub transfer to `fairmarktrade/fairmark`, link updates, redirect checks, re-rendered judge's cut end card, and the pending API rebuild on `mkr`. |
 | [fairmark.trade Domain Cutover](./stories/01a2529e74af71f4-fairmark-trade-domain-cutover.md) | workflow | Records the Cloudflare zone setup, the `fairmark.trade` tunnel ingress on `mkr`, the temporary Worker bridge, API redeploy, and live endpoint checks. |
 | [Solana dApp Store Permissions Rejection](./stories/01a2528e131a71b8-dapp-store-permissions-rejection.md) | postmortem | Explains the v1.0.0 rejection for unused storage permissions, the justified v1.0.1 permission set, debug-only cleartext HTTP, and the pre-submission `aapt2` permission check. |
 | [Production Hardening, Staked SKR & CoinGecko Quota Guard](./stories/01a24d3159c27426-production-hardening-and-quota-guard.md) | success | Records Anchor PDA staked SKR decoding, 42.7 MB arm64-v8a production signing, single native Android 12+ splash, CoinGecko idle quota burn elimination, and 1-tap Share Proof. |
