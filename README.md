@@ -10,7 +10,7 @@
 
 > **Stop overpaying for Solana tokenized stocks. Compare every competing SPL mint against a fake-OI-filtered 69+ venue CoinGecko consensus mark, then swap in one tap via Seeker Seed Vault.**
 
-- **Installable Seeker APK (`v1.0.0`, `42.7 MB`, `arm64-v8a`, production-signed):** [Download `fairmark-v1.0.0-seeker.apk` (GitHub Release)](https://github.com/chainsona/fairmark/releases/tag/v1.0.0)
+- **Installable Seeker APK (`v1.0.0`, `42.7 MB`, `arm64-v8a`, production-signed):** [Download `fairmark-v1.0.0-seeker.apk` (GitHub Release)](https://github.com/fairmarktrade/fairmark/releases/tag/v1.0.0)
 - **Solana dApp Store (`v1.0.1` submitted 2026-12-08, in review — Mainnet Release NFT [`Hgx9rukw3kmAJTYnMTFm9VRwPss2cxUQwdDg6ZjK9MR3`](https://solscan.io/token/Hgx9rukw3kmAJTYnMTFm9VRwPss2cxUQwdDg6ZjK9MR3)):** `v1.0.0` was rejected for unused storage permissions ([postmortem](docs/stories/01a2528e131a71b8-dapp-store-permissions-rejection.md))
 - **Live Hosted Proxy & Spread Terminal:** [https://fairmark.trade](https://fairmark.trade) ([`/health`](https://fairmark.trade/health) · [Privacy](https://fairmark.trade/privacy) · [Terms](https://fairmark.trade/terms))
 

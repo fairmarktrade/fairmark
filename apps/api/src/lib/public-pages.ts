@@ -86,7 +86,7 @@ function renderShell(opts: {
           ${navItem("/privacy", "Privacy", opts.activePath === "/privacy")}
           ${navItem("/terms", "Terms", opts.activePath === "/terms")}
         </nav>
-        <a class="cta-pill white sm" href="https://github.com/chainsona/fairmark/releases/tag/v1.0.0">
+        <a class="cta-pill white sm" href="https://github.com/fairmarktrade/fairmark/releases/tag/v1.0.0">
           <span>APK</span><span class="cta-orb">↗</span>
         </a>
       </header>
@@ -99,7 +99,7 @@ function renderShell(opts: {
           <a href="/health">/health</a>
           <a href="/privacy">Privacy Policy</a>
           <a href="/terms">Terms of Use</a>
-          <a href="https://github.com/chainsona/fairmark">GitHub / Source</a>
+          <a href="https://github.com/fairmarktrade/fairmark">GitHub / Source</a>
         </div>
       </div>
     </footer>
@@ -132,7 +132,7 @@ export function renderLandingHtml(params: {
                 See the real global price—and the cheapest mint—before you tap swap on Seeker.
               </p>
               <div class="cta-row">
-                <a class="cta-pill lime" href="https://github.com/chainsona/fairmark/releases/tag/v1.0.0">
+                <a class="cta-pill lime" href="https://github.com/fairmarktrade/fairmark/releases/tag/v1.0.0">
                   <span>Get Seeker APK (v1.0.0)</span><span class="cta-orb">↗</span>
                 </a>
                 <a class="cta-pill ghost" href="#live-bento">
@@ -178,10 +178,10 @@ export function renderLandingHtml(params: {
               <h2>One tap before every swap.</h2>
               <p class="sec-sub">Install FairMark v1.0.0 on your Seeker—or audit the live source-available proxy.</p>
               <div class="cta-row" style="margin-top:8px;justify-content:center">
-                <a class="cta-pill lime" href="https://github.com/chainsona/fairmark/releases/tag/v1.0.0">
+                <a class="cta-pill lime" href="https://github.com/fairmarktrade/fairmark/releases/tag/v1.0.0">
                   <span>Download Seeker APK</span><span class="cta-orb">↗</span>
                 </a>
-                <a class="cta-pill ghost" href="https://github.com/chainsona/fairmark">
+                <a class="cta-pill ghost" href="https://github.com/fairmarktrade/fairmark">
                   <span>Inspect GitHub Repo</span><span class="cta-orb">↗</span>
                 </a>
               </div>
@@ -229,7 +229,7 @@ export function renderPrivacyHtml(): string {
         <li><strong>Solana Blockchain:</strong> Signed transactions and Memo attestations you approve are broadcast to the public Solana network and are permanently visible on-chain.</li>
       </ul>
       <h2>5. Children's Privacy &amp; Contact</h2>
-      <p>FairMark is intended for users aged 18+. For privacy questions, open an issue at <a style="color:var(--cyan)" href="https://github.com/chainsona/fairmark">github.com/chainsona/fairmark</a> or use the support contact listed on our Solana dApp Store listing.</p>
+      <p>FairMark is intended for users aged 18+. For privacy questions, open an issue at <a style="color:var(--cyan)" href="https://github.com/fairmarktrade/fairmark">github.com/fairmarktrade/fairmark</a> or use the support contact listed on our Solana dApp Store listing.</p>
     </main>`;
 
   return renderShell({

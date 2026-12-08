@@ -41,4 +41,4 @@ FairMark is intended for users aged 18+ and is not directed to children under 13
 
 ## 6. Changes & Contact
 
-Updates to this policy are published at https://fairmark.trade/privacy and in this repository. For privacy inquiries, open an issue at https://github.com/chainsona/fairmark or contact Soona via the support email listed on our Solana dApp Store publisher listing.
+Updates to this policy are published at https://fairmark.trade/privacy and in this repository. For privacy inquiries, open an issue at https://github.com/fairmarktrade/fairmark or contact Soona via the support email listed on our Solana dApp Store publisher listing.
