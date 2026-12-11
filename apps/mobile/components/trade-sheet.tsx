@@ -5,7 +5,14 @@ import type { SeekerWalletAccount } from '@/components/seeker-wallet-provider'
 import { TokenAvatar } from '@/components/token-avatar'
 import { TradeReceipt } from '@/components/trade-receipt'
 import { colors, fonts, monoNum, radii } from '@/constants/theme'
-import { computeSavingsUsd, formatBps, formatUsd, type RankedSolanaMint, type SwapQuoteResponse } from '@/lib/api'
+import {
+  computeSavingsUsd,
+  formatBps,
+  formatUsd,
+  type PreflightResult,
+  type RankedSolanaMint,
+  type SwapQuoteResponse,
+} from '@/lib/api'
 
 export interface SwapPreset {
   label: string
@@ -33,6 +40,7 @@ interface TradeSheetProps {
   slippageBps: number
   quoteLoading: boolean
   quoteData?: SwapQuoteResponse
+  preflight?: PreflightResult | null
   txStage: TxStage
   txError: string | null
   lastTxSig: string | null
@@ -140,6 +148,7 @@ export function TradeSheet(props: TradeSheetProps) {
                 quoteLoading={props.quoteLoading}
                 quoteData={quoteData}
                 savingsUsd={savingsUsd}
+                preflight={props.preflight}
                 onCycleSlippage={props.onCycleSlippage}
               />
             </>

@@ -1,7 +1,7 @@
 import { fireEvent, render } from '@testing-library/react-native'
 import { describe, expect, it, vi } from 'vitest'
 import { TradeSheet, type SwapPreset } from '@/components/trade-sheet'
-import type { RankedSolanaMint } from '@/lib/api'
+import type { PreflightResult, RankedSolanaMint } from '@/lib/api'
 
 vi.mock('expo-web-browser', () => ({
   openBrowserAsync: vi.fn(),
@@ -133,5 +133,60 @@ describe('TradeSheet', () => {
     expect(
       screen.getByText('Data by Coingecko API · Mint rankings, savings & guardrails computed by FairMark.'),
     ).toBeTruthy()
+  })
+
+  it('shows the size-aware preflight verdict and hides the row without one', async () => {
+    const preflight: PreflightResult = {
+      sizeUsd: 50,
+      decision: 'WARN',
+      recommended: {
+        symbol: 'NVDAX',
+        solanaMint: bestMint.solanaMint,
+        issuerName: 'xStocks',
+        priceUsd: 133.79,
+        bpsVsConsensus: 62,
+        slippageBps: 1,
+        netEdgeBps: -63,
+        liquidityUsd: 4_000_000,
+        impactPctOfLiquidity: 0,
+        decision: 'WARN',
+        reasons: ['Costs 63 bps above global consensus'],
+      },
+      alternatives: [],
+      consensusMarkUsd: 133.2,
+      summary: '$50 NVDAX',
+    }
+    const props = {
+      onClose: vi.fn(),
+      symbol: 'NVDA',
+      clusterLabel: 'Mainnet',
+      isDevnet: false,
+      onToggleCluster: vi.fn(),
+      activeMint: bestMint,
+      bestMint,
+      worstMintBps: 369.0,
+      presets,
+      selectedPresetIdx: 0,
+      slippageBps: 100,
+      quoteLoading: false,
+      txStage: 'idle' as const,
+      txError: null,
+      lastTxSig: null,
+      onSwitchToBestMint: vi.fn(),
+      onSelectPreset: vi.fn(),
+      onCycleSlippage: vi.fn(),
+      onConnect: vi.fn(),
+      onJupiterSwap: vi.fn(),
+      onAttest: vi.fn(),
+      onDevnetAirdrop: vi.fn(),
+      getExplorerUrl: (p: string) => `https://explorer.solana.com/${p}`,
+    }
+
+    const withVerdict = await render(<TradeSheet {...props} visible preflight={preflight} />)
+    expect(withVerdict.getByText('Preflight $50')).toBeTruthy()
+    expect(withVerdict.getByText('WARN · Costs 63 bps above global consensus')).toBeTruthy()
+
+    const withoutVerdict = await render(<TradeSheet {...props} visible preflight={null} />)
+    expect(withoutVerdict.queryByText('Preflight $50')).toBeNull()
   })
 })

@@ -31,7 +31,7 @@ This spec adds a size-aware preflight check that turns a reconciliation into a d
 
 ### Non-Goals
 
-- Push notifications, alert delivery, or any mobile UI change (next feature).
+- Push notifications and alert delivery (next feature).
 - Authentication, quotas, paid tiers, or public data resale.
 - Multi-router executable quoting (Jupiter, Titan, DFlow) — the check uses CoinGecko pool liquidity today.
 
@@ -56,6 +56,12 @@ Without `size`, the route returns exactly the previous payload, so shipped `v1.0
 
 Net edge is recomputed per mint as `-bpsVsConsensus - estimateSlippageBps(liquidityUsd, sizeUsd)`, reusing the same constant-product approximation as the engine.
 
+## Mobile Surface
+
+The trade sheet in [`apps/mobile/app/rwa/[id].tsx`](../../apps/mobile/app/rwa/[id].tsx) requests the reconciliation at the selected preset notional whenever the sheet opens, selecting only the `preflight` block. [`trade-receipt.tsx`](../../apps/mobile/components/trade-receipt.tsx) renders a single guardrail row — `Preflight $50` with the verdict and the first reason — tinted lime for `ALLOW`, amber for `WARN`, and crimson for `BLOCK`. When no verdict is available the row is omitted, so the receipt never claims a check that did not run.
+
+Presets are small by design (`$10`–`$100`), so most verdicts will read `ALLOW` on thin-notional impact alone; the row exists to surface price-versus-consensus, which is independent of size.
+
 ## Diagram: Preflight Request Flow
 
 ![Preflight request flow](./diagrams/01a264045beb724f/preflight-flow.svg)
@@ -73,10 +79,13 @@ This diagram shows how a trade size becomes a verdict. Read it when changing the
 - The same request without `size` returns the pre-existing payload byte-for-byte in shape.
 - An invalid `size` (`abc`, `0`, `-5`, `99999999`) returns `400` without calling CoinGecko.
 - A mint whose price deviates more than `3500` bps is never recommended as a discount; it is blocked as a unit/scale mismatch.
+- The trade sheet shows the verdict for the selected preset and omits the row when no verdict exists.
 - Non-CSS, non-Markdown source files stay under 420 LOC.
 
 ## Test Plan
 
 - `apps/api/src/lib/preflight.test.ts`: size flip on a thin pool (`WARN` at `$200`, `BLOCK` at `$1,000`); cheaper-but-thin mint loses to a deeper mint as size grows; unit/scale mismatch blocks; unknown depth warns with a null edge; explicit mint pinning; `BLOCK` with no recommendation when nothing is priced.
 - `apps/api/src/lib/consensus.test.ts`: unchanged engine behaviour at the reference notional.
+- `apps/mobile/lib/api.test.ts`: `describePreflight` maps each decision to its tone, falls back to the no-quote reason, and returns `null` for a missing block.
+- `apps/mobile/components/trade-sheet.test.tsx`: the receipt renders `Preflight $50` with `WARN · Costs 63 bps above global consensus`, and renders nothing when the block is `null`.
 - Manual smoke test: `PORT=8812 node dist/index.js`, then `curl 'http://127.0.0.1:8812/api/rwa/nvidia?size=2000'` returns `NVDAX` with a `WARN` verdict and populated `alternatives`.

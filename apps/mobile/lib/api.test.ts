@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { computeSavingsUsd, formatBps, formatUsd } from './api'
+import { computeSavingsUsd, describePreflight, formatBps, formatUsd, type PreflightResult } from './api'
 
 describe('FairMark mobile formatters', () => {
   it('formats USD across billions, millions, and standard currency', () => {
@@ -20,5 +20,39 @@ describe('FairMark mobile formatters', () => {
     expect(computeSavingsUsd(-6, 369, 100)).toBeCloseTo(3.75, 2)
     expect(computeSavingsUsd(369, -6, 100)).toBeCloseTo(-3.75, 2)
     expect(computeSavingsUsd(null, 100, 100)).toBeNull()
+  })
+
+  it('maps preflight verdicts to guardrail tones and reasons', () => {
+    const base: PreflightResult = {
+      sizeUsd: 2000,
+      decision: 'ALLOW',
+      recommended: {
+        symbol: 'NVDAX',
+        solanaMint: 'Xsc9',
+        issuerName: 'xStocks',
+        priceUsd: 134.06,
+        bpsVsConsensus: -38,
+        slippageBps: 5.5,
+        netEdgeBps: 32.5,
+        liquidityUsd: 3_600_000,
+        impactPctOfLiquidity: 0.06,
+        decision: 'ALLOW',
+        reasons: ['Priced within consensus at this size'],
+      },
+      alternatives: [],
+      consensusMarkUsd: 134.4,
+      summary: '$2,000 NVDAX',
+    }
+
+    expect(describePreflight(base)).toMatchObject({
+      decision: 'ALLOW',
+      tone: 'ok',
+      sizeLabel: '$2.0K',
+      reason: 'Priced within consensus at this size',
+    })
+    expect(describePreflight({ ...base, decision: 'WARN' })?.tone).toBe('warn')
+    expect(describePreflight({ ...base, decision: 'BLOCK' })?.tone).toBe('block')
+    expect(describePreflight({ ...base, recommended: null })?.reason).toBe('No Solana mint carries a live quote')
+    expect(describePreflight(null)).toBeNull()
   })
 })

@@ -47,4 +47,4 @@ When a ranking depends on a trade size, do not add a second ranking function. Pa
 
 - Revisit thresholds once real fill data exists: compare preflight `slippageBps` against realised Jupiter fill impact on the same mints.
 - If more than a fifth of `ALLOW` verdicts route to a mint that later fails a depth check, the impact model needs concentrated-liquidity handling.
-- Wire the mobile trade sheet to pass its own notional; until then the endpoint is only reachable manually.
+- The trade sheet now passes its preset notional and the receipt renders the verdict row. Presets top out at `$100`, so the next check is whether a larger notional input changes what traders actually do with the verdict.

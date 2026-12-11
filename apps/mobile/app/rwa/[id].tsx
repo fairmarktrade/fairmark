@@ -84,6 +84,14 @@ export default function RwaDetailScreen() {
 
   const bestSavingsPer100 = computeSavingsUsd(bestMint?.bpsVsConsensus, worstMintBps, 100)
 
+  const preflightQuery = useQuery({
+    queryKey: ['fairmark-preflight', rwaId, preset.notionalUsd],
+    enabled: sheetOpen && preset.notionalUsd > 0,
+    queryFn: () => fetchRwaDetail(rwaId, preset.notionalUsd),
+    select: (payload) => payload.preflight ?? null,
+    retry: 1,
+  })
+
   const quoteQuery = useQuery({
     queryKey: ['fairmark-quote', activeMint?.solanaMint, preset.payMint, preset.rawAmount, slippageBps],
     enabled: sheetOpen && Boolean(activeMint?.solanaMint) && !isDevnet,
@@ -375,6 +383,7 @@ export default function RwaDetailScreen() {
             slippageBps={slippageBps}
             quoteLoading={quoteQuery.isLoading}
             quoteData={quoteQuery.data}
+            preflight={preflightQuery.data ?? null}
             txStage={txStage}
             txError={txError}
             lastTxSig={lastTxSig}

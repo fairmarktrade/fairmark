@@ -1,7 +1,15 @@
 import React from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { colors, fonts, monoNum, radii } from '@/constants/theme'
-import { formatBps, formatSecuritySummary, formatUsd, type RankedSolanaMint, type SwapQuoteResponse } from '@/lib/api'
+import {
+  describePreflight,
+  formatBps,
+  formatSecuritySummary,
+  formatUsd,
+  type PreflightResult,
+  type RankedSolanaMint,
+  type SwapQuoteResponse,
+} from '@/lib/api'
 
 interface TradeReceiptProps {
   activeMint: RankedSolanaMint
@@ -12,11 +20,13 @@ interface TradeReceiptProps {
   quoteLoading: boolean
   quoteData?: SwapQuoteResponse
   savingsUsd: number | null
+  preflight?: PreflightResult | null
   onCycleSlippage: () => void
 }
 
 export function TradeReceipt(props: TradeReceiptProps) {
   const { activeMint, payLabel, notionalUsd, isOverpriced, slippageBps, quoteLoading, quoteData, savingsUsd } = props
+  const preflight = describePreflight(props.preflight)
   const impactPct = quoteData ? Number(quoteData.priceImpactPct) * 100 : null
   const securitySummary = formatSecuritySummary(activeMint.security)
   const estShares = activeMint.priceUsd && activeMint.priceUsd > 0 ? notionalUsd / activeMint.priceUsd : null
@@ -91,6 +101,28 @@ export function TradeReceipt(props: TradeReceiptProps) {
             </Text>
           </View>
         ) : null}
+        {preflight ? (
+          <View style={[styles.line, styles.preflightLine]}>
+            <Text style={styles.lineKey}>Preflight {preflight.sizeLabel}</Text>
+            <Text
+              style={[
+                styles.lineVal,
+                monoNum,
+                {
+                  color:
+                    preflight.tone === 'ok'
+                      ? colors.emerald
+                      : preflight.tone === 'warn'
+                        ? colors.amber
+                        : colors.crimson,
+                },
+              ]}
+              numberOfLines={2}
+            >
+              {preflight.decision} · {preflight.reason}
+            </Text>
+          </View>
+        ) : null}
         {!isOverpriced && savingsUsd !== null && savingsUsd >= 0.05 ? (
           <View style={[styles.line, styles.savingsLine]}>
             <Text style={styles.savingsKey}>Est. Savings vs Worst Mint</Text>
@@ -130,6 +162,12 @@ const styles = StyleSheet.create({
   lineKey: { color: colors.textSecondary, fontFamily: fonts.sans, fontSize: 12 },
   lineVal: { color: colors.text, fontFamily: fonts.mono, fontSize: 12, flexShrink: 1, textAlign: 'right' },
   savingsLine: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.hairline,
+    paddingTop: 10,
+    marginTop: 2,
+  },
+  preflightLine: {
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.hairline,
     paddingTop: 10,

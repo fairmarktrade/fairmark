@@ -81,6 +81,31 @@ export interface RankedSolanaMint {
   security?: SolanaTokenSecurity | null
 }
 
+export type PreflightDecision = 'ALLOW' | 'WARN' | 'BLOCK'
+
+export interface PreflightQuote {
+  symbol: string
+  solanaMint: string
+  issuerName: string
+  priceUsd: number
+  bpsVsConsensus: number | null
+  slippageBps: number | null
+  netEdgeBps: number | null
+  liquidityUsd: number | null
+  impactPctOfLiquidity: number | null
+  decision: PreflightDecision
+  reasons: string[]
+}
+
+export interface PreflightResult {
+  sizeUsd: number
+  decision: PreflightDecision
+  recommended: PreflightQuote | null
+  alternatives: PreflightQuote[]
+  consensusMarkUsd: number
+  summary: string
+}
+
 export interface RwaReconciliationResponse {
   id: string
   symbol: string
@@ -118,6 +143,7 @@ export interface RwaReconciliationResponse {
   methodologyNote: string
   attribution: string
   computedDisclaimer?: string
+  preflight?: PreflightResult
 }
 
 export interface ResolvedTextResponse {
@@ -234,8 +260,9 @@ export async function fetchMarkets(q = '', type = 'all'): Promise<MarketsRespons
   return apiGet<MarketsResponse>(`/api/markets${qs ? `?${qs}` : ''}`)
 }
 
-export async function fetchRwaDetail(id: string): Promise<RwaReconciliationResponse> {
-  return apiGet<RwaReconciliationResponse>(`/api/rwa/${encodeURIComponent(id)}`)
+export async function fetchRwaDetail(id: string, sizeUsd?: number): Promise<RwaReconciliationResponse> {
+  const qs = sizeUsd && sizeUsd > 0 ? `?size=${Math.round(sizeUsd)}` : ''
+  return apiGet<RwaReconciliationResponse>(`/api/rwa/${encodeURIComponent(id)}${qs}`)
 }
 
 export async function resolveSharedText(text: string): Promise<ResolvedTextResponse> {
@@ -352,6 +379,25 @@ export function formatSecuritySummary(sec?: SolanaTokenSecurity | null): string 
   if (sec.mintAuthorityActive === true) parts.push('Mint auth')
   else if (sec.mintAuthorityActive === false) parts.push('Mint revoked')
   return parts.length > 0 ? parts.join(' · ') : null
+}
+
+export interface PreflightDisplay {
+  decision: PreflightDecision
+  tone: 'ok' | 'warn' | 'block'
+  sizeLabel: string
+  reason: string
+}
+
+/** Maps a preflight verdict to display strings and a guardrail tone. */
+export function describePreflight(preflight?: PreflightResult | null): PreflightDisplay | null {
+  if (!preflight) return null
+  const tone = preflight.decision === 'ALLOW' ? 'ok' : preflight.decision === 'WARN' ? 'warn' : 'block'
+  return {
+    decision: preflight.decision,
+    tone,
+    sizeLabel: formatUsd(preflight.sizeUsd, 0),
+    reason: preflight.recommended?.reasons?.[0] ?? 'No Solana mint carries a live quote',
+  }
 }
 
 export function formatBps(bps: number | null | undefined): string {
