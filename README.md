@@ -12,7 +12,7 @@
 
 - **Installable Seeker APK (`v1.0.0`, `42.7 MB`, `arm64-v8a`, production-signed):** [Download `fairmark-v1.0.0-seeker.apk` (GitHub Release)](https://github.com/fairmarktrade/fairmark/releases/tag/v1.0.0)
 - **Solana dApp Store (`v1.0.1` live — Mainnet Release NFT [`Hgx9rukw3kmAJTYnMTFm9VRwPss2cxUQwdDg6ZjK9MR3`](https://solscan.io/token/Hgx9rukw3kmAJTYnMTFm9VRwPss2cxUQwdDg6ZjK9MR3)):** Install on Seeker from the store (`solanadappstore://details?id=com.fairmark.seeker`) or via [fairmark.trade/install](https://fairmark.trade/install). `v1.0.0` was rejected for unused storage permissions ([postmortem](docs/stories/01a2528e131a71b8-dapp-store-permissions-rejection.md))
-- **Live Hosted Proxy & Spread Terminal:** [https://fairmark.trade](https://fairmark.trade) ([`/health`](https://fairmark.trade/health) · [Privacy](https://fairmark.trade/privacy) · [Terms](https://fairmark.trade/terms))
+- **Live Hosted Proxy & Spread Terminal:** [https://fairmark.trade](https://fairmark.trade) ([`/health`](https://fairmark.trade/health) · [`/api/rwa/nvidia?size=2000`](https://fairmark.trade/api/rwa/nvidia?size=2000) · [Privacy](https://fairmark.trade/privacy) · [Terms](https://fairmark.trade/terms))
 
 Built for **Long Tail: Seeker Mobile Apps with Coingecko Data**. *Data by Coingecko API* is attributed on every screen, splash, and widget; computed marks, rankings, and trap labels are disclosed as FairMark calculations.
 

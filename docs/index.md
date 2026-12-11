@@ -1,5 +1,5 @@
 ---
-date: 2026-12-07
+date: 2026-12-11
 ---
 
 # FairMark Documentation Index
@@ -12,11 +12,13 @@ AI-agent browsing map for FairMark specifications, competitive research, archite
 | --- | --- |
 | [FairMark RWA Reconciliation Spec](./specs/01a246a3947973bd-fairmark-rwa-reconciliation.md) | Defines FairMark's Global Consensus Mark engine, fake-OI filtering, Solana SPL mint ranking, Android OS surfaces, API contract, and PlantUML architecture diagrams. |
 | [FairMark vs Jupiter & Dec 2026 RWA Positioning](./specs/01a24d3159a07603-fairmark-vs-jupiter-positioning.md) | Live X-verified competitive analysis against Jupiter and Solana RWA rails, Long Tail 5-track EV math, Darwin red-team risks, and dApp Store readiness checklist. |
+| [Size-Aware Preflight Check](./specs/01a264045beb724f-preflight-size-aware-order-check.md) | Defines the ALLOW/WARN/BLOCK preflight, its depth and unit-mismatch thresholds, and the `?size`/`?mint` route contract. |
 
 ## Stories
 
 | Document | Type | Description |
 | --- | --- | --- |
+| [Preflight Shipped](./stories/01a264045beb724f-preflight-shipped.md) | success | Records re-pricing mints at the trader's notional, the live NVDA result, and why the check stays inside the app instead of a resold data feed. |
 | [Solana dApp Store Approval & v1.0.1 Live](./stories/01a25517e2b072f0-dapp-store-approval.md) | success | Records the `v1.0.1` approval and live listing, why the resubmission passed (three justified permissions, debug-only cleartext), the new `fairmark.trade/install` page, and the release path for future versions. |
 | [Seeker MVP Delivery & Dispersion Verification](./stories/01a246a3948c78b9-seeker-mvp-delivery.md) | success | Captures live CoinGecko NVDA dispersion evidence, fake-OI trap detection, Seeker Connect architecture patterns, and production deployment follow-ups. |
 | [Repository Moved to the fairmarktrade Org](./stories/01a257fe0d8171e0-github-org-transfer.md) | workflow | Records the GitHub transfer to `fairmarktrade/fairmark`, link updates, redirect checks, re-rendered judge's cut end card, and the live API link update on `mkr`. |
