@@ -1,0 +1,26 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam componentStyle rectangle
+
+actor Trader
+participant "Mobile\nTrade Sheet" as App
+participant "GET /api/rwa/:id\n?size&mint" as Route
+participant "reconcileRwaMarket\nconsensus.ts" as Engine
+participant "buildPreflight\npreflight.ts" as Preflight
+database "CoinGecko\nAnalyst Pro" as CG
+
+Trader -> App : enters a USD notional
+App -> Route : size=2000, optional mint
+Route -> Route : zod guard 0 < size <= 10M
+Route -> Engine : rwa id
+Engine -> CG : venues, issuer mints, pools
+CG --> Engine : raw rows
+Engine --> Route : consensus mark + ranked mints
+Route -> Preflight : reconciliation, sizeUsd, mint
+Preflight -> Preflight : slippage at size, impact, net edge
+Preflight --> Route : ALLOW / WARN / BLOCK
+Route --> App : payload + preflight
+App --> Trader : verdict for that size
+@enduml

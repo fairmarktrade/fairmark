@@ -6,13 +6,12 @@ import { cors } from "hono/cors";
 import { z } from "zod";
 import { CoinGeckoClient } from "./lib/coingecko.js";
 import { reconcileRwaMarket } from "./lib/consensus.js";
+import { buildPreflight } from "./lib/preflight.js";
 import { readPublicAsset, renderLandingHtml, renderPrivacyHtml, renderTermsHtml } from "./lib/public-pages.js";
 import { resolveSharedTextToRwa } from "./lib/resolver.js";
 import { getMarketSessionStatus } from "./lib/session.js";
-import {
-  buildJupiterSwapTx, fetchJupiterQuote, lookupSeekerIdentity,
-  SKR_MINT, SOL_MINT, USDC_MINT,
-} from "./lib/solana.js";
+import { lookupSeekerIdentity, SKR_MINT } from "./lib/solana.js";
+import { registerSwapRoutes } from "./lib/swap-routes.js";
 import { attachStakedSkrToBalances } from "./lib/wallet-balances.js";
 
 function loadLocalEnv() {
@@ -184,11 +183,25 @@ async function buildRwaReconciliation(id: string) {
   };
 }
 
+/** Optional USD notional; when present the response carries a size-aware preflight verdict. */
+const preflightSizeSchema = z.coerce.number().positive().max(10_000_000);
+
 app.get("/api/rwa/:id", async (c) => {
   const id = c.req.param("id");
+  const size = c.req.query("size");
+  const parsed = size === undefined ? null : preflightSizeSchema.safeParse(size);
+  if (parsed && !parsed.success) return c.json({ error: "size must be a positive USD notional" }, 400);
   try {
     const payload = await buildRwaReconciliation(id);
-    return c.json(payload);
+    if (!parsed) return c.json(payload);
+    const notional = parsed.data;
+    return c.json({
+      ...payload,
+      preflight: buildPreflight(payload.reconciliation, {
+        sizeUsd: notional,
+        mint: c.req.query("mint"),
+      }),
+    });
   } catch (err) {
     return c.json(
       { error: err instanceof Error ? err.message : `Failed to load RWA ${id}` },
@@ -345,58 +358,7 @@ app.get("/api/wallet/:address/rwas", async (c) => {
   });
 });
 
-const quoteQuerySchema = z.object({
-  inputMint: z.string().default(USDC_MINT),
-  outputMint: z.string().min(32),
-  amount: z.string().regex(/^\d+$/),
-  slippageBps: z.coerce.number().int().min(10).max(1500).default(100),
-});
-
-app.get("/api/swap/quote", async (c) => {
-  const parsed = quoteQuerySchema.safeParse({
-    inputMint: c.req.query("inputMint") || USDC_MINT,
-    outputMint: c.req.query("outputMint"),
-    amount: c.req.query("amount"),
-    slippageBps: c.req.query("slippageBps") || 100,
-  });
-  if (!parsed.success) {
-    return c.json({ error: parsed.error.flatten() }, 400);
-  }
-  try {
-    const quote = await fetchJupiterQuote(parsed.data);
-    return c.json({
-      ...quote,
-      supportedPayMints: { SOL: SOL_MINT, USDC: USDC_MINT },
-    });
-  } catch (err) {
-    return c.json(
-      { error: err instanceof Error ? err.message : "Jupiter quote failed" },
-      502
-    );
-  }
-});
-
-const swapBuildSchema = z.object({
-  userPublicKey: z.string().min(32),
-  quoteResponse: z.record(z.unknown()),
-});
-
-app.post("/api/swap/build", async (c) => {
-  const body = await c.req.json().catch(() => null);
-  const parsed = swapBuildSchema.safeParse(body);
-  if (!parsed.success) {
-    return c.json({ error: parsed.error.flatten() }, 400);
-  }
-  try {
-    const tx = await buildJupiterSwapTx(parsed.data);
-    return c.json(tx);
-  } catch (err) {
-    return c.json(
-      { error: err instanceof Error ? err.message : "Swap build failed" },
-      502
-    );
-  }
-});
+registerSwapRoutes(app);
 
 const port = Number(process.env.PORT || 8789);
 serve({ fetch: app.fetch, port, hostname: "0.0.0.0" }, (info) => {
