@@ -68,8 +68,15 @@ release:
 
 solana_mobile_dapp_publisher_portal:
   google_store_package: ""
+  reviewer_note: >-
+    No new permissions and no native surface changes in this build. It adds a size-aware preflight verdict
+    to the trade receipt: the app requests /api/rwa/:id?size=<notional> from the same fairmark.trade host it
+    already calls, and renders ALLOW / WARN / BLOCK with the reason at the selected notional. Permissions
+    remain INTERNET (market data, swaps, RPC, widget), VIBRATE (haptics), and ACCESS_NETWORK_STATE (React
+    Native connectivity checks); the release manifest is HTTPS-only with no storage access.
   testing_instructions: >-
     1. Open FairMark and explore the Home Cockpit or swipe across Markets tabs (All / Stocks / ETFs / Commodities).
     2. Tap NVDA or GOLD to view Global Consensus Mark, ranked Solana SPL mints, Spread Ruler, and excluded Fake-OI traps.
-    3. Tap Seeker tab -> Connect with Seeker to test Seed Vault MWA connection, SGT badge, and liquid + staked SKR detection.
-    4. Switch to Devnet under Network & Advanced to stamp a zero-cost on-chain Memo Consensus Proof, or preview live Mainnet Jupiter quotes in TradeSheet.
+    3. Open the trade sheet and confirm the receipt shows a "Preflight $50" row with ALLOW / WARN / BLOCK and its reason; switching preset size refreshes the verdict.
+    4. Tap Seeker tab -> Connect with Seeker to test Seed Vault MWA connection, SGT badge, and liquid + staked SKR detection.
+    5. Switch to Devnet under Network & Advanced to stamp a zero-cost on-chain Memo Consensus Proof, or preview live Mainnet Jupiter quotes in TradeSheet.
