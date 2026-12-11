@@ -1,6 +1,6 @@
 # Solana Mobile dApp Store Publisher Configuration
 # Initial app + assets upload: https://publish.solanamobile.com
-# Portal-backed CLI release: DAPP_STORE_API_KEY=<key> npx @solana-mobile/dapp-store-cli --apk-file ../fairmark-v1.0.1-seeker.apk --whats-new "<release.catalog.en-US.new_in_version below>" --keypair <publisher-keypair.json>
+# Portal-backed CLI release: DAPP_STORE_API_KEY=<key> npx @solana-mobile/dapp-store-cli --apk-file ../fairmark-v1.0.2-seeker.apk --whats-new "<release.catalog.en-US.new_in_version below>" --keypair <publisher-keypair.json>
 publisher:
   name: Soona
   website: https://fairmark.trade
@@ -23,7 +23,7 @@ app:
       uri: ./assets/icon-512.png
 
 release:
-  address: "Hgx9rukw3kmAJTYnMTFm9VRwPss2cxUQwdDg6ZjK9MR3" # Release NFT for FairMark v1.0.1 (submitted 2026-12-08); v1.0.0 NFT 3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7 was rejected 2026-12-07
+  address: "Hgx9rukw3kmAJTYnMTFm9VRwPss2cxUQwdDg6ZjK9MR3" # v1.0.1 Release NFT; replace with the new v1.0.2 Release NFT minted on submission. v1.0.0 NFT 3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7 was rejected 2026-12-07
   media:
     - purpose: icon
       uri: ./assets/icon-512.png
@@ -41,7 +41,7 @@ release:
       uri: ./assets/screenshots/05-markets.png
   files:
     - purpose: install
-      uri: ../fairmark-v1.0.1-seeker.apk
+      uri: ../fairmark-v1.0.2-seeker.apk
   catalog:
     en-US:
       name: FairMark
@@ -56,13 +56,11 @@ release:
         alerts, .skr identity, SGT hardware verification, and liquid + staked SKR detection.
         Data by Coingecko API. Consensus marks, mint rankings, and risk labels are computed by FairMark.
       new_in_version: |-
-        First Solana Seeker release:
-        • Global Consensus Mark from 70+ venues (Data by Coingecko API)
-        • Fake open-interest trap filter and Overpay Guardrail
-        • 1-tap Jupiter swaps signed in Seed Vault
-        • Home-screen widget and Share Sheet mint resolver
-        • SGT verification, .skr identity, liquid + staked SKR detection
-        • Fewer permissions: no storage access, HTTPS only
+        Preflight verdict for the order you are about to place:
+        • New: a size-aware ALLOW / WARN / BLOCK check on the trade receipt, at the notional you selected
+        • Blocks orders that are too large for pool depth, unit/scale mismatches such as 1g gold vs a 1oz mark, and mints pricing above the Global Consensus Mark
+        • Unchanged: 70+ venue consensus mark, fake open-interest trap filter, 1-tap Seed Vault swaps, home-screen widget, and Share Sheet mint resolver
+        • Data by Coingecko API. Verdicts and rankings are computed by FairMark.
       saga_features: >-
         Native Seeker Connect + Seed Vault signing, Token-2022 Seeker Genesis Token (SGT) verification,
         .skr domain resolution, on-chain Anchor PDA staked SKR detection, Home-Screen Widget,

@@ -32,6 +32,7 @@ If FairMark answers *"at my size, which mint, and is it fair?"* with one verdict
 - `tsc --noEmit` clean; `npm run build` clean; focused suites `11/11` passing.
 - Smoke test on a local build: `/health` `200`, invalid `size` `400`, `?size=2000` returns a populated `preflight`.
 - `index.ts` reduced from 443 to 390 lines by extracting the Jupiter swap routes to [`swap-routes.ts`](../../apps/api/src/lib/swap-routes.ts), bringing the entrypoint back under the repo's 420-line cap.
+- `v1.0.2` release APK built from a regenerated `android/` prebuild: `versionCode=3`, `versionName=1.0.2`, v2+v3 signed by `CN=FairMark, O=Soona`, permissions limited to `INTERNET`, `VIBRATE`, `ACCESS_NETWORK_STATE`. The Hermes bundle contains `describePreflight` and both `Preflight` strings, confirming the receipt row shipped in the artifact. SHA-256 `2db3de21402012a3ee38d7eb66df01640fdc3ea15c30dfc5869d1103c58c44b3`.
 
 ## Reusable Pattern
 
