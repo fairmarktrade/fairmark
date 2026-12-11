@@ -23,7 +23,8 @@ Ready-to-upload assets and copy for the [Solana Mobile Publisher Portal](https:/
 - **Publisher Email:** `code@chainsona.dev`
 - **App Name:** `FairMark`
 - **Android Package:** `com.fairmark.seeker`
-- **On-Chain Release NFT (`v1.0.1`):** [`Hgx9rukw3kmAJTYnMTFm9VRwPss2cxUQwdDg6ZjK9MR3`](https://solscan.io/token/Hgx9rukw3kmAJTYnMTFm9VRwPss2cxUQwdDg6ZjK9MR3) (Mainnet, submitted 2026-12-08, in review). `v1.0.0` NFT [`3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7`](https://solscan.io/token/3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7) was rejected 2026-12-07 for unused storage permissions ([postmortem](../docs/stories/01a2528e131a71b8-dapp-store-permissions-rejection.md)).
+- **On-Chain Release NFT (`v1.0.1`, live):** [`Hgx9rukw3kmAJTYnMTFm9VRwPss2cxUQwdDg6ZjK9MR3`](https://solscan.io/token/Hgx9rukw3kmAJTYnMTFm9VRwPss2cxUQwdDg6ZjK9MR3) (Mainnet, approved and installable in the Solana dApp Store). `v1.0.0` NFT [`3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7`](https://solscan.io/token/3FqwbHkyQG7ch73VscgLhAe5HemwKTH2YbjnDdJ1VRW7) was rejected 2026-12-07 for unused storage permissions ([postmortem](../docs/stories/01a2528e131a71b8-dapp-store-permissions-rejection.md)).
+- **Install Deep Link:** `solanadappstore://details?id=com.fairmark.seeker` (per [Solana Mobile docs](https://docs.solanamobile.com/dapp-store/link-to-dapp-listing-page)); shared through `https://fairmark.trade/install`.
 - **Website:** `https://fairmark.trade`
 - **Privacy Policy URL:** `https://fairmark.trade/privacy` (`HTTP 200`)
 - **Terms / License / Copyright URL:** `https://fairmark.trade/terms` (`HTTP 200`)
@@ -31,9 +32,9 @@ Ready-to-upload assets and copy for the [Solana Mobile Publisher Portal](https:/
   `Compare Solana tokenized stock mints vs 70+ global venues. Swap via Seed Vault.`
 - **Long Description, What's New & Testing Instructions:** see [`config.yaml`](./config.yaml).
 
-## v1.0.1 Resubmission (Publisher Portal)
+## v1.0.1 Resubmission and Approval (Publisher Portal)
 
-`v1.0.0` was rejected on 2026-12-07 for unused permissions ([postmortem](../docs/stories/01a2528e131a71b8-dapp-store-permissions-rejection.md)). Create a new submission with:
+`v1.0.0` was rejected on 2026-12-07 for unused permissions ([postmortem](../docs/stories/01a2528e131a71b8-dapp-store-permissions-rejection.md)). `v1.0.1` was submitted the next day and **approved — it is the version live in the store**. The submission record is kept below for the next release cycle:
 
 - **APK:** [`../fairmark-v1.0.1-seeker.apk`](../fairmark-v1.0.1-seeker.apk), `versionCode=2`, built from `d45f89c` (API `https://fairmark.trade`), SHA-256 `814bff09d8b75147fc5ff2d006b52fc7633922ea63678896ea87c15a09407a44`. The file is gitignored; rebuild it from that commit if it is missing.
 - **What's New** (final, owner chose Option B on 2026-12-07; also in [`config.yaml`](./config.yaml) `new_in_version`):
@@ -54,7 +55,7 @@ Ready-to-upload assets and copy for the [Solana Mobile Publisher Portal](https:/
   Removed READ/WRITE_EXTERNAL_STORAGE (unused template defaults) and disabled cleartext HTTP in release. Remaining: INTERNET (market data, swaps, RPC, widget), VIBRATE (haptic feedback), ACCESS_NETWORK_STATE (React Native connectivity checks).
   ```
 
-- **Submitted 2026-12-08:** Release NFT [`Hgx9rukw3kmAJTYnMTFm9VRwPss2cxUQwdDg6ZjK9MR3`](https://solscan.io/token/Hgx9rukw3kmAJTYnMTFm9VRwPss2cxUQwdDg6ZjK9MR3); its install file SHA-256 matches the APK above, with `versionCode=2` and the four permissions listed.
+- **Submitted 2026-12-08, approved:** Release NFT [`Hgx9rukw3kmAJTYnMTFm9VRwPss2cxUQwdDg6ZjK9MR3`](https://solscan.io/token/Hgx9rukw3kmAJTYnMTFm9VRwPss2cxUQwdDg6ZjK9MR3); its install file SHA-256 matches the APK above, with `versionCode=2` and the four permissions listed.
 
 ## Portal-Backed CLI Command (Subsequent Releases)
 

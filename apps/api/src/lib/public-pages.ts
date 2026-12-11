@@ -25,8 +25,16 @@ export function readPublicAsset(rawName: string): Response | null {
   });
 }
 
+export const DAPP_STORE_PACKAGE = "com.fairmark.seeker";
+export const DAPP_STORE_DEEP_LINK = `solanadappstore://details?id=${DAPP_STORE_PACKAGE}`;
+export const APK_RELEASE_URL = "https://github.com/fairmarktrade/fairmark/releases/latest";
+export const X_HANDLE = "fairmark_trade";
+export const X_PROFILE_URL = `https://x.com/${X_HANDLE}`;
+
 const FM_MARK_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14l-2.2 4H9.4v3.4h7.2l-2 3.8H9.4V21H5V3z" fill="#FFFFFF"/><circle cx="17.8" cy="17.8" r="2.6" fill="#D4FF00"/></svg>`;
 const CG_MARK_SVG = `<svg width="17" height="17" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#FFE866"/><path d="M16 54c1-13 5-25 13-32 7-6 18-5 22 1 3 5 1 11-5 14-5 2-10 2-13 5-2 3-3 8-4 13z" fill="#4BCC00"/><path d="M29 22c-6 4-10 13-11 26l4 2c2-11 6-18 11-22 3-2 7-3 10-3-4-4-10-5-14-3z" fill="#35AF00"/><circle cx="37" cy="27" r="4.2" fill="#FFFFFF"/><circle cx="38.2" cy="26.6" r="2.1" fill="#0D1217"/></svg>`;
+const GH_MARK_SVG = `<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>`;
+const X_MARK_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>`;
 
 function escapeHtml(raw: string): string {
   return raw
@@ -39,7 +47,7 @@ function escapeHtml(raw: string): string {
 function renderShell(opts: {
   title: string;
   description: string;
-  activePath: "/" | "/privacy" | "/terms";
+  activePath: "/" | "/install" | "/status" | "/privacy" | "/terms";
   body: string;
   session?: MarketSessionStatus;
   script?: string;
@@ -65,6 +73,7 @@ function renderShell(opts: {
   <meta property="og:description" content="${escapeHtml(opts.description)}" />
   <meta property="og:image" content="https://fairmark.trade/assets/og-github-1280x640.png" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@${X_HANDLE}" />
   <meta name="twitter:image" content="https://fairmark.trade/assets/og-github-1280x640.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -82,12 +91,13 @@ function renderShell(opts: {
         <span class="island-sep"></span>
         <nav class="island-links">
           ${navItem("/#live-bento", "Live Proof", false, "hide-sm")}
+          ${navItem("/install", "Install", opts.activePath === "/install")}
           ${navItem("/health", "API", false, "hide-sm")}
           ${navItem("/privacy", "Privacy", opts.activePath === "/privacy")}
           ${navItem("/terms", "Terms", opts.activePath === "/terms")}
         </nav>
-        <a class="cta-pill white sm" href="https://github.com/fairmarktrade/fairmark/releases/tag/v1.0.0">
-          <span>APK</span><span class="cta-orb">↗</span>
+        <a class="cta-pill white sm" href="/install">
+          <span>Install</span><span class="cta-orb">↗</span>
         </a>
       </header>
     </div>
@@ -96,10 +106,11 @@ function renderShell(opts: {
       <div class="foot-inner">
         <span>Data by Coingecko API · Consensus marks, mint rankings, and risk labels are computed by FairMark.</span>
         <div class="foot-links">
-          <a href="/health">/health</a>
+          <a href="/status">Status</a>
           <a href="/privacy">Privacy Policy</a>
           <a href="/terms">Terms of Use</a>
-          <a href="https://github.com/fairmarktrade/fairmark">GitHub / Source</a>
+          <a href="https://github.com/fairmarktrade/fairmark">${GH_MARK_SVG}<span>GitHub / Source</span></a>
+          <a href="${X_PROFILE_URL}" rel="me">${X_MARK_SVG}<span>X / @${X_HANDLE}</span></a>
         </div>
       </div>
     </footer>
@@ -112,6 +123,7 @@ function renderShell(opts: {
 export function renderLandingHtml(params: {
   coingeckoMode: string;
   session: MarketSessionStatus;
+  isAndroid?: boolean;
 }): string {
   const modeText = params.coingeckoMode === "analyst_pro" ? "ANALYST PRO" : params.coingeckoMode.toUpperCase();
   const body = `
@@ -132,13 +144,20 @@ export function renderLandingHtml(params: {
                 See the real global price—and the cheapest mint—before you tap swap on Seeker.
               </p>
               <div class="cta-row">
-                <a class="cta-pill lime" href="https://github.com/fairmarktrade/fairmark/releases/tag/v1.0.0">
-                  <span>Get Seeker APK (v1.0.0)</span><span class="cta-orb">↗</span>
-                </a>
+                ${params.isAndroid
+                  ? `<a class="cta-pill lime" href="${DAPP_STORE_DEEP_LINK}">
+                  <span>Install on Seeker</span><span class="cta-orb">↗</span>
+                </a>`
+                  : `<a class="cta-pill lime" href="/install">
+                  <span>Get it on Seeker</span><span class="cta-orb">↗</span>
+                </a>`}
                 <a class="cta-pill ghost" href="#live-bento">
                   <span>Check live spreads</span><span class="cta-orb">↓</span>
                 </a>
               </div>
+              ${params.isAndroid
+                ? `<p style="margin:10px 0 0;font-size:13px;color:var(--sec)">Not on Seeker? <a href="/install" style="color:var(--lime);text-decoration:none">Sideload the signed APK ↗</a></p>`
+                : ""}
               <div id="hero-tape" class="hero-tape" aria-label="Live consensus spreads">
                 <span class="tape-chip"><strong>NVDA</strong> syncing live…</span>
                 <span class="tape-chip"><strong>GOLD</strong> syncing…</span>
@@ -176,10 +195,10 @@ export function renderLandingHtml(params: {
             <div class="bezel-core closing-core">
               <div class="eyebrow" style="margin:0">42 MB · ARM64-V8A · SOLANA SEEKER</div>
               <h2>One tap before every swap.</h2>
-              <p class="sec-sub">Install FairMark v1.0.0 on your Seeker—or audit the live source-available proxy.</p>
+              <p class="sec-sub">FairMark is live on the Solana dApp Store—install on Seeker, or audit the live source-available proxy.</p>
               <div class="cta-row" style="margin-top:8px;justify-content:center">
-                <a class="cta-pill lime" href="https://github.com/fairmarktrade/fairmark/releases/tag/v1.0.0">
-                  <span>Download Seeker APK</span><span class="cta-orb">↗</span>
+                <a class="cta-pill lime" href="/install">
+                  <span>Install on Seeker</span><span class="cta-orb">↗</span>
                 </a>
                 <a class="cta-pill ghost" href="https://github.com/fairmarktrade/fairmark">
                   <span>Inspect GitHub Repo</span><span class="cta-orb">↗</span>
@@ -199,6 +218,136 @@ export function renderLandingHtml(params: {
     session: params.session,
     body,
     script: LANDING_SCRIPT,
+  });
+}
+
+export function renderInstallHtml(): string {
+  const body = `
+    <main class="wrap-narrow legal-wrap">
+      <div class="eyebrow">INSTALL · LIVE ON THE SOLANA DAPP STORE</div>
+      <h1>Install FairMark on Seeker</h1>
+      <p class="sec-sub">One tap, no sideloading. FairMark ships from the Solana dApp Store as <code>${DAPP_STORE_PACKAGE}</code>.</p>
+
+      <div class="bezel" style="margin:22px 0">
+        <div class="bezel-core" style="padding:22px 24px">
+          <h2 style="margin-top:0">1. On your Seeker</h2>
+          <p>Tap below on the device. It opens FairMark's listing in the dApp Store, where you install it like any other app.</p>
+          <div class="cta-row">
+            <a class="cta-pill lime" href="${DAPP_STORE_DEEP_LINK}">
+              <span>Open in dApp Store</span><span class="cta-orb">↗</span>
+            </a>
+          </div>
+          <p style="margin-bottom:0">Nothing happens on a computer—that link only resolves on a device with the dApp Store installed. On the phone you can also search <strong>FairMark</strong> in the store, or paste:<br /><code>${DAPP_STORE_DEEP_LINK}</code></p>
+        </div>
+      </div>
+
+      <div class="bezel" style="margin:22px 0">
+        <div class="bezel-core" style="padding:22px 24px">
+          <h2 style="margin-top:0">2. Anywhere else</h2>
+          <p>The dApp Store only runs on Seeker and Saga. On another Android device, sideload the same production-signed build.</p>
+          <div class="cta-row">
+            <a class="cta-pill ghost" href="${APK_RELEASE_URL}">
+              <span>Download signed APK</span><span class="cta-orb">↗</span>
+            </a>
+            <a class="cta-pill ghost" href="https://github.com/fairmarktrade/fairmark">
+              <span>Read the source</span><span class="cta-orb">↗</span>
+            </a>
+          </div>
+          <p style="margin-bottom:0"><code>arm64-v8a</code> · Android 12+ · RSA-2048 signed (<code>CN=FairMark, O=Soona</code>) · permissions: <code>INTERNET</code>, <code>VIBRATE</code>, <code>ACCESS_NETWORK_STATE</code></p>
+        </div>
+      </div>
+
+      <h2>What you need</h2>
+      <ul>
+        <li>A Seeker or Saga with the dApp Store, or any Android 12+ phone for the APK.</li>
+        <li>A Seed Vault or MWA wallet. FairMark never creates, requests, or stores keys.</li>
+        <li>Nothing else: no account, no sign-up, no API key.</li>
+      </ul>
+
+      <h2>What you get</h2>
+      <ul>
+        <li><strong>Global Consensus Mark:</strong> OI-weighted trimmed median across 69+ venues, with fake-OI wash venues stripped out.</li>
+        <li><strong>Overpay Guardrail:</strong> colliding-ticker and <code>1g</code>/<code>1oz</code> unit mismatches flagged before you sign, with a one-tap switch to the best liquid mint.</li>
+        <li><strong>On-chain safety:</strong> GT Score, mint/freeze authority, holder count, and top-10 concentration on every mint.</li>
+        <li><strong>Seeker-native execution:</strong> Jupiter V0 swaps signed in Seed Vault, home-screen widget, and Share Sheet <code>$TICKER</code> resolver.</li>
+      </ul>
+
+      <h2>Troubleshooting</h2>
+      <ul>
+        <li><strong>Link does not open:</strong> the dApp Store must be installed and signed in. Search the store instead of tapping.</li>
+        <li><strong>APK install blocked:</strong> Android asks you to allow installs from the browser or file manager you downloaded with. That switch is normal for sideloading.</li>
+        <li><strong>Data looks stale:</strong> check <a href="/health">/health</a>; if the proxy is healthy, pull down to refresh in the app.</li>
+      </ul>
+    </main>`;
+
+  return renderShell({
+    title: "Install FairMark on Solana Seeker",
+    description:
+      "FairMark is live on the Solana dApp Store. Install in one tap on Seeker, or sideload the production-signed APK. Data by Coingecko API.",
+    activePath: "/install",
+    body,
+  });
+}
+
+function formatUptime(seconds: number): string {
+  const days = Math.floor(seconds / 86400);
+  const hours = Math.floor((seconds % 86400) / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  if (days > 0) return `${days}d ${hours}h`;
+  if (hours > 0) return `${hours}h ${minutes}m`;
+  if (minutes > 0) return `${minutes}m`;
+  return "<1m";
+}
+
+export function renderStatusHtml(params: {
+  coingeckoMode: string;
+  session: MarketSessionStatus;
+  cache: { entries: number; hits: number; misses: number };
+  uptimeSeconds: number;
+}): string {
+  const modeText = params.coingeckoMode === "analyst_pro" ? "Analyst Pro" : params.coingeckoMode;
+  const { hits, misses, entries } = params.cache;
+  const sampled = hits + misses;
+  const hitRate = sampled > 0 ? Math.round((hits / sampled) * 100) : 0;
+  const isGap = params.session.phase === "WEEKEND_GAP" || params.session.phase === "DAILY_PAUSE";
+  const row = (label: string, value: string, note = "") => `
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:11px 0;border-bottom:1px solid var(--line)">
+          <span style="color:var(--sec);font-size:13px">${escapeHtml(label)}</span>
+          <span style="text-align:right"><span style="font-family:'JetBrains Mono',monospace;font-size:13px">${escapeHtml(value)}</span>${note ? `<span style="display:block;color:var(--muted);font-size:11px">${escapeHtml(note)}</span>` : ""}</span>
+        </div>`;
+
+  const body = `
+    <main class="wrap-narrow legal-wrap">
+      <div class="eyebrow">STATUS · COM.FAIRMARK.SEEKER</div>
+      <h1>Service status</h1>
+      <p style="display:flex;align-items:center;gap:9px;font-size:15px;margin:0 0 6px">
+        <span class="pulse-dot${isGap ? " amber" : ""}"></span>
+        <strong>All systems operational</strong>
+      </p>
+      <p class="sec-sub">Live from the proxy that serves every screen in the FairMark app. No account, no tracking.</p>
+
+      <div class="bezel" style="margin:22px 0">
+        <div class="bezel-core" style="padding:8px 24px 14px">
+          ${row("API proxy", "Operational", "fairmark.trade")}
+          ${row("Market data", modeText, "Data by Coingecko API")}
+          ${row("Market session", params.session.label, `${params.session.etTimeLabel}${params.session.nextTransitionLabel ? ` · ${params.session.nextTransitionLabel}` : ""}`)}
+          ${row("Cached responses", String(entries), `${hitRate}% hit rate over ${sampled} requests`)}
+          ${row("Uptime", formatUptime(params.uptimeSeconds), "since last deploy")}
+        </div>
+      </div>
+
+      <p>This page reflects the same probe used by monitoring. Machine-readable equivalent: <a href="/health" style="color:var(--cyan)">/health</a> (JSON).</p>
+      <p style="color:var(--muted)">Session detail: ${escapeHtml(params.session.detail)}</p>
+      <p style="color:var(--muted)">Consensus marks, mint rankings, and risk labels are computed by FairMark from Coingecko API data.</p>
+    </main>`;
+
+  return renderShell({
+    title: "Service Status — FairMark",
+    description:
+      "Live status for the FairMark proxy: API health, CoinGecko data tier, market session, and cache telemetry.",
+    activePath: "/status",
+    body,
+    session: params.session,
   });
 }
 

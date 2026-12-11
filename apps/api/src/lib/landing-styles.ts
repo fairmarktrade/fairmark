@@ -270,8 +270,9 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(-
 footer { border-top: 1px solid var(--line); padding: 28px 0 48px; font-size: 12px; color: var(--muted); }
 .foot-inner { max-width: 1160px; margin: 0 auto; padding: 0 24px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; }
 .foot-links { display: flex; gap: 18px; flex-wrap: wrap; }
-.foot-links a { color: var(--sec); text-decoration: none; }
+.foot-links a { color: var(--sec); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
 .foot-links a:hover { color: var(--ink); }
+.foot-links svg { flex: none; }
 
 /* Scroll Reveals (GPU-safe transform + opacity) */
 .reveal { opacity: 0; transform: translateY(22px); transition: opacity 0.72s var(--ease), transform 0.72s var(--ease); transition-delay: var(--d, 0ms); }

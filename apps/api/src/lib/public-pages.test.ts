@@ -1,10 +1,18 @@
 import { describe, expect, it } from "vitest";
 import {
+  APK_RELEASE_URL,
+  DAPP_STORE_DEEP_LINK,
+  DAPP_STORE_PACKAGE,
   PUBLIC_ASSET_FILES,
+  renderInstallHtml,
   renderLandingHtml,
   renderPrivacyHtml,
+  renderStatusHtml,
   renderTermsHtml,
+  X_HANDLE,
+  X_PROFILE_URL,
 } from "./public-pages.js";
+import type { MarketSessionStatus } from "./session.js";
 
 describe("public HTML pages", () => {
   it("renders Pitch-Master Carbon Monolith landing with Fluid Island nav, Double-Bezel Bento, and CoinGecko attribution", () => {
@@ -32,7 +40,47 @@ describe("public HTML pages", () => {
     expect(html).toContain("/assets/seeker-home.png");
     expect(html).toContain('href="/privacy"');
     expect(html).toContain('href="/terms"');
+    expect(html).toContain('href="/install"');
+    expect(html).toMatch(/<a href="https:\/\/github\.com\/fairmarktrade\/fairmark"><svg width="14"/);
+    expect(X_HANDLE).toBe("fairmark_trade");
+    expect(html).toContain(`href="${X_PROFILE_URL}" rel="me"`);
+    expect(html).toContain(`<span>X / @${X_HANDLE}</span>`);
+    expect(html).toContain(`<meta name="twitter:site" content="@${X_HANDLE}" />`);
     expect(PUBLIC_ASSET_FILES.has("seeker-home.png")).toBe(true);
+  });
+
+  it("renders the install page with the dApp Store deep link and an APK fallback", () => {
+    const html = renderInstallHtml();
+    expect(DAPP_STORE_PACKAGE).toBe("com.fairmark.seeker");
+    expect(DAPP_STORE_DEEP_LINK).toBe("solanadappstore://details?id=com.fairmark.seeker");
+    expect(html).toContain(`href="${DAPP_STORE_DEEP_LINK}"`);
+    expect(html).toContain(`href="${APK_RELEASE_URL}"`);
+    expect(html).toContain("Open in dApp Store");
+    expect(html).toContain('<a href="/install" class="active">Install</a>');
+    expect(html).toContain("Data by Coingecko API");
+    expect(html).toContain('href="/privacy"');
+  });
+
+  it("sends Android visitors straight to the dApp Store and everyone else to /install", () => {
+    const session: MarketSessionStatus = {
+      phase: "US_REGULAR",
+      label: "US Regular",
+      detail: "Wall St open",
+      tradFiOpen: true,
+      solanaAlwaysOpen: true,
+      etTimeLabel: "Tue 10:00 ET",
+      nextTransitionIso: "2026-12-08T21:00:00.000Z",
+      nextTransitionLabel: "close",
+    };
+    const android = renderLandingHtml({ coingeckoMode: "analyst_pro", session, isAndroid: true });
+    expect(android).toContain(`<a class="cta-pill lime" href="${DAPP_STORE_DEEP_LINK}">`);
+    expect(android).toContain("Install on Seeker");
+    expect(android).toContain("Sideload the signed APK");
+
+    const desktop = renderLandingHtml({ coingeckoMode: "analyst_pro", session, isAndroid: false });
+    expect(desktop).not.toContain(`href="${DAPP_STORE_DEEP_LINK}"`);
+    expect(desktop).toContain('<a class="cta-pill lime" href="/install">');
+    expect(desktop).toContain("Get it on Seeker");
   });
 
   it("renders non-custodial Privacy Policy and Terms of Use pages", () => {
@@ -47,5 +95,31 @@ describe("public HTML pages", () => {
     expect(terms).toContain("Not Financial Advice");
     expect(terms).toContain("All Rights Reserved");
     expect(terms).toContain("Data by Coingecko API");
+  });
+
+  it("renders a human status page and links it from the footer instead of /health", () => {
+    const html = renderStatusHtml({
+      coingeckoMode: "analyst_pro",
+      session: {
+        phase: "EXTENDED_23_5",
+        label: "23/5 Overnight",
+        detail: "Off-hours 23/5 session",
+        tradFiOpen: true,
+        solanaAlwaysOpen: true,
+        etTimeLabel: "Tue 06:28 ET",
+        nextTransitionIso: "2026-12-08T14:30:00.000Z",
+        nextTransitionLabel: "US cash open",
+      },
+      cache: { entries: 68, hits: 80, misses: 135 },
+      uptimeSeconds: 11_400,
+    });
+    expect(html).toContain("All systems operational");
+    expect(html).toContain("Analyst Pro");
+    expect(html).toContain("23/5 Overnight");
+    expect(html).toContain("37% hit rate over 215 requests");
+    expect(html).toContain("3h 10m");
+    expect(html).toContain('<a href="/status">Status</a>');
+    expect(html).not.toContain('<a href="/health">/health</a>');
+    expect(html).toContain('href="/health"');
   });
 });

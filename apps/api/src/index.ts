@@ -7,7 +7,7 @@ import { z } from "zod";
 import { CoinGeckoClient } from "./lib/coingecko.js";
 import { reconcileRwaMarket } from "./lib/consensus.js";
 import { buildPreflight } from "./lib/preflight.js";
-import { readPublicAsset, renderLandingHtml, renderPrivacyHtml, renderTermsHtml } from "./lib/public-pages.js";
+import { readPublicAsset, renderInstallHtml, renderLandingHtml, renderPrivacyHtml, renderStatusHtml, renderTermsHtml } from "./lib/public-pages.js";
 import { resolveSharedTextToRwa } from "./lib/resolver.js";
 import { getMarketSessionStatus } from "./lib/session.js";
 import { lookupSeekerIdentity, SKR_MINT } from "./lib/solana.js";
@@ -37,7 +37,24 @@ const FEATURED_WIDGET_IDS = ["nvidia", "gold", "tesla", "circle-internet-group",
 const COMPUTED_DISCLAIMER =
   "Consensus marks, mint rankings, and risk labels are computed by FairMark from Coingecko API data.";
 
-app.get("/", (c) => c.html(renderLandingHtml({ coingeckoMode: cg.getMode(), session: getMarketSessionStatus() })));
+app.get("/", (c) => {
+  const isAndroid = /android/i.test(c.req.header("user-agent") ?? "");
+  c.header("vary", "User-Agent");
+  return c.html(
+    renderLandingHtml({ coingeckoMode: cg.getMode(), session: getMarketSessionStatus(), isAndroid })
+  );
+});
+app.get("/install", (c) => c.html(renderInstallHtml()));
+app.get("/status", (c) =>
+  c.html(
+    renderStatusHtml({
+      coingeckoMode: cg.getMode(),
+      session: getMarketSessionStatus(),
+      cache: cg.cacheStats(),
+      uptimeSeconds: Math.round(process.uptime()),
+    })
+  )
+);
 app.get("/privacy", (c) => c.html(renderPrivacyHtml()));
 app.get("/terms", (c) => c.html(renderTermsHtml()));
 app.get("/assets/:file", (c) => readPublicAsset(c.req.param("file")) ?? c.notFound());

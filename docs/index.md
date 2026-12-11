@@ -17,6 +17,7 @@ AI-agent browsing map for FairMark specifications, competitive research, archite
 
 | Document | Type | Description |
 | --- | --- | --- |
+| [Solana dApp Store Approval & v1.0.1 Live](./stories/01a25517e2b072f0-dapp-store-approval.md) | success | Records the `v1.0.1` approval and live listing, why the resubmission passed (three justified permissions, debug-only cleartext), the new `fairmark.trade/install` page, and the release path for future versions. |
 | [Seeker MVP Delivery & Dispersion Verification](./stories/01a246a3948c78b9-seeker-mvp-delivery.md) | success | Captures live CoinGecko NVDA dispersion evidence, fake-OI trap detection, Seeker Connect architecture patterns, and production deployment follow-ups. |
 | [Repository Moved to the fairmarktrade Org](./stories/01a257fe0d8171e0-github-org-transfer.md) | workflow | Records the GitHub transfer to `fairmarktrade/fairmark`, link updates, redirect checks, re-rendered judge's cut end card, and the live API link update on `mkr`. |
 | [fairmark.trade Domain Cutover](./stories/01a2529e74af71f4-fairmark-trade-domain-cutover.md) | workflow | Records the Cloudflare zone setup, the `fairmark.trade` tunnel ingress on `mkr`, the temporary Worker bridge, API redeploy, and live endpoint checks. |
