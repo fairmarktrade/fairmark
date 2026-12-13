@@ -1,9 +1,12 @@
+import { walletInstall } from "./wallet-install.js";
 import { icon, logo, solana } from "./icons.js";
 
 const credits =
   '<span class="credits"><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Data by Coingecko API</a> · <a href="https://www.geckoterminal.com/solana" target="_blank" rel="noopener">GeckoTerminal</a></span>';
 
-export function renderTerminal(path: "/" | "/developers" = "/") {
+export function renderTerminal(path: "/" | "/developers" = "/", version = "", install?: string) {
+  const selected = walletInstall(install);
+  const revision = version ? "?v=" + encodeURIComponent(version) : "";
   const title =
     path === "/" ? "FairMark — Solana trading terminal" : "FairMark — Order API playground";
   const description =
@@ -32,8 +35,8 @@ export function renderTerminal(path: "/" | "/developers" = "/") {
 <meta name="twitter:image:alt" content="${alt}">
 <meta name="theme-color" content="#090a0d">
 <link rel="icon" href="/assets/favicon.png">
-<link rel="stylesheet" href="/terminal.css">
-<script type="module" src="/terminal.js"></script>
+<link rel="stylesheet" href="/terminal.css${revision}">
+<script type="module" src="/terminal.js${revision}"></script>
 </head><body class="terminal-shell">
 <header><div class="top">
 <a class="brand" href="/">${logo}FairMark</a>
@@ -116,7 +119,7 @@ ${[
 </main>
 <footer><span>FairMark estimates · No investment advice</span><span><a href="/seeker">Seeker</a><a href="/status">Status</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="https://github.com/fairmarktrade/fairmark">GitHub ${icon("external", 13)}</a></span></footer>
 <dialog aria-labelledby="modal-title"><button id="close" aria-label="Close">${icon("close", 20)}</button><div id="modal"></div><div class="dialog-foot">${credits}</div></dialog>
-<dialog class="wallet" id="wallet-panel" aria-labelledby="wallet-title"><div class="w-head"><button id="wallet-close" aria-label="Close wallet panel">${icon("close", 20)}</button><small class="chain">SOLANA · MAINNET</small><h2 id="wallet-title"></h2></div><div id="wallet-body"></div></dialog>
+<dialog class="wallet" id="wallet-panel"${selected ? ` data-install="${selected[0]}"` : ""} aria-labelledby="wallet-title"><div class="w-head"><button id="wallet-close" aria-label="Close wallet panel">${icon("close", 20)}</button><h2 id="wallet-title"></h2></div><div id="wallet-body"></div></dialog>
 <div id="toast" role="status"></div>
 <noscript>Enable JavaScript to compare markets or use the <a href="/openapi.json">order API</a>.</noscript>
 </body></html>`;

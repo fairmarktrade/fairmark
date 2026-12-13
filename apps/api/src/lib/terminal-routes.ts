@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import type { Hono } from "hono";
 import { renderTerminal } from "../web/shell.js";
@@ -6,6 +7,7 @@ export function registerTerminal(app: Hono) {
   app.get("/font-licenses.txt", (c) => c.text(readFileSync("public/font-licenses.txt", "utf8")));
   const js = readFileSync("dist/terminal.js", "utf8");
   const css = readFileSync("dist/terminal.css", "utf8");
+  const revision = createHash("sha256").update(js).update(css).digest("hex").slice(0, 16);
   const wc = process.env.WALLETCONNECT_PROJECT_ID ?? "";
   const mobile = /^[a-f0-9]{32}$/i.test(wc);
   for (const name of readdirSync("dist").filter((n) => /^wallet-[A-Z0-9]+\.js$/.test(n))) {
@@ -17,7 +19,7 @@ export function registerTerminal(app: Hono) {
     );
   }
   for (const path of ["/", "/developers"] as const) {
-    const html = renderTerminal(path).replace(
+    const html = renderTerminal(path, revision, process.env.FAIRMARK_INSTALL_WALLET).replace(
       "<body ",
       mobile ? '<body data-project="' + wc + '" ' : "<body ",
     );

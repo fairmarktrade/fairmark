@@ -1,3 +1,5 @@
+import { walletInstall } from "./wallet-install.js";
+import { icon } from "./icons.js";
 import type { WalletBalanceEnriched } from "../lib/wallet-balances.js";
 import type { LiveQuote } from "../lib/execution.js";
 import type { TradeFill } from "../lib/trade-history.js";
@@ -52,14 +54,9 @@ export function quoteView(q: LiveQuote) {
  ${q.warnings.length ? `<div class="w-risk"><b>${q.blocked ? "Swap blocked" : "Review warnings"}</b>${q.warnings.map((x) => "<div>" + e(x) + "</div>").join("")}</div>` : ""}`;
 }
 
-const installs = [
-  ["Phantom", "https://phantom.com/download"],
-  ["Solflare", "https://www.solflare.com/download/"],
-  ["Backpack", "https://backpack.app/download"],
-];
 type IconLookup = (name: string) => string | undefined;
 function walletIcon(name: string, lookup?: IconLookup) {
-  const local = name === "WalletConnect" || installs.some(([brand]) => brand === name);
+  const local = name === "WalletConnect" || walletInstall(name)?.[0] === name;
   const icon = local ? undefined : lookup?.(name);
   // Treat untrusted extension icons as images only. Never fetch a remote icon.
   const source = local
@@ -71,9 +68,33 @@ function walletIcon(name: string, lookup?: IconLookup) {
       : undefined;
   return `<i class="w-icon" aria-hidden="true">${source ? `<img src="${e(source)}" alt="" width="24" height="24">` : ""}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M20 8H5a2 2 0 0 1 0-4h13v4M3 6v12a2 2 0 0 0 2 2h15V8"/><path d="M21 12h-5a2 2 0 0 0 0 4h5z"/></svg></i>`;
 }
-export function walletChoices(names: string[], lookup?: IconLookup) {
-  const missing = installs.filter(([name]) => !names.includes(name));
-  return `<div class="w-list">${names.map((name) => `<button class="outline between" data-connect="${e(name)}"><b>${walletIcon(name, lookup)}${e(name)}</b><span>Connect ↗</span></button>`).join("")}</div>
- ${names.length ? "" : '<p class="notice">No compatible wallet found. Enable a Solana extension or open FairMark inside your wallet browser.</p>'}
- ${missing.length ? `<div class="w-install"><span>Get a wallet</span>${missing.map(([name, url]) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${walletIcon(name)}${name} ↗</a>`).join("")}</div>` : ""}`;
+export function walletChoices(names: string[], lookup?: IconLookup, install?: string) {
+  const selected = walletInstall(install);
+  const offer =
+    selected && !names.some((name) => name.toLowerCase() === selected[0].toLowerCase())
+      ? selected
+      : undefined;
+  const available = names
+    .map(
+      (name) => `
+    <button type="button" class="w-choice" data-connect="${e(name)}" aria-label="Connect ${e(name)}">
+      ${walletIcon(name, lookup)}<b>${e(name)}</b>
+      ${icon("right", 20)}<span class="w-wait"><i class="spinner"></i>Waiting…</span>
+    </button>`,
+    )
+    .join("");
+  const download = offer
+    ? `<div class="w-install"><a href="${offer[1]}" target="_blank" rel="noopener noreferrer">${walletIcon(offer[0])}Get ${offer[0]}${icon("external", 15)}</a></div>`
+    : "";
+  return `<p class="w-intro">${names.length ? "View your portfolio and recent swaps." : "No wallet detected. Enable an extension or open FairMark in your wallet browser."}</p>
+    ${names.length ? `<div class="w-list">${available}</div>` : ""}
+    <div id="w-error" role="status"></div>
+    ${download}
+    <div class="w-safety">${icon("shield", 17)}
+      <div>Each trade needs your approval.<br>Never share your recovery phrase.</div>
+    </div>
+    <div class="w-actions">
+      <a href="/privacy" target="_blank" rel="noopener">Wallet privacy${icon("external", 14)}</a>
+      <button id="w-detect" type="button" aria-label="Refresh wallet list">${icon("refresh", 14)}<span aria-live="polite">Refresh</span></button>
+    </div>`;
 }

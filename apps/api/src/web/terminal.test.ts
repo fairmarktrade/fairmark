@@ -7,12 +7,26 @@ import { sample } from "./sample.js";
 
 describe("trading terminal", () => {
   it("serves only the allowlisted wallet marks as SVG", async () => {
-    for (const wallet of ["phantom", "solflare", "backpack", "walletconnect"]) {
+    for (const wallet of ["phantom", "solflare", "backpack", "walletconnect", "jupiter"]) {
       const asset = readPublicAsset("wallet-" + wallet + ".svg");
       expect(asset?.headers.get("content-type")).toBe("image/svg+xml");
       expect(await asset!.text()).toMatch(/^<svg /);
     }
     expect(readPublicAsset("wallet-unknown.svg")).toBeNull();
+  });
+  it("only exposes allowlisted install choices and omits the wallet network eyebrow", () => {
+    expect(renderTerminal()).not.toContain("SOLANA · MAINNET");
+    expect(renderTerminal()).not.toContain("data-install");
+    expect(renderTerminal("/", "", "none")).not.toContain("data-install");
+    expect(renderTerminal("/", "", 'evil" onload=bad')).not.toContain("data-install");
+    expect(renderTerminal("/", "", "Jupiter")).toContain('data-install="Jupiter"');
+  });
+  it("versions both entry assets together on each page", () => {
+    for (const path of ["/", "/developers"] as const) {
+      const html = renderTerminal(path, "abcd1234");
+      expect(html).toContain('href="/terminal.css?v=abcd1234"');
+      expect(html).toContain('src="/terminal.js?v=abcd1234"');
+    }
   });
   it("shares the correct static preview on each entry point", async () => {
     for (const path of ["/", "/developers"] as const) {

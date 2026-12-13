@@ -36,7 +36,19 @@ try {
   await page.locator("#wallet-open").click();
   await page.locator("#w-detect").waitFor();
   assert.equal(await page.locator("#wallet-body input, [data-connect]").count(), 0);
-  assert.equal(await page.locator(".w-install a").count(), 3);
+  const install = process.env.EXPECT_INSTALL_WALLET;
+  assert.equal(await page.locator(".w-install").count(), install ? 1 : 0);
+  assert.doesNotMatch(
+    await page.locator("#wallet-panel").innerText(),
+    /SOLANA · MAINNET|Get a wallet/,
+  );
+  const versions = await page
+    .locator('script[src^="/terminal.js"],link[href^="/terminal.css"]')
+    .evaluateAll((nodes) =>
+      nodes.map((node) => new URL(node.src || node.href).searchParams.get("v")),
+    );
+  assert.equal(versions.length, 2);
+  assert.ok(versions[0] && versions[0] === versions[1]);
   async function checkIcons(selector, expected) {
     const marks = page.locator(selector + " .w-icon img");
     assert.equal(await marks.count(), expected);
@@ -53,7 +65,10 @@ try {
       await page.locator("#wallet-body").evaluate((x) => x.scrollWidth <= x.clientWidth + 1),
     );
   }
-  await checkIcons(".w-install", 3);
+  if (install) {
+    await checkIcons(".w-install", 1);
+    assert.equal((await page.locator(".w-install a").innerText()).trim(), "Get " + install);
+  }
   await shot("connect");
   const modal = page.locator("#wallet-panel");
   await page.locator("#wallet-title").click();
@@ -167,8 +182,25 @@ try {
   );
   await page.locator('[data-connect="Backpack"]').waitFor();
   await page.locator("#w-detect").click();
+  assert.equal(await page.locator("#w-detect span").textContent(), "Up to date");
   await checkIcons(".w-list", 3);
   await shot("providers");
+  await page.evaluate(() => {
+    const provider = window.phantom.solana;
+    const original = provider.connect;
+    provider.connect = async () => {
+      provider.connect = original;
+      throw Error("User rejected");
+    };
+  });
+  await page.getByRole("button", { name: "Connect Phantom" }).click();
+  await page
+    .locator("#w-error")
+    .getByText(/Check Phantom/)
+    .waitFor();
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.connect), "Phantom");
+  assert.equal(await page.locator("[data-connect]:disabled").count(), 0);
+  assert.equal(portfolioRequests, 0);
   await page.evaluate(() => {
     const provider = window.backpack.solana;
     const connect = provider.connect;
@@ -181,6 +213,7 @@ try {
       });
   });
   await page.locator('[data-connect="Backpack"]').click();
+  await page.locator('[data-connect="Backpack"][aria-busy="true"] .w-wait').waitFor();
   await page.touchscreen.tap(5, 5);
   assert.ok(await modal.isHidden());
   await page.evaluate(() => window.finishPrompt());
@@ -260,8 +293,8 @@ try {
         },
       });
       window.addEventListener("wallet-standard:app-ready", (ev) => {
-        ev.detail.register(...featured.map(provider));
-        window.addWallet = () => ev.detail.register(provider("Fourth wallet"));
+        ev.detail.register(...[...featured.slice(0, 2), "Jupiter"].map(provider));
+        window.addWallet = () => ev.detail.register(provider("Backpack"), provider("Other wallet"));
       });
     },
     { wallet, bytes: [...payerKey.toBytes()], featured },
@@ -294,14 +327,29 @@ try {
   });
   await page.reload();
   await page.locator("#wallet-open").click();
+  await page.locator('[data-connect="Jupiter"]').waitFor();
+  await page.mouse.move(1, 1);
+  for (const [width, height] of [
+    [640, 550],
+    [320, 568],
+    [375, 812],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await checkIcons(".w-list", 3);
+    assert.equal(await page.locator(".w-install").count(), install === "Backpack" ? 1 : 0);
+    await shot("picker-" + width);
+  }
+  await page.locator('[data-connect="Jupiter"]').focus();
   await page.evaluate(() => window.addWallet());
-  await page.locator('[data-connect="Fourth wallet"]').waitFor();
-  await checkIcons(".w-list", 4);
-  await page.locator('[data-connect="Fourth wallet"] .w-icon img').evaluate((img) => {
+  await page.locator('[data-connect="Other wallet"]').waitFor();
+  await checkIcons(".w-list", 5);
+  assert.equal(await page.locator(".w-install").count(), 0);
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.connect), "Jupiter");
+  await page.locator('[data-connect="Other wallet"] .w-icon img').evaluate((img) => {
     img.src = "data:image/png;base64,AAAA";
   });
-  await page.locator('[data-connect="Fourth wallet"] .w-icon svg').waitFor();
-  for (const name of ["Fourth wallet", "Backpack", "Solflare", "Phantom"]) {
+  await page.locator('[data-connect="Other wallet"] .w-icon svg').waitFor();
+  for (const name of ["Other wallet", "Jupiter", "Backpack", "Solflare", "Phantom"]) {
     await page.locator('[data-connect="' + name + '"]').click();
     await page.locator(".w-total").waitFor();
     assert.equal(await page.evaluate(() => window.connectedName), name);
@@ -335,7 +383,7 @@ try {
   assert.equal(await page.evaluate(() => window.calls), 1);
   assert.deepEqual(errors, []);
   console.log(
-    "PASS outside dismissal and cancellation, connected-only portfolios, three injected providers, four Wallet Standard providers, history, anonymous buy/sell, mobile, mocked wallet approval, invalidation and receipt",
+    "PASS outside dismissal and cancellation, connected-only portfolios, three injected providers, five Wallet Standard providers, history, anonymous buy/sell, mobile, mocked wallet approval, invalidation and receipt",
   );
 } finally {
   await browser.close();

@@ -82,6 +82,7 @@ export function mountWallet(snapshot: () => Display | null, notice: (msg: string
   function show(title: string, html: string, view: string) {
     clearInterval(timer);
     mode = view;
+    panel.dataset.view = view;
     if (view !== "connect") returnToTrade = undefined;
     epoch++;
     panel.dataset.account = hub.address() ?? "";
@@ -139,17 +140,34 @@ export function mountWallet(snapshot: () => Display | null, notice: (msg: string
     const names = hub.names();
     choices = JSON.stringify(names);
     returnToTrade = back;
+    const previous = document.activeElement;
+    const focused =
+      previous instanceof HTMLButtonElement && body.contains(previous)
+        ? previous.dataset.connect
+        : undefined;
     const id = show(
       "Connect wallet",
-      `<p>Connect to view balances and recent swaps. Every trade needs separate approval.</p>
-     ${walletChoices(names, hub.icon)}
-     <p id="w-error" role="status"></p>
-     <p class="hint">Only connect a wallet you recognize. Never enter a recovery phrase.</p>
-     <div class="between"><a href="/privacy" target="_blank" rel="noopener">Wallet privacy</a><button id="w-detect" class="subtle">Check again ↻</button></div>`,
+      walletChoices(names, hub.icon, panel.dataset.install),
       "connect",
     );
-    el("w-detect").onclick = () => {
-      if (!connecting) connect(back);
+    const detect = el<HTMLButtonElement>("w-detect");
+    if (focused || previous?.id === "w-detect") {
+      const match = Array.from(body.querySelectorAll<HTMLButtonElement>("[data-connect]")).find(
+        (b) => b.dataset.connect === focused,
+      );
+      (match ?? detect).focus({ preventScroll: true });
+    }
+    detect.onclick = () => {
+      if (connecting) return;
+      if (JSON.stringify(hub.names()) !== choices) {
+        connect(back);
+        return;
+      }
+      const label = detect.querySelector("span")!;
+      label.textContent = "Up to date";
+      window.setTimeout(() => {
+        label.textContent = "Refresh";
+      }, 1800);
     };
     // Some mobile browsers inject providers after page load without a registry event.
     timer = window.setInterval(changed, 1200);
@@ -159,7 +177,8 @@ export function mountWallet(snapshot: () => Display | null, notice: (msg: string
         connecting = id;
         for (const target of body.querySelectorAll<HTMLButtonElement>("button"))
           target.disabled = true;
-        el("w-error").textContent = "Waiting for wallet…";
+        el("w-error").textContent = "";
+        button.setAttribute("aria-busy", "true");
         try {
           await hub.connect(button.dataset.connect!);
           if (epoch === id && panel.open) {
@@ -167,10 +186,15 @@ export function mountWallet(snapshot: () => Display | null, notice: (msg: string
             else account();
           }
         } catch {
-          if (epoch === id) {
-            el("w-error").textContent = "Connection cancelled or unavailable. Check your wallet.";
+          if (epoch === id && panel.open) {
+            button.removeAttribute("aria-busy");
+            el("w-error").textContent =
+              "Connection cancelled or unavailable. Check " +
+              button.dataset.connect +
+              " and try again.";
             for (const target of body.querySelectorAll<HTMLButtonElement>("button"))
               target.disabled = false;
+            button.focus({ preventScroll: true });
           }
         } finally {
           if (connecting === id) connecting = 0;

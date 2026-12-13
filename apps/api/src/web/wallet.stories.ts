@@ -1,3 +1,4 @@
+import { renderTerminal } from "./shell.js";
 import { portfolioView, walletChoices } from "./wallet-view.js";
 import "./terminal.css";
 import "./wallet.css";
@@ -25,12 +26,28 @@ export const Funded = {
 };
 export const ProviderOutage = { render: () => portfolioView({ ...sample, available: false }) };
 
-const picker = (names: string[]) =>
-  '<section class="pane padded wallet"><h2>Connect wallet</h2>' +
-  walletChoices(names) +
-  "</section>";
+function picker(names: string[], install?: string) {
+  const doc = new DOMParser().parseFromString(renderTerminal(), "text/html");
+  const panel = doc.querySelector("dialog#wallet-panel") as HTMLDialogElement;
+  panel.dataset.view = "connect";
+  panel.querySelector("#wallet-title")!.textContent = "Connect wallet";
+  panel.querySelector("#wallet-body")!.innerHTML = walletChoices(names, undefined, install);
+  panel.open = true;
+  return panel;
+}
 export const AvailableWallets = {
   render: () => picker(["Phantom", "Solflare", "Backpack", "WalletConnect", "Other Wallet"]),
 };
-export const InstallWallet = { render: () => picker([]) };
-export const PartialInstall = { render: () => picker(["Phantom", "Solflare"]) };
+export const NoWallet = { render: () => picker([]) };
+export const InstallWallet = { render: () => picker([], "backpack") };
+export const PartialInstall = { render: () => picker(["Phantom", "Solflare", "Jupiter"]) };
+export const WaitingForWallet = {
+  render: () => {
+    const panel = picker(["Phantom", "Solflare", "Jupiter"]);
+    panel.querySelector("[data-connect]")!.setAttribute("aria-busy", "true");
+    panel
+      .querySelectorAll<HTMLButtonElement>("#wallet-body button")
+      .forEach((button) => (button.disabled = true));
+    return panel;
+  },
+};

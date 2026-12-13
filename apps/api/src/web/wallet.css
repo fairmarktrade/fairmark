@@ -30,11 +30,6 @@
   border: 1px solid #353842;
   border-radius: 16px;
 }
-.wallet .chain {
-  font: 500 10px var(--mono);
-  letter-spacing: 0.1em;
-  color: var(--lime);
-}
 .wallet h2 {
   margin-top: 5px;
 }
@@ -46,10 +41,6 @@
 .wallet .primary {
   width: 100%;
   margin-top: 9px;
-}
-.wallet .w-list button {
-  margin: 0;
-  justify-content: space-between;
 }
 .wallet label {
   display: block;
@@ -266,47 +257,141 @@
 .w-icon svg {
   color: var(--mid);
 }
-.w-install a {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
+
+/* Keep the compact picker independent of the wider trading and portfolio views. */
+#wallet-panel[data-view="connect"] {
+  --inset: clamp(16px, 5vw, 24px);
+  width: min(432px, calc(100vw - 28px));
+  border-radius: 20px;
+  background: #131519;
+  border-color: #34373f;
+  box-shadow: 0 24px 80px #0009;
 }
-.w-install .w-icon {
-  width: 18px;
-  height: 18px;
+[data-view="connect"] .w-head {
+  padding: 22px var(--inset) 0;
+  border: none;
 }
-.wallet .w-list button b {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  font-size: 14px;
-  min-width: 0;
+#wallet-panel[data-view="connect"] h2 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 34px;
+}
+[data-view="connect"] #wallet-close {
+  height: 34px;
+  width: 34px;
+  background: #1e2127;
+  box-shadow: none;
+}
+[data-view="connect"] #wallet-close:hover {
+  background: #2a2e36;
+  color: var(--fg);
+}
+[data-view="connect"] #wallet-body {
+  padding: 0 var(--inset) 6px;
+}
+.w-intro {
+  margin: 5px 0 20px;
+  line-height: 1.55;
+}
+.w-choice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 14px;
+  width: 100%;
+  min-height: 60px;
+  background: #1d2026;
+  padding: 12px 15px;
+  border: 1px solid #2c3038;
+  border-radius: 12px;
   text-align: left;
+}
+.w-choice b {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.015em;
   overflow-wrap: anywhere;
 }
-.wallet .w-list button span {
+.w-choice .w-icon {
+  width: 32px;
+  height: 32px;
+}
+.w-choice > svg {
+  color: var(--muted);
+}
+.w-choice:is(:hover:enabled, :focus-visible, [aria-busy]) {
+  background: #23271c;
+  border-color: #607137;
+}
+.w-choice:is(:hover:enabled, :focus-visible) > svg {
   color: var(--lime);
-  flex: none;
 }
-.wallet .w-list button:disabled span {
-  color: var(--mid);
+.w-choice[aria-busy] {
+  opacity: 1;
 }
-.w-install {
-  display: flex;
+.w-wait,
+.w-choice[aria-busy] > svg {
+  display: none;
+}
+.w-choice[aria-busy] .w-wait {
+  display: inline-flex;
   align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  border-top: 1px solid var(--border);
-  padding-top: 16px;
-  margin-top: 18px;
-}
-.w-install span {
-  color: var(--mid);
+  gap: 7px;
+  color: var(--lime);
   font-size: 12px;
 }
-@media (max-width: 500px) {
-  .w-install span {
-    width: 100%;
+.w-install {
+  margin-top: 12px;
+}
+.w-install a {
+  gap: 8px;
+  min-height: 36px;
+}
+.w-install .w-icon {
+  width: 20px;
+  height: 20px;
+}
+.w-safety {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 18px 0;
+  color: var(--mid);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.w-safety svg {
+  color: var(--lime);
+  margin-top: 2px;
+}
+.w-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 4px var(--inset) 0;
+  margin-inline: calc(-1 * var(--inset));
+  border-top: 1px solid #2b2e35;
+}
+.w-actions a,
+.w-actions button {
+  min-height: 44px;
+  font-size: 12px;
+  font-weight: 600;
+  gap: 5px;
+}
+.w-actions button {
+  color: var(--mid);
+}
+@media (max-width: 370px) {
+  .w-choice {
+    padding-inline: 12px;
+    gap: 10px;
+  }
+  .w-choice .w-icon {
+    width: 28px;
+    height: 28px;
+  }
+  #wallet-panel[data-view="connect"] h2 {
+    font-size: 23px;
   }
 }

@@ -34,7 +34,7 @@ it("invalidates old, disconnected and edited approvals", () => {
 });
 
 it("only offers compatible names and fixed installation URLs", () => {
-  const html = walletChoices(["Phantom", "Other <wallet>"]);
+  const html = walletChoices(["Phantom", "Other <wallet>"], undefined, "backpack");
   expect(html).toContain('data-connect="Phantom"');
   expect(html).toContain("Other &lt;wallet&gt;");
   expect(html).toContain('href="https://backpack.app/download"');
@@ -45,11 +45,11 @@ it("only offers compatible names and fixed installation URLs", () => {
 it("pairs install and connect labels with the same local wallet icons", () => {
   const names = ["Phantom", "Solflare", "Backpack", "WalletConnect"];
   const connected = walletChoices(names, () => "data:image/png;base64,AAAA");
-  const missing = walletChoices([]);
+
   for (const name of names) {
     const src = 'src="/assets/wallet-' + name.toLowerCase() + '.svg"';
     expect(connected).toContain(src);
-    if (name !== "WalletConnect") expect(missing).toContain(src);
+    if (name !== "WalletConnect") expect(walletChoices([], undefined, name)).toContain(src);
   }
   expect(connected.match(/alt=""/g)).toHaveLength(4);
   expect(connected).not.toContain("data:image");
@@ -72,3 +72,44 @@ it("accepts bounded image data and never uses provider URLs or raw markup", () =
     expect(html).toContain("Other");
   }
 });
+
+it("keeps the detected providers distinct from the missing wallet", () => {
+  const html = walletChoices(["Phantom", "Solflare", "Jupiter"]);
+  expect(html).toContain('aria-label="Connect Jupiter"');
+  expect(html).toContain('src="/assets/wallet-jupiter.svg"');
+  expect(html).not.toContain('data-connect="Backpack"');
+  expect(html).not.toContain("Get Backpack");
+  expect(html).not.toContain("Connect ↗");
+  expect(html).toContain('id="w-detect"');
+  expect(html).toContain('role="status"');
+  expect(html).toContain("recovery phrase");
+});
+it("omits the install component by default, for none, and for unsupported values", () => {
+  for (const setting of [
+    undefined,
+    "",
+    "none",
+    "unknown",
+    "https://spoof.invalid",
+    "phantom,backpack",
+  ]) {
+    for (const names of [[], ["Jupiter"]]) {
+      const html = walletChoices(names, undefined, setting);
+      expect(html).not.toMatch(/w-install|Get a wallet|download|chromewebstore/);
+      if (!names.length) expect(html).toContain("No wallet detected");
+    }
+  }
+});
+it.each(["Phantom", "Backpack", "Solflare", "Jupiter"])(
+  "only offers %s when configured and missing",
+  (name) => {
+    const setting = " " + name.toUpperCase() + " ";
+    for (const names of [[], ["Other"]]) {
+      const html = walletChoices(names, undefined, setting);
+      expect(html).toContain("Get " + name);
+      expect(html.match(/<a href="https:/g)).toHaveLength(1);
+      if (names.length) expect(html).toContain('data-connect="Other"');
+    }
+    expect(walletChoices([name], undefined, setting)).not.toContain("w-install");
+  },
+);
