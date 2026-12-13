@@ -31,3 +31,9 @@ The [browser smoke test](../../apps/api/scripts/smoke.mjs) exercises the chart r
 ## Display boundary
 
 The first API release used browser request metadata to limit access to the terminal's market object. A non-browser client controls its own headers. The web release instead [renders the display on the server](../../apps/api/src/web/presentation.ts). The terminal receives HTML with chart coordinates and formatted tooltip labels. The [route test](../../apps/api/src/lib/order-routes.test.ts) sends the same metadata as a browser and checks that the original series and provider object are absent. Display remains public and can be read by visitors. Request metadata is a browser isolation measure only. The existing native app endpoints are unchanged.
+
+## Footer placement
+
+On December 13, a 1000 × 1500 browser left 325 px of unused space below the terminal footer. A 1920 × 1200 window needed 36 px of extra scrolling because the market list sized itself independently of the rest of the page. At 320 px on the status page the duplicate Install action pushed the header 42 px past the viewport, wider than the footer.
+
+The page now fills at least the visible viewport. The catalog scrolls within its grid row. The terminal and supporting pages keep footers in normal flow after long content, with links that wrap on small screens. At narrow widths the public header keeps the Install link and drops its duplicate button. [Browser geometry checks](../../apps/api/scripts/smoke.mjs) cover desktop, tablet, phone, a long venue list and a provider outage. [Storybook](../../apps/api/src/web/terminal.stories.ts) includes short and long examples.

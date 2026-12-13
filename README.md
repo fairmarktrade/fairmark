@@ -88,7 +88,7 @@ npm run lint && npm run typecheck && npm test
 npm run build && npm start
 ```
 
-Open [localhost:8789](http://localhost:8789) or [the API playground](http://localhost:8789/developers). Use `npm run dev` for the server in watch mode. Restart after client changes to rebuild the browser bundle. `npm run storybook` previews isolated chart and risk states on port 6006. With Chrome installed, run `BASE_URL=http://127.0.0.1:8789 npm run smoke` in a second shell from `apps/api` to exercise live orders and outage recovery. Unit tests use local fixtures.
+Open [localhost:8789](http://localhost:8789) or [the API playground](http://localhost:8789/developers). Use `npm run dev` for the server in watch mode. Restart after client changes to rebuild the browser bundle. `npm run storybook` previews isolated chart and risk states on port 6006. With Chrome installed, run `BASE_URL=http://127.0.0.1:8789 npm run smoke` in a second shell from `apps/api` to exercise live order checks, outage recovery and responsive footer placement. Unit tests use local fixtures.
 
 From the repository root, run the same app with Docker.
 

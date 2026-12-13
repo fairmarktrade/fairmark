@@ -13,7 +13,7 @@ export function renderTerminal() {
 <link rel="icon" href="/assets/favicon.png">
 <link rel="stylesheet" href="/terminal.css">
 <script src="/terminal.js" defer></script>
-</head><body>
+</head><body class="terminal-shell">
 <header><div class="top">
 <a class="brand" href="/">${logo}FairMark</a>
 <nav>

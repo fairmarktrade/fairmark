@@ -1,4 +1,5 @@
 import { receipt, comparisonRows, marketRows, pending, errorView } from "./views.js";
+import { renderTerminal } from "./shell.js";
 import { sample } from "./sample.js";
 import "./terminal.css";
 
@@ -12,3 +13,27 @@ export const ProviderUnavailable = {
 };
 export const MixedLiquidity = { render: () => frame(comparisonRows(sample())) };
 export const CostLimit = { render: () => frame(receipt(sample(90000))) };
+
+function shellPreview(dense: boolean) {
+  const page = new DOMParser().parseFromString(renderTerminal(), "text/html").body;
+  const snapshot = sample();
+  page.querySelector("#instrument")!.textContent = "NVDA · Nvidia";
+  page.querySelector("#plot")!.innerHTML = pending("Loading price history");
+  page.querySelector("#markets")!.innerHTML = marketRows([], [], "");
+  page.querySelector("#result")!.innerHTML = dense
+    ? receipt(snapshot)
+    : errorView("Market inputs unavailable. Retry shortly.");
+  page.querySelector("#rows")!.innerHTML = dense
+    ? comparisonRows(snapshot).repeat(5)
+    : errorView("No current comparison.");
+  page.querySelector("noscript")?.remove();
+  return '<div class="terminal-shell">' + page.innerHTML + "</div>";
+}
+export const ShortPageFooter = {
+  parameters: { layout: "fullscreen" },
+  render: () => shellPreview(false),
+};
+export const LongPageFooter = {
+  parameters: { layout: "fullscreen" },
+  render: () => shellPreview(true),
+};

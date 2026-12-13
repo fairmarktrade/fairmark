@@ -19,7 +19,7 @@ AI-agent browsing map for FairMark specifications, competitive research, archite
 
 | Document | Type | Description |
 | --- | --- | --- |
-| [Trading release](./stories/01a26e9dfd9a7d98-trading-release.md) | success | Explains why the trading model pairs reserves and price and how live arithmetic was checked. |
+| [Trading release](./stories/01a26e9dfd9a7d98-trading-release.md) | success | Records pricing checks, browser tests and the footer layout regression across phone, tablet and desktop. |
 | [Preflight Shipped](./stories/01a264045beb724f-preflight-shipped.md) | success | Records re-pricing mints at the trader's notional, the live NVDA result, and why the check stays inside the app instead of a resold data feed. |
 | [Solana dApp Store Approval & v1.0.1 Live](./stories/01a25517e2b072f0-dapp-store-approval.md) | success | Records the `v1.0.1` approval and live listing, why the resubmission passed (three justified permissions, debug-only cleartext), the new `fairmark.trade/install` page, and the release path for future versions. |
 | [Seeker MVP Delivery & Dispersion Verification](./stories/01a246a3948c78b9-seeker-mvp-delivery.md) | success | Captures live CoinGecko NVDA dispersion evidence, fake-OI trap detection, Seeker Connect architecture patterns, and production deployment follow-ups. |

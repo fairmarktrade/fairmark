@@ -31,8 +31,51 @@ try {
     if (output)
       await page.screenshot({ path: output + "/" + name + ".png", animations: "disabled" });
   };
+  async function checkFooter(width, height, fits = false) {
+    await page.setViewportSize({ width, height });
+    const layout = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const root = document.documentElement;
+      window.scrollTo({ top: root.scrollHeight, behavior: "instant" });
+      const footer = document.querySelector("footer");
+      const bounds = footer.getBoundingClientRect();
+      const lastPanel = Math.max(
+        ...[...document.querySelectorAll("main, .compare, .ticket, #catalog")].map(
+          (el) => el.getBoundingClientRect().bottom,
+        ),
+      );
+      const links = [...footer.querySelectorAll("a")];
+      return {
+        gap: innerHeight - bounds.bottom,
+        overflow: root.scrollWidth - innerWidth,
+        scroll: scrollY,
+        overlap: lastPanel - bounds.top,
+        linksFit:
+          links.length > 0 &&
+          links.every((link) => {
+            const box = link.getBoundingClientRect();
+            return (
+              box.left >= 0 &&
+              box.right <= innerWidth &&
+              box.top >= 0 &&
+              box.bottom <= innerHeight + 1
+            );
+          }),
+      };
+    });
+    const context = page.url() + " at " + width + "x" + height + " " + JSON.stringify(layout);
+    assert.ok(Math.abs(layout.gap) <= 1, "footer detached from page bottom " + context);
+    if (fits) assert.equal(layout.scroll, 0, "unnecessary scrolling " + context);
+    assert.equal(layout.overflow, 0, "page wider than footer " + context);
+    assert.ok(layout.overlap <= 1 && layout.linksFit, "footer overlaps or clips " + context);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  }
   await wait();
   await page.locator("#markets [data-market=nvidia]").waitFor();
+  await checkFooter(1000, 1500, true);
+  await checkFooter(1920, 1600, true);
+  await checkFooter(320, 740);
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await shot("terminal");
   const count = async () =>
     (await page.locator("#plot svg").getAttribute("data-points")).split(";").length;
@@ -53,6 +96,8 @@ try {
   await page.locator("[data-tab=venues]").click();
   await page.locator("#rows [data-venue]").first().waitFor();
   await shot("risk");
+  await checkFooter(1440, 900);
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await page.locator("[data-size='1000']").first().click();
   await page.locator("#result [data-decision]").first().waitFor();
   await page.locator("[data-side=sell]").click();
@@ -101,12 +146,16 @@ try {
   );
   await page.locator("#check").click();
   await page.locator("#result .negative").waitFor();
+  await checkFooter(1000, 1500, true);
   assert.equal(await page.locator("#result [data-decision]").count(), 0);
   await page.locator("#check").click();
   await wait();
+  await page.goto(url + "/status");
+  await checkFooter(1440, 1440, true);
+  await checkFooter(320, 740);
   assert.deepEqual(failures, []);
   console.log(
-    "PASS markets, watchlist, risk, venues, pinned sell, saved check replay, API, mobile, pilot",
+    "PASS markets, watchlist, risk, venues, pinned sell, saved check replay, API, mobile, pilot, footers",
   );
 } finally {
   await browser.close();

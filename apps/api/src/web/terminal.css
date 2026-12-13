@@ -38,6 +38,12 @@
 * {
   box-sizing: border-box;
 }
+.terminal-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
 body {
   margin: 0;
   background: var(--bg);
@@ -167,8 +173,9 @@ header {
 .top,
 main,
 footer {
+  width: 100%;
   max-width: 1710px;
-  margin: auto;
+  margin: 0 auto;
   padding: 0 clamp(16px, 2.4vw, 48px);
 }
 .top,
@@ -254,6 +261,7 @@ nav .current:after {
   background: #23262b;
 }
 main {
+  flex: 1 0 auto;
   display: grid;
   grid-template-columns: clamp(267px, 21.5vw, 350px) minmax(0, 1fr) clamp(304px, 24vw, 365px);
   gap: 16px;
@@ -281,6 +289,9 @@ dialog {
   display: none;
 }
 #catalog {
+  /* Let the order and comparison panels set the row height, not all 80 markets. */
+  contain: size;
+  align-self: stretch;
   position: sticky;
   top: 14px;
   display: flex;
@@ -380,6 +391,7 @@ kbd {
   padding-left: 34px;
 }
 #markets {
+  flex: 1;
   overflow: auto;
   scrollbar-width: thin;
   scrollbar-color: #31343b transparent;
@@ -879,11 +891,14 @@ select {
 }
 footer {
   justify-content: space-between;
-  padding-block: 20px;
+  padding-block: 20px calc(20px + env(safe-area-inset-bottom, 0px));
   color: var(--muted);
   font-size: 11px;
 }
 footer span {
+  flex-wrap: wrap;
+  justify-content: center;
+  text-align: center;
   gap: 17px;
 }
 .notice {
@@ -1072,6 +1087,7 @@ code {
 @media (max-width: 1090px) {
   main {
     grid-template-columns: minmax(0, 1fr) 305px;
+    align-content: start;
     margin-top: 12px;
   }
   .top {
@@ -1175,6 +1191,7 @@ code {
     font-size: 12px;
   }
   footer {
+    padding-inline: 12px;
     flex-direction: column;
     gap: 8px;
   }

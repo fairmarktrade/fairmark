@@ -46,7 +46,8 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(-
   background-size: 4px 4px;
 }
 
-.page { position: relative; z-index: 1; }
+.page { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+.page > main { width: 100%; }
 .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
 .wrap-narrow { max-width: 820px; margin: 0 auto; padding: 0 24px; }
 
@@ -267,7 +268,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(-
 .legal-wrap p, .legal-wrap li { color: var(--sec); }
 .legal-wrap code { font-family: var(--font-mono); font-size: 12px; color: var(--lime); background: var(--core-hi); padding: 2px 6px; border-radius: 6px; }
 
-footer { border-top: 1px solid var(--line); padding: 28px 0 48px; font-size: 12px; color: var(--muted); }
+footer { margin-top: auto; border-top: 1px solid var(--line); padding: 28px 0 calc(48px + env(safe-area-inset-bottom, 0px)); font-size: 12px; color: var(--muted); }
 .foot-inner { max-width: 1160px; margin: 0 auto; padding: 0 24px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; }
 .foot-links { display: flex; gap: 18px; flex-wrap: wrap; }
 .foot-links a { color: var(--sec); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
@@ -287,8 +288,16 @@ footer { border-top: 1px solid var(--line); padding: 28px 0 48px; font-size: 12p
   .float-proof { position: static; margin-top: 4px; width: min(274px, 100%); }
   .island-links .hide-sm { display: none; }
   .wrap, .wrap-narrow { padding: 0 16px; }
+  .foot-inner { padding-inline: 16px; }
   .hero { padding: 28px 0 48px; }
   .section { padding: 56px 0; }
   .closing-core { padding: 36px 20px; }
+}
+@media (max-width: 460px) {
+  /* Install is also present in the link group. Keep the page within the footer width. */
+  .island-nav > .cta-pill { display: none; }
+  .island-nav { gap: 12px; padding-inline: 12px; }
+  .island-links { gap: 12px; }
+  .foot-links { max-width: 300px; row-gap: 12px; }
 }
 `;
