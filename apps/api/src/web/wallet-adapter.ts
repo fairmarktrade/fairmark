@@ -393,6 +393,10 @@ export function createWalletHub(projectId: string, changed: () => void) {
       [...new Set<string>([...extensions, ...registry.get().map((w) => w.name)])]
         .filter((name) => typeof name === "string" && find(name))
         .concat(mobile ? ["WalletConnect"] : []),
+    icon(name: string) {
+      const choice = find(name);
+      return choice?.kind === "standard" ? choice.provider.icon : undefined;
+    },
     address: () => selected,
     async connect(name: string) {
       const wallet = find(name);

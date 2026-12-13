@@ -57,9 +57,23 @@ const installs = [
   ["Solflare", "https://www.solflare.com/download/"],
   ["Backpack", "https://backpack.app/download"],
 ];
-export function walletChoices(names: string[]) {
+type IconLookup = (name: string) => string | undefined;
+function walletIcon(name: string, lookup?: IconLookup) {
+  const local = name === "WalletConnect" || installs.some(([brand]) => brand === name);
+  const icon = local ? undefined : lookup?.(name);
+  // Treat untrusted extension icons as images only. Never fetch a remote icon.
+  const source = local
+    ? "/assets/wallet-" + name.toLowerCase() + ".svg"
+    : typeof icon === "string" &&
+        icon.length <= 131072 &&
+        /^data:image\/(?:png|webp|gif|svg\+xml);base64,[A-Za-z0-9+/]+={0,2}$/.test(icon)
+      ? icon
+      : undefined;
+  return `<i class="w-icon" aria-hidden="true">${source ? `<img src="${e(source)}" alt="" width="24" height="24">` : ""}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M20 8H5a2 2 0 0 1 0-4h13v4M3 6v12a2 2 0 0 0 2 2h15V8"/><path d="M21 12h-5a2 2 0 0 0 0 4h5z"/></svg></i>`;
+}
+export function walletChoices(names: string[], lookup?: IconLookup) {
   const missing = installs.filter(([name]) => !names.includes(name));
-  return `<div class="w-list">${names.map((name) => `<button class="outline between" data-connect="${e(name)}"><b>${e(name)}</b><span>Connect ↗</span></button>`).join("")}</div>
+  return `<div class="w-list">${names.map((name) => `<button class="outline between" data-connect="${e(name)}"><b>${walletIcon(name, lookup)}${e(name)}</b><span>Connect ↗</span></button>`).join("")}</div>
  ${names.length ? "" : '<p class="notice">No compatible wallet found. Enable a Solana extension or open FairMark inside your wallet browser.</p>'}
- ${missing.length ? `<div class="w-install"><span>Get a wallet</span>${missing.map(([name, url]) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${name} ↗</a>`).join("")}</div>` : ""}`;
+ ${missing.length ? `<div class="w-install"><span>Get a wallet</span>${missing.map(([name, url]) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${walletIcon(name)}${name} ↗</a>`).join("")}</div>` : ""}`;
 }

@@ -30,6 +30,7 @@ const picker = (names: string[]) =>
   walletChoices(names) +
   "</section>";
 export const AvailableWallets = {
-  render: () => picker(["Phantom", "Solflare", "Backpack", "Other Wallet"]),
+  render: () => picker(["Phantom", "Solflare", "Backpack", "WalletConnect", "Other Wallet"]),
 };
 export const InstallWallet = { render: () => picker([]) };
+export const PartialInstall = { render: () => picker(["Phantom", "Solflare"]) };

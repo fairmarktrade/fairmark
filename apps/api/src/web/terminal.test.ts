@@ -6,6 +6,14 @@ import { ticket, readSaved, transition } from "./state.js";
 import { sample } from "./sample.js";
 
 describe("trading terminal", () => {
+  it("serves only the allowlisted wallet marks as SVG", async () => {
+    for (const wallet of ["phantom", "solflare", "backpack", "walletconnect"]) {
+      const asset = readPublicAsset("wallet-" + wallet + ".svg");
+      expect(asset?.headers.get("content-type")).toBe("image/svg+xml");
+      expect(await asset!.text()).toMatch(/^<svg /);
+    }
+    expect(readPublicAsset("wallet-unknown.svg")).toBeNull();
+  });
   it("shares the correct static preview on each entry point", async () => {
     for (const path of ["/", "/developers"] as const) {
       const html = renderTerminal(path);

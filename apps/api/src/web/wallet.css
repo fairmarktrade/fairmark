@@ -245,7 +245,42 @@
   max-width: 75%;
 }
 
+.w-icon {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+.w-icon img,
+.w-icon svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 25%;
+}
+.w-icon img + svg {
+  display: none;
+}
+.w-icon svg {
+  color: var(--mid);
+}
+.w-install a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+}
+.w-install .w-icon {
+  width: 18px;
+  height: 18px;
+}
 .wallet .w-list button b {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 14px;
   min-width: 0;
   text-align: left;
   overflow-wrap: anywhere;

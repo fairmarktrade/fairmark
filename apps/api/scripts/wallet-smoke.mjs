@@ -37,6 +37,23 @@ try {
   await page.locator("#w-detect").waitFor();
   assert.equal(await page.locator("#wallet-body input, [data-connect]").count(), 0);
   assert.equal(await page.locator(".w-install a").count(), 3);
+  async function checkIcons(selector, expected) {
+    const marks = page.locator(selector + " .w-icon img");
+    assert.equal(await marks.count(), expected);
+    await marks.evaluateAll((images) => Promise.all(images.map((image) => image.decode())));
+    assert.ok(
+      await marks.evaluateAll((images) =>
+        images.every(
+          (img) =>
+            img.naturalWidth > 0 && img.getBoundingClientRect().width >= 18 && img.alt === "",
+        ),
+      ),
+    );
+    assert.ok(
+      await page.locator("#wallet-body").evaluate((x) => x.scrollWidth <= x.clientWidth + 1),
+    );
+  }
+  await checkIcons(".w-install", 3);
   await shot("connect");
   const modal = page.locator("#wallet-panel");
   await page.locator("#wallet-title").click();
@@ -150,6 +167,7 @@ try {
   );
   await page.locator('[data-connect="Backpack"]').waitFor();
   await page.locator("#w-detect").click();
+  await checkIcons(".w-list", 3);
   await shot("providers");
   await page.evaluate(() => {
     const provider = window.backpack.solana;
@@ -216,6 +234,11 @@ try {
       window.calls = 0;
       const provider = (name) => ({
         name,
+        icon:
+          "data:image/svg+xml;base64," +
+          btoa(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><circle cx="12" cy="12" r="11" fill="blue"/></svg>',
+          ),
         version: "1.0.0",
         chains: [chain],
         accounts: [account],
@@ -273,6 +296,11 @@ try {
   await page.locator("#wallet-open").click();
   await page.evaluate(() => window.addWallet());
   await page.locator('[data-connect="Fourth wallet"]').waitFor();
+  await checkIcons(".w-list", 4);
+  await page.locator('[data-connect="Fourth wallet"] .w-icon img').evaluate((img) => {
+    img.src = "data:image/png;base64,AAAA";
+  });
+  await page.locator('[data-connect="Fourth wallet"] .w-icon svg').waitFor();
   for (const name of ["Fourth wallet", "Backpack", "Solflare", "Phantom"]) {
     await page.locator('[data-connect="' + name + '"]').click();
     await page.locator(".w-total").waitFor();

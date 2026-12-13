@@ -8,6 +8,10 @@ import type { MarketSessionStatus } from "./session.js";
 
 export const PUBLIC_ASSET_FILES = new Set([
   "favicon.png",
+  "wallet-phantom.svg",
+  "wallet-solflare.svg",
+  "wallet-backpack.svg",
+  "wallet-walletconnect.svg",
   "terminal-v1.png",
   "og-github-1280x640.png",
   "seeker-home.png",
@@ -23,7 +27,11 @@ export function readPublicAsset(rawName: string): Response | null {
   const full = path.resolve(process.cwd(), "public/assets", file);
   if (!fs.existsSync(full)) return null;
   return new Response(fs.readFileSync(full), {
-    headers: { "content-type": "image/png", "cache-control": "public, max-age=86400" },
+    headers: {
+      "content-type": file.endsWith(".svg") ? "image/svg+xml" : "image/png",
+      "x-content-type-options": "nosniff",
+      "cache-control": "public, max-age=86400",
+    },
   });
 }
 

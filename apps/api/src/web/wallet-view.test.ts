@@ -41,3 +41,34 @@ it("only offers compatible names and fixed installation URLs", () => {
   expect(html).not.toContain('data-connect="Backpack"');
   expect(html).not.toMatch(/watch-key|Watch a public address|Not detected|WalletConnect/);
 });
+
+it("pairs install and connect labels with the same local wallet icons", () => {
+  const names = ["Phantom", "Solflare", "Backpack", "WalletConnect"];
+  const connected = walletChoices(names, () => "data:image/png;base64,AAAA");
+  const missing = walletChoices([]);
+  for (const name of names) {
+    const src = 'src="/assets/wallet-' + name.toLowerCase() + '.svg"';
+    expect(connected).toContain(src);
+    if (name !== "WalletConnect") expect(missing).toContain(src);
+  }
+  expect(connected.match(/alt=""/g)).toHaveLength(4);
+  expect(connected).not.toContain("data:image");
+});
+it("accepts bounded image data and never uses provider URLs or raw markup", () => {
+  const img = "data:image/png;base64,AAAA";
+  expect(walletChoices(["Other"], () => img)).toContain('src="' + img + '"');
+  for (const source of [
+    "https://example.org/a.png",
+    img + '" onerror="bad',
+    "<svg/>",
+    img + "A".repeat(140000),
+    undefined,
+  ]) {
+    const html = walletChoices(["Other"], () => source)
+      .split('data-connect="Other"')[1]
+      .split("</button>")[0];
+    expect(html).toContain("w-icon");
+    expect(html).not.toContain("<img");
+    expect(html).toContain("Other");
+  }
+});

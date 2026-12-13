@@ -30,7 +30,7 @@ export function registerTerminal(app: Hono) {
             : "") +
           "; style-src 'self' " +
           (mobile ? "'unsafe-inline'" : "") +
-          "; font-src 'self' data:; img-src 'self' https://coin-images.coingecko.com; object-src 'none'; frame-ancestors 'none'; base-uri 'none'",
+          "; font-src 'self' data:; img-src 'self' data: https://coin-images.coingecko.com; object-src 'none'; frame-ancestors 'none'; base-uri 'none'",
       );
       c.header("Referrer-Policy", "no-referrer");
       c.header("Cache-Control", "no-cache");

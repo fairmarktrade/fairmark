@@ -55,6 +55,14 @@ export function mountWallet(snapshot: () => Display | null, notice: (msg: string
   const panel = el<HTMLDialogElement>("wallet-panel"),
     body = el("wallet-body"),
     open = el("wallet-open");
+  body.addEventListener(
+    "error",
+    (event) => {
+      const image = event.target;
+      if (image instanceof HTMLImageElement && image.matches(".w-icon img")) image.remove();
+    },
+    true,
+  );
   let epoch = 0,
     timer = 0,
     signing = false,
@@ -134,7 +142,7 @@ export function mountWallet(snapshot: () => Display | null, notice: (msg: string
     const id = show(
       "Connect wallet",
       `<p>Connect to view balances and recent swaps. Every trade needs separate approval.</p>
-     ${walletChoices(names)}
+     ${walletChoices(names, hub.icon)}
      <p id="w-error" role="status"></p>
      <p class="hint">Only connect a wallet you recognize. Never enter a recovery phrase.</p>
      <div class="between"><a href="/privacy" target="_blank" rel="noopener">Wallet privacy</a><button id="w-detect" class="subtle">Check again ↻</button></div>`,

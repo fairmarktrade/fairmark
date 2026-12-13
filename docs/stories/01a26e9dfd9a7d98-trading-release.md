@@ -87,3 +87,9 @@ The browser now requests holdings and recent swaps only for the connected accoun
 The picker discovers Solana mainnet Wallet Standard providers with version 0 signing support, rechecks late arrivals and shows official install links for absent featured wallets. Phantom, Solflare and Backpack have dedicated injected fallbacks when there is no matching registration. Never retry a rejected connection through another provider or bind a shared browser alias. See [adapter tests](../../apps/api/src/web/wallet-adapter.test.ts) and [browser checks](../../apps/api/scripts/wallet-smoke.mjs). Browser checks use isolated wallet fixtures. Extension versions, mobile devices and funded signing still require device verification.
 
 Clicking or tapping the backdrop now closes Connect wallet and invalidates pending requests immediately. Inside clicks and drags out of the dialog leave it open. The browser test exercises late approval after dismissal and all three dedicated signing paths with an ephemeral zero-value fixture and intercepted RPC. It never submits a transaction to Solana.
+
+## Wallet icons in the connection dialog
+
+The same local marks identify Phantom, Solflare and Backpack in the connection list and installation links. WalletConnect has its own mark when enabled. Other Wallet Standard providers can supply base64 image data up to 128 KiB encoded. Invalid or missing images leave a neutral wallet glyph beside the text. The dialog never requests an icon from a provider URL.
+
+[Chrome checks](../../apps/api/scripts/wallet-smoke.mjs) decode the installation marks, verify the three injected providers at 375 px, then register another provider and simulate a broken icon. The connection target stays available. [Storybook](../../apps/api/src/web/wallet.stories.ts) covers installed, partially installed and empty lists.
