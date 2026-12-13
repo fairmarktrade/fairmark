@@ -13,7 +13,7 @@ import { local, store, type Display } from "./state.js";
 import { escape as e, short } from "./views.js";
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const input = (id: string) => el<HTMLInputElement>(id);
-type History = { rows: TradeFill[]; scanned: number; partial: boolean };
+type History = { rows: TradeFill[]; scanned: number; partial: boolean; nextBefore?: string };
 type Receipt = {
   signature: string;
   expected: string;
@@ -48,8 +48,8 @@ async function request<T>(path: string, data?: unknown): Promise<T> {
     throw new Error(typeof body.error === "string" ? body.error : "Request failed. Retry shortly.");
   return body;
 }
-const historyFor = (wallet: string, signature?: string) =>
-  request<History>("/api/v1/history", { wallet, signature });
+const historyFor = (wallet: string, signature?: string, before?: string) =>
+  request<History>("/api/v1/history", { wallet, signature, before });
 export function mountWallet(snapshot: () => Display | null, notice: (msg: string) => void) {
   const panel = el<HTMLDialogElement>("wallet-panel"),
     body = el("wallet-body"),
@@ -171,13 +171,46 @@ export function mountWallet(snapshot: () => Display | null, notice: (msg: string
       (recent
         ? `<p>Jupiter USDC swaps · ${recent.scanned} recent signatures scanned. ${recent.partial ? "Partial results. Some transactions were unavailable." : ""}</p>${recent.rows.map(fillView).join("") || "No matching fills in this sample."}`
         : "History unavailable. Check Solscan before retrying.") +
-      "<h3>On this device</h3>" +
+      '<div id="w-older"></div><h3>On this device</h3>' +
       (saved
         .map(
           (r, i) =>
             `<div class="w-row"><div class="between"><b>${e(r.side)} · ${e(r.symbol)}</b>${txLink(r.signature)}</div><small>${new Date(r.time).toLocaleString()}</small><div>Quoted ${e(r.amount)} → ${e(r.expected)}</div><button class="subtle" data-status="${i}">Check fill ↗</button><div id="fill-${i}"></div></div>`,
         )
         .join("") || "<p>No local receipts.</p>");
+    if (recent?.nextBefore) {
+      let cursor = recent.nextBefore;
+      const more = document.createElement("button");
+      more.className = "outline";
+      more.textContent = "Load older activity";
+      el("w-older").append(more);
+      more.onclick = async () => {
+        more.disabled = true;
+        more.textContent = "Loading…";
+        const page = await historyFor(wallet, undefined, cursor).catch(() => null);
+        if (id !== epoch) return;
+        more.disabled = false;
+        if (!page) {
+          more.textContent = "History unavailable · Retry";
+          return;
+        }
+        more.insertAdjacentHTML(
+          "beforebegin",
+          "<p>" +
+            page.scanned +
+            " older signatures scanned. " +
+            (page.partial ? "Partial results. " : "") +
+            "</p>" +
+            (page.rows.map(fillView).join("") || "No matching fills in this sample."),
+        );
+        if (!page.nextBefore || cursor === page.nextBefore) {
+          more.remove();
+          return;
+        }
+        cursor = page.nextBefore;
+        more.textContent = "Load older activity";
+      };
+    }
     for (const button of body.querySelectorAll<HTMLButtonElement>("[data-status]"))
       button.onclick = async () => {
         const n = Number(button.dataset.status);

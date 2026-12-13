@@ -35,7 +35,7 @@ curl -sS https://fairmark.trade/api/v1/trade -H 'content-type: application/json'
 
 With a wallet, only a verified and simulated route can return unsigned mainnet bytes in `prepared.transaction`. Enforce expiry, minimum output and warnings. Review in the wallet before signing. Web swaps carry a 10 bps USDC platform fee. Rent and network fees are separate. See [Terms](https://fairmark.trade/terms) and [Privacy](https://fairmark.trade/privacy). The API never accepts keys or signed transactions.
 
-`GET /api/wallet/{address}/rwas` returns filtered balances and available P&L. `POST /api/v1/history` accepts a wallet and optional signature. It scans up to ten recent signatures for attributable Jupiter USDC swaps. Check `partial` before inferring absence. Trade and history share 24 requests per minute per IP.
+`GET /api/wallet/{address}/rwas` returns filtered balances and available P&L. `POST /api/v1/history` accepts a wallet and optional signature. It scans up to ten signatures per page for attributable Jupiter USDC swaps. Pass the returned `nextBefore` as `before` to continue instead of specifying a single signature. Check `partial` before inferring absence. Trade and history share 24 requests per minute per IP.
 
 ### Wallet workflow
 
@@ -43,7 +43,7 @@ Open **Connect wallet** on [FairMark](https://fairmark.trade). Use Phantom, Solf
 
 Select **Get Jupiter quote** below the simulation. Check the mint and issuer. A buy spends an exact amount of USDC. A sell spends unscaled units of the selected token. The amount field starts empty for sells. The simulator’s assumed fee never changes the web swap fee. Compare the minimum with the reference, review warnings, then confirm eligibility and review the transaction in your wallet. Reject unexpected instructions. An expired quote requires a new request. A pending wallet-managed submission can still land. Verify the signature before retrying.
 
-Recent activity is limited to recognizable Jupiter USDC swaps in ten recent signatures. The last 30 local receipts per wallet store submitted quotes for comparison. Missing data, RPC interruptions, transactions with ambiguous transfers and swaps through other programs can leave gaps.
+Activity shows recognizable Jupiter USDC swaps. Use **Load older activity** for earlier pages. The last 30 local receipts per wallet store submitted quotes for comparison. Missing data, RPC interruptions, transactions with ambiguous transfers and swaps through other programs can leave gaps.
 
 ## Try it in three minutes
 

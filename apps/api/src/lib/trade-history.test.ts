@@ -294,3 +294,16 @@ describe("tradeHistory", () => {
     await expect(tradeHistory(wallet, "missing")).rejects.toThrow();
   });
 });
+
+it("continues from the last scanned signature even when no fills match", async () => {
+  const fetch = rpc(
+    Array.from({ length: 10 }, (_, i) => ({ signature: "tx" + i })),
+    ...Array(10).fill(null),
+    [],
+  );
+  const first = await tradeHistory(wallet);
+  expect(first).toMatchObject({ nextBefore: "tx9", scanned: 10, rows: [] });
+  const last = await tradeHistory(wallet, undefined, first.nextBefore);
+  expect(last.nextBefore).toBeUndefined();
+  expect(JSON.parse(String(fetch.mock.calls.at(-1)?.[1].body)).params[1].before).toBe("tx9");
+});

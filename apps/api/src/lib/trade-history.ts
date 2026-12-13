@@ -209,13 +209,14 @@ async function rpc<T>(method: string, params: unknown[], signal: AbortSignal): P
 export async function tradeHistory(
   wallet: string,
   signature?: string,
-): Promise<{ rows: TradeFill[]; scanned: number; partial: boolean }> {
+  before?: string,
+): Promise<{ rows: TradeFill[]; scanned: number; partial: boolean; nextBefore?: string }> {
   const signal = AbortSignal.timeout(6500);
   const signatures = signature
     ? [{ signature }]
     : await rpc<{ signature: string }[]>(
         "getSignaturesForAddress",
-        [wallet, { limit, commitment: "confirmed" }],
+        [wallet, { limit, commitment: "confirmed", before }],
         signal,
       );
   const rows: TradeFill[] = [];
@@ -257,6 +258,9 @@ export async function tradeHistory(
         partial = true;
       } else if (result.value) rows.push(result.value);
     }
+  }
+  if (!signature && scanned > 0 && (scanned < recent.length || recent.length === limit)) {
+    return { rows, scanned, partial, nextBefore: recent[scanned - 1].signature };
   }
   return { rows, scanned, partial };
 }

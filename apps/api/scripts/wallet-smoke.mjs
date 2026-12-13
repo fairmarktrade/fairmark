@@ -117,7 +117,14 @@ try {
     }),
   );
   await page.route("**/api/v1/history", (r) =>
-    r.fulfill({ json: { scanned: 1, partial: false, rows: [] } }),
+    r.fulfill({
+      json: {
+        scanned: 1,
+        partial: false,
+        rows: [],
+        nextBefore: r.request().postDataJSON().before ? undefined : "1".repeat(64),
+      },
+    }),
   );
   await page.route("**/api/v1/trade", (r) =>
     r.fulfill({
@@ -162,6 +169,12 @@ try {
   await page.locator("#w-sign").click();
   await page.locator("#w-history").click();
   await page.locator("[data-status]").waitFor();
+  await page.locator("#w-older button").click();
+  await page
+    .locator("#w-older")
+    .getByText(/older signatures scanned/)
+    .waitFor();
+  assert.equal(await page.locator("#w-older button").count(), 0);
   assert.equal(await page.evaluate(() => window.calls), 1);
   assert.deepEqual(errors, []);
   console.log(

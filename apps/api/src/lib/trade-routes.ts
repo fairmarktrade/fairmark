@@ -7,12 +7,17 @@ import type { Book } from "./order.js";
 const historySchema = z
   .object({
     wallet: publicKey,
+    before: z
+      .string()
+      .regex(/^[1-9A-HJ-NP-Za-km-z]{64,88}$/)
+      .optional(),
     signature: z
       .string()
       .regex(/^[1-9A-HJ-NP-Za-km-z]{64,88}$/)
       .optional(),
   })
-  .strict();
+  .strict()
+  .refine((d) => !(d.signature && d.before));
 export function registerTradeRoutes(
   app: Hono,
   load: (id: string, mint: string) => Promise<Book | null>,
@@ -37,7 +42,7 @@ export function registerTradeRoutes(
       if (c.req.path.endsWith("/history")) {
         const p = historySchema.safeParse(body);
         if (!p.success) return c.json({ error: "Invalid wallet or signature." }, 400);
-        return c.json(await tradeHistory(p.data.wallet, p.data.signature));
+        return c.json(await tradeHistory(p.data.wallet, p.data.signature, p.data.before));
       }
       const p = tradeSchema.safeParse(body);
       if (!p.success)

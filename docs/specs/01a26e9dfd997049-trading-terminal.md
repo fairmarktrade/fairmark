@@ -62,3 +62,7 @@ Use this flow when changing the boundary between scenario checks and live quotes
 2. Build from a fresh [Jupiter route](https://developers.jup.ag/docs/swap/build) on the server. Disallow caller-supplied instructions. Apply a disclosed 10 bps platform fee on the USDC leg. Enforce the generated treasury destination, append an opaque attribution memo and require a successful unsigned simulation before returning bytes.
 3. Review the exact spend, minimum, cost guard, network charges and mint warnings. Signing requires an explicit wallet action. Never submit automatically on a refresh or retry. Resolve submitted signatures against Solana and compare actual balance changes with quotes. Unknown confirmation must remain distinct from failure.
 4. Test forged requests, precision, stale approvals, unsupported routes and failed simulation, account changes, cancelled signing, pending status and missing portfolio data. Use a test provider for signing. No funded trade is required for verification.
+
+### Activity pages
+
+Start with the ten latest signatures. An explicit request for older trades resumes before the last scanned signature, including pages with no recognized fills. Preserve previous results on a provider failure, flag partial coverage and stop when no cursor remains. Never combine a single-signature confirmation with a pagination cursor.

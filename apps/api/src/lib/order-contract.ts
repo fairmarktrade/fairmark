@@ -128,13 +128,23 @@ export function orderContract(marketPattern: string, mintPattern: string) {
           requestBody: {
             required: true,
             content: json(
-              object({ wallet: { ...text, pattern: mintPattern }, signature: text }, ["wallet"]),
+              object(
+                {
+                  wallet: { ...text, pattern: mintPattern },
+                  signature: text,
+                  before: {
+                    ...text,
+                    description: "Use nextBefore from the previous page. Omit signature.",
+                  },
+                },
+                ["wallet"],
+              ),
             ),
           },
           responses: {
             "200": {
               description:
-                "Rows with observed amounts, status and coverage including partial results.",
+                "Rows with observed amounts, status, partial coverage and optional nextBefore cursor.",
             },
           },
         },
