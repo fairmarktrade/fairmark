@@ -35,7 +35,7 @@ AI-agent browsing map for FairMark specifications, competitive research, archite
 | [FairMark web campaign](../launch-kit/web-api/README.md) | Wallet launch cards, dated cost example, social copy, film masters, PostHeat packages, outreach evidence and accessibility text. |
 | [Trading platform benchmark](./01a26edde3f7706b-trading-platform-benchmark.md) | Compares charting choices, measured freshness, decision errors and evidence from trading platforms to prioritize terminal improvements. |
 | [FairMark Terms of Use](../TERMS.md) | Defines permitted use, calculation and wallet risk, provider protections, business liability and complaints. Generated from the [terms source](../apps/api/src/lib/terms.ts). |
-| [Privacy Policy](../PRIVACY.md) | Describes device storage, wallet lookups, service providers and privacy contact. |
+| [Privacy Policy](../PRIVACY.md) | Describes device storage, connected portfolios, public API requests, service providers and privacy contact. |
 | [Desk economics](./01a26e9dfd9a7a8a-desk-economics.md) | Compares order fees and desk software, models contribution after costs, and defines pilot validation criteria. |
 | [FairMark Production Hosting (mkr)](../infra/mkr/README.md) | Compose layout on `mkr`, tunnel ingress and public hostnames, and the steps to change ingress, redeploy, roll back, and verify. |
 | [Repository README](../README.md) | Browser walkthrough, public order API, screenshots, CoinGecko and Solana integration, local setup and APK builds. |

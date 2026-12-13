@@ -79,3 +79,11 @@ An active wallet can have ten signatures without a single swap. The [history ser
 ## Wallet launch verification
 
 The production browser check loaded a public test address and live Jupiter buy and sell quotes. The signing test used a mock extension in a fresh browser with the broadcast endpoint blocked. No funded mainnet trade was attempted. A finalized RPC read verified the configured USDC recipient’s mint, vault owner and initialized state. Browser pairing through WalletConnect still needs the site’s Reown project ID. The [wallet campaign](../../launch-kit/web-api/06-high-volume-content-bank.md#wallet-release) has six new drafts with six images. PostHeat verified all six with zero skipped. Existing queue count remained 18.
+
+## Connected portfolios and provider compatibility
+
+The browser now requests holdings and recent swaps only for the connected account. Anonymous price checks and market watchlists remain available. Direct API clients can still query public chain data.
+
+The picker discovers Solana mainnet Wallet Standard providers with version 0 signing support, rechecks late arrivals and shows official install links for absent featured wallets. Phantom, Solflare and Backpack have dedicated injected fallbacks when there is no matching registration. Never retry a rejected connection through another provider or bind a shared browser alias. See [adapter tests](../../apps/api/src/web/wallet-adapter.test.ts) and [browser checks](../../apps/api/scripts/wallet-smoke.mjs). Browser checks use isolated wallet fixtures. Extension versions, mobile devices and funded signing still require device verification.
+
+Clicking or tapping the backdrop now closes Connect wallet and invalidates pending requests immediately. Inside clicks and drags out of the dialog leave it open. The browser test exercises late approval after dismissal and all three dedicated signing paths with an ephemeral zero-value fixture and intercepted RPC. It never submits a transaction to Solana.

@@ -1,4 +1,4 @@
-import { portfolioView } from "./wallet-view.js";
+import { portfolioView, walletChoices } from "./wallet-view.js";
 import "./terminal.css";
 import "./wallet.css";
 export default { title: "Terminal/Portfolio" };
@@ -24,3 +24,12 @@ export const Funded = {
   render: () => '<section class="pane padded wallet">' + portfolioView(sample) + "</section>",
 };
 export const ProviderOutage = { render: () => portfolioView({ ...sample, available: false }) };
+
+const picker = (names: string[]) =>
+  '<section class="pane padded wallet"><h2>Connect wallet</h2>' +
+  walletChoices(names) +
+  "</section>";
+export const AvailableWallets = {
+  render: () => picker(["Phantom", "Solflare", "Backpack", "Other Wallet"]),
+};
+export const InstallWallet = { render: () => picker([]) };

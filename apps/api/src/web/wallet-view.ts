@@ -51,3 +51,15 @@ export function quoteView(q: LiveQuote) {
  <div>Jupiter · ${e(q.route.join(" / "))}</div><details><summary>Token accounts &amp; fees</summary>Input mint<br>${e(q.inputMint)}<br>Output mint<br>${e(q.outputMint)}<br>Treasury USDC<br>${e(q.feeAccount)}<br>Fee amount estimated. Sale proceeds and fees may change at execution.</details></section>
  ${q.warnings.length ? `<div class="w-risk"><b>${q.blocked ? "Swap blocked" : "Review warnings"}</b>${q.warnings.map((x) => "<div>" + e(x) + "</div>").join("")}</div>` : ""}`;
 }
+
+const installs = [
+  ["Phantom", "https://phantom.com/download"],
+  ["Solflare", "https://www.solflare.com/download/"],
+  ["Backpack", "https://backpack.app/download"],
+];
+export function walletChoices(names: string[]) {
+  const missing = installs.filter(([name]) => !names.includes(name));
+  return `<div class="w-list">${names.map((name) => `<button class="outline between" data-connect="${e(name)}"><b>${e(name)}</b><span>Connect ↗</span></button>`).join("")}</div>
+ ${names.length ? "" : '<p class="notice">No compatible wallet found. Enable a Solana extension or open FairMark inside your wallet browser.</p>'}
+ ${missing.length ? `<div class="w-install"><span>Get a wallet</span>${missing.map(([name, url]) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${name} ↗</a>`).join("")}</div>` : ""}`;
+}

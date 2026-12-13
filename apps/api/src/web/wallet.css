@@ -244,3 +244,34 @@
 .wallet .w-total small {
   max-width: 75%;
 }
+
+.wallet .w-list button b {
+  min-width: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.wallet .w-list button span {
+  color: var(--lime);
+  flex: none;
+}
+.wallet .w-list button:disabled span {
+  color: var(--mid);
+}
+.w-install {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin-top: 18px;
+}
+.w-install span {
+  color: var(--mid);
+  font-size: 12px;
+}
+@media (max-width: 500px) {
+  .w-install span {
+    width: 100%;
+  }
+}

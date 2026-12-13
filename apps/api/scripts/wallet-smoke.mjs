@@ -1,11 +1,13 @@
 // No real extension or broadcast. Live read-only quote, then isolated approval fixture.
+import { getBase58Decoder } from "@solana/kit";
 import { chromium } from "playwright";
 import { strict as assert } from "node:assert";
 import { Keypair, TransactionMessage, VersionedTransaction, SystemProgram } from "@solana/web3.js";
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || "chrome" });
 const base = process.env.BASE_URL || "http://127.0.0.1:18879";
 const mint = "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh";
-const payerKey = Keypair.generate().publicKey;
+const ephemeral = Keypair.generate();
+const payerKey = ephemeral.publicKey;
 const wallet = payerKey.toBase58();
 const tx = new VersionedTransaction(
   new TransactionMessage({
@@ -18,30 +20,36 @@ const tx = new VersionedTransaction(
 );
 const errors = [];
 try {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  const page = await browser.newPage({ hasTouch: true, viewport: { width: 1440, height: 1000 } });
   page.setDefaultTimeout(25000);
   page.on("pageerror", (e) => errors.push(e.message));
   const shot = async (n) => {
     if (process.env.SCREENSHOT_DIR)
       await page.screenshot({ path: process.env.SCREENSHOT_DIR + "/" + n + ".png" });
   };
+  let portfolioRequests = 0;
+  page.on("request", (r) => {
+    if (/^\/api\/(wallet\/|v1\/history)/.test(new URL(r.url()).pathname)) portfolioRequests++;
+  });
   await page.goto(base);
   await page.locator("#result [data-decision]").waitFor();
   await page.locator("#wallet-open").click();
-  await page.locator("#watch-key").waitFor();
+  await page.locator("#w-detect").waitFor();
+  assert.equal(await page.locator("#wallet-body input, [data-connect]").count(), 0);
+  assert.equal(await page.locator(".w-install a").count(), 3);
   await shot("connect");
-  await page.locator("#watch-key").fill(wallet);
-  await page.locator("#watch-address button").click();
-  await page
-    .locator("#w-content")
-    .getByText(/CoinGecko|Portfolio unavailable|Could not load/)
-    .first()
-    .waitFor();
-  console.log("portfolio", (await page.locator("#w-content").innerText()).slice(0, 100));
-  await page.locator("#w-trades").click();
-  await page.locator("#w-content h3").waitFor();
-  console.log("history", (await page.locator("#w-content").innerText()).slice(0, 95));
-  await page.locator("#disconnect").click();
+  const modal = page.locator("#wallet-panel");
+  await page.locator("#wallet-title").click();
+  assert.ok(await modal.isVisible());
+  await page.mouse.down();
+  await page.mouse.move(5, 5);
+  await page.mouse.up();
+  assert.ok(await modal.isVisible());
+  await page.mouse.click(5, 5);
+  assert.ok(await modal.isHidden());
+  await page.locator("#wallet-open").click();
+  await page.locator("#wallet-close").click();
+  assert.ok(await modal.isHidden());
   await page.locator("#trade-open").click();
   await page.locator("#w-mint").selectOption(mint);
   await page.locator("#w-amount").fill("100");
@@ -72,8 +80,131 @@ try {
   );
   await shot("sell");
   await page.keyboard.press("Escape");
+  assert.equal(portfolioRequests, 0);
+  const featured = ["Phantom", "Solflare", "Backpack"];
+  // An installed extension may expose its own namespace only after page load.
+  await page.locator("#wallet-open").click();
+  await page.route("**/api/v1/trade", (r) =>
+    r.fulfill({
+      json: {
+        intent: r.request().postDataJSON(),
+        route: ["Test"],
+        symbol: "TEST",
+        issuer: "Test",
+        expiresAt: Date.now() + 30000,
+        prepared: {
+          transaction: Buffer.from(tx.serialize()).toString("base64"),
+          networkFee: 5000,
+          solDebit: 5000,
+        },
+        feeUsdc: "0.1",
+        warnings: ["Test warning"],
+        expected: "1",
+        minimum: "0.99",
+        blocked: false,
+      },
+    }),
+  );
+  // Only pre-sign this zero-value self-transfer with a dummy blockhash.
+  // Never expose the signer or forward a submission from this browser.
+  const signed = VersionedTransaction.deserialize(tx.serialize());
+  signed.sign([ephemeral]);
+  await page.route("**/api/v1/history", (r) =>
+    r.request().postDataJSON().signature
+      ? r.fulfill({ json: { scanned: 0, partial: false, rows: [] } })
+      : r.continue(),
+  );
+  let submissions = 0;
+  await page.route("https://api.mainnet-beta.solana.com/**", (r) => {
+    const rpc = r.request().postDataJSON();
+    if (
+      rpc.method !== "sendTransaction" ||
+      rpc.params[0] !== Buffer.from(signed.serialize()).toString("base64")
+    ) {
+      errors.push("unexpected transaction");
+      return r.abort();
+    }
+    submissions++;
+    return r.fulfill({ json: { result: getBase58Decoder().decode(signed.signatures[0]) } });
+  });
+  await page.evaluate(
+    ({ wallet, featured, signedBytes }) => {
+      for (const name of featured) {
+        const provider = {
+          ["is" + name]: true,
+          publicKey: { toBase58: () => wallet },
+          connect: async () => {
+            window.connectedName = name;
+          },
+          disconnect: async () => {},
+          on() {},
+          off() {},
+          signTransaction() {
+            return { serialize: () => Uint8Array.from(signedBytes) };
+          },
+        };
+        window[name.toLowerCase()] = name === "Solflare" ? provider : { solana: provider };
+      }
+    },
+    { wallet, featured, signedBytes: [...signed.serialize()] },
+  );
+  await page.locator('[data-connect="Backpack"]').waitFor();
+  await page.locator("#w-detect").click();
+  await shot("providers");
+  await page.evaluate(() => {
+    const provider = window.backpack.solana;
+    const connect = provider.connect;
+    provider.connect = () =>
+      new Promise((resolve) => {
+        window.finishPrompt = () => {
+          provider.connect = connect;
+          resolve();
+        };
+      });
+  });
+  await page.locator('[data-connect="Backpack"]').click();
+  await page.touchscreen.tap(5, 5);
+  assert.ok(await modal.isHidden());
+  await page.evaluate(() => window.finishPrompt());
+  await page.locator("#wallet-open").click();
+  await page.locator("#w-detect").waitFor();
+  assert.equal(portfolioRequests, 0);
+  for (const name of featured) {
+    await page.locator('[data-connect="' + name + '"]').click();
+    assert.equal(await page.evaluate(() => window.connectedName), name);
+    await page
+      .locator("#w-content")
+      .getByText(/CoinGecko|Portfolio unavailable|Could not load/)
+      .first()
+      .waitFor();
+    assert.ok((await page.locator(".w-key").innerText()).includes(wallet));
+    if (name === "Backpack") {
+      await page.locator("#w-trades").click();
+      await page.locator("#w-content h3").waitFor();
+    }
+    await page.keyboard.press("Escape");
+    await page.locator("#trade-open").click();
+    await page.locator("#w-quote").click();
+    await page.locator("#w-agree").check();
+    assert.equal(submissions, featured.indexOf(name));
+    await page.locator("#w-sign").click();
+    await page
+      .locator("#w-history")
+      .waitFor({ timeout: 5000 })
+      .catch(async (e) => {
+        console.error(await page.locator("#w-result").innerText(), errors);
+        throw e;
+      });
+    assert.equal(submissions, featured.indexOf(name) + 1);
+    await page.keyboard.press("Escape");
+    await page.locator("#wallet-open").click();
+    await page.locator("#disconnect").click();
+    await page.locator("#wallet-open").click();
+  }
+  // Six holdings loads, one history page and three receipt status checks.
+  assert.equal(portfolioRequests, 10);
   await page.addInitScript(
-    ({ wallet, bytes }) => {
+    ({ wallet, bytes, featured }) => {
       const send = "solana:signAndSendTransaction",
         chain = "solana:mainnet";
       const account = {
@@ -83,13 +214,18 @@ try {
         features: [send],
       };
       window.calls = 0;
-      const provider = {
-        name: "Phantom",
+      const provider = (name) => ({
+        name,
         version: "1.0.0",
         chains: [chain],
         accounts: [account],
         features: {
-          "standard:connect": { connect: async () => ({ accounts: [account] }) },
+          "standard:connect": {
+            connect: async () => {
+              window.connectedName = name;
+              return { accounts: [account] };
+            },
+          },
           "standard:events": { on: () => () => {} },
           [send]: {
             supportedTransactionVersions: [0],
@@ -99,10 +235,13 @@ try {
             },
           },
         },
-      };
-      window.addEventListener("wallet-standard:app-ready", (ev) => ev.detail.register(provider));
+      });
+      window.addEventListener("wallet-standard:app-ready", (ev) => {
+        ev.detail.register(...featured.map(provider));
+        window.addWallet = () => ev.detail.register(provider("Fourth wallet"));
+      });
     },
-    { wallet, bytes: [...payerKey.toBytes()] },
+    { wallet, bytes: [...payerKey.toBytes()], featured },
   );
   await page.route("**/api/wallet/*/rwas", (r) =>
     r.fulfill({
@@ -126,35 +265,24 @@ try {
       },
     }),
   );
-  await page.route("**/api/v1/trade", (r) =>
-    r.fulfill({
-      json: {
-        intent: r.request().postDataJSON(),
-        route: ["Test"],
-        symbol: "TEST",
-        issuer: "Test",
-        expiresAt: Date.now() + 30000,
-        prepared: {
-          transaction: Buffer.from(tx.serialize()).toString("base64"),
-          networkFee: 5000,
-          solDebit: 5000,
-        },
-        feeUsdc: "0.1",
-        warnings: ["Test warning"],
-        expected: "1",
-        minimum: "0.99",
-        blocked: false,
-      },
-    }),
-  );
   await page.route("https://api.mainnet-beta.solana.com/**", (r) => {
     errors.push("unexpected RPC");
     return r.abort();
   });
   await page.reload();
   await page.locator("#wallet-open").click();
-  await page.locator('[data-connect="Phantom"]').click();
-  await page.locator(".w-total").waitFor();
+  await page.evaluate(() => window.addWallet());
+  await page.locator('[data-connect="Fourth wallet"]').waitFor();
+  for (const name of ["Fourth wallet", "Backpack", "Solflare", "Phantom"]) {
+    await page.locator('[data-connect="' + name + '"]').click();
+    await page.locator(".w-total").waitFor();
+    assert.equal(await page.evaluate(() => window.connectedName), name);
+    assert.equal(await page.evaluate(() => window.calls), 0);
+    if (name !== "Phantom") {
+      await page.locator("#disconnect").click();
+      await page.locator("#wallet-open").click();
+    }
+  }
   await page.keyboard.press("Escape");
   await page.locator("#trade-open").click();
   await page.locator("#w-quote").click();
@@ -168,7 +296,8 @@ try {
   await page.locator("#w-agree").check();
   await page.locator("#w-sign").click();
   await page.locator("#w-history").click();
-  await page.locator("[data-status]").waitFor();
+  await page.locator("[data-status]").first().waitFor();
+  assert.equal(await page.locator("[data-status]").count(), 2);
   await page.locator("#w-older button").click();
   await page
     .locator("#w-older")
@@ -178,7 +307,7 @@ try {
   assert.equal(await page.evaluate(() => window.calls), 1);
   assert.deepEqual(errors, []);
   console.log(
-    "PASS watch, history, anonymous buy/sell, mobile, mocked wallet approval, invalidation and receipt",
+    "PASS outside dismissal and cancellation, connected-only portfolios, three injected providers, four Wallet Standard providers, history, anonymous buy/sell, mobile, mocked wallet approval, invalidation and receipt",
   );
 } finally {
   await browser.close();

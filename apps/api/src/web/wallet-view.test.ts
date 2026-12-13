@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { portfolioView, quoteCurrent } from "./wallet-view.js";
+import { portfolioView, quoteCurrent, walletChoices } from "./wallet-view.js";
 it("escapes untrusted token symbols and shows absent P&L as unavailable", () => {
   const view = portfolioView({
     available: true,
@@ -31,4 +31,13 @@ it("invalidates old, disconnected and edited approvals", () => {
   expect(quoteCurrent(valid, "b", "payload", 100)).toBe(false);
   expect(quoteCurrent(valid, "a", "other", 100)).toBe(false);
   expect(quoteCurrent(valid, "a", "payload", 110)).toBe(false);
+});
+
+it("only offers compatible names and fixed installation URLs", () => {
+  const html = walletChoices(["Phantom", "Other <wallet>"]);
+  expect(html).toContain('data-connect="Phantom"');
+  expect(html).toContain("Other &lt;wallet&gt;");
+  expect(html).toContain('href="https://backpack.app/download"');
+  expect(html).not.toContain('data-connect="Backpack"');
+  expect(html).not.toMatch(/watch-key|Watch a public address|Not detected|WalletConnect/);
 });

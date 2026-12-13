@@ -7,7 +7,7 @@
 
 ## 1. Non-Custodial by Design
 
-FairMark provides pre-trade checks, public wallet lookups and optional swaps. The web terminal supports Solana Wallet Standard wallets and, where configured, WalletConnect. The Seeker app uses Solana Mobile Wallet Adapter (MWA).
+FairMark provides pre-trade checks, connected portfolios and optional swaps. The web terminal supports compatible Solana Wallet Standard wallets, the Phantom, Solflare and Backpack browser providers and, where configured, WalletConnect. The Seeker app uses Solana Mobile Wallet Adapter (MWA).
 
 - FairMark **never** creates, imports, requests, transmits, or stores private keys, seed phrases, or Seed Vault credentials.
 - Your wallet signs transactions only after you approve them. Connecting a wallet shares its public address without authorizing a swap.
@@ -38,7 +38,7 @@ Search queries and order inputs are sent to the FairMark API. IP-based request c
 
 To display live market consensus, token safety, portfolio balances, and swap quotes, the app communicates with:
 
-- **FairMark API and CoinGecko.** Looking up a public address or loading a connected portfolio sends the address to FairMark. We request balances and, when available, profit or loss estimates from CoinGecko (`Data by Coingecko API`). The in-memory cache can contain addresses in lookup keys and public portfolio responses until replacement, eviction or process restart. Cache freshness windows do not set deletion times.
+- **FairMark API and CoinGecko.** Loading a connected portfolio sends your public address to FairMark. The public API also accepts wallet addresses directly. We request balances and, when available, profit or loss estimates from CoinGecko (`Data by Coingecko API`). The in-memory cache can contain addresses in lookup keys and public portfolio responses until replacement, eviction or process restart. Cache freshness windows do not set deletion times.
 - **Wallet providers.** Your wallet receives connection and approval requests. If you choose WalletConnect, its services may process connection metadata such as your IP address and session identifiers under the [WalletConnect privacy notice](https://walletconnect.com/privacy).
 - **Jupiter and Solana RPC providers.** Jupiter receives swap details such as your public address, mints, amounts and slippage settings to prepare instructions. RPC providers receive addresses and transaction queries for public data such as recent Jupiter swaps involving USDC, `.skr` domains, SGT ownership and SKR balances. They also receive unsigned transactions for simulation before you decide whether to sign.
 - **Site resources:** Seeker and information pages request fonts from Google Fonts. Resource providers can receive your IP address and browser request metadata.

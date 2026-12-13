@@ -2,6 +2,7 @@ import type { LiveQuote } from "../lib/execution.js";
 import type { TradeFill } from "../lib/trade-history.js";
 import { createWalletHub, WalletSubmissionError } from "./wallet-adapter.js";
 import {
+  walletChoices,
   portfolioView,
   quoteView,
   quoteCurrent,
@@ -56,26 +57,24 @@ export function mountWallet(snapshot: () => Display | null, notice: (msg: string
     open = el("wallet-open");
   let epoch = 0,
     timer = 0,
-    watched = "",
     signing = false,
-    connecting = false,
+    connecting = 0,
     mode = "";
-  const active = () => hub.address() || watched;
+  let returnToTrade: (() => void) | undefined;
+  let choices = "";
   function changed() {
     const address = hub.address();
-    if (address) watched = "";
-    open.textContent = active()
-      ? (address ? "Portfolio · " : "Watch · ") + short(active())
-      : "Connect wallet";
-    if (panel.open && !connecting) {
-      if (mode === "connect" && !address && !input("watch-key").value) connect();
-      else if (mode !== "connect" && panel.dataset.account !== (address ?? "")) account();
-    }
+    open.textContent = address ? "Portfolio · " + short(address) : "Connect wallet";
+    if (!panel.open || connecting) return;
+    if (mode === "connect" && !address && JSON.stringify(hub.names()) !== choices)
+      connect(returnToTrade);
+    else if (mode !== "connect" && panel.dataset.account !== (address ?? "")) void account();
   }
   const hub = createWalletHub(document.body.dataset.project ?? "", changed);
   function show(title: string, html: string, view: string) {
     clearInterval(timer);
     mode = view;
+    if (view !== "connect") returnToTrade = undefined;
     epoch++;
     panel.dataset.account = hub.address() ?? "";
     el("wallet-title").textContent = title;
@@ -84,64 +83,103 @@ export function mountWallet(snapshot: () => Display | null, notice: (msg: string
     body.scrollTop = 0;
     return epoch;
   }
-  panel.onclose = () => {
+  function cleanup() {
+    if (panel.open || !mode) return;
+    mode = "";
+    if (connecting) {
+      connecting = 0;
+      void hub.disconnect().catch(() => notice("Check wallet permissions."));
+    }
+    returnToTrade = undefined;
     epoch++;
     clearInterval(timer);
     body.replaceChildren();
+  }
+  function dismiss() {
+    panel.close();
+    cleanup();
+  }
+  panel.onclose = cleanup;
+  panel.oncancel = (event) => {
+    event.preventDefault();
+    dismiss();
   };
-  el("wallet-close").onclick = () => panel.close();
+  const backdrop = (event: MouseEvent) => {
+    if (event.target !== panel || mode !== "connect") return false;
+    const rect = panel.getBoundingClientRect();
+    return (
+      event.clientX < rect.left ||
+      event.clientX >= rect.right ||
+      event.clientY < rect.top ||
+      event.clientY >= rect.bottom
+    );
+  };
+  let startedOutside = false;
+  panel.onpointerdown = (event) => {
+    startedOutside = event.isPrimary && event.button === 0 && backdrop(event);
+  };
+  panel.onpointercancel = () => {
+    startedOutside = false;
+  };
+  panel.onclick = (event) => {
+    if (startedOutside && backdrop(event)) dismiss();
+    startedOutside = false;
+  };
+  el("wallet-close").onclick = dismiss;
   open.onclick = () => account();
   function connect(back?: () => void) {
     const names = hub.names();
+    choices = JSON.stringify(names);
+    returnToTrade = back;
     const id = show(
       "Connect wallet",
-      `<p>Share your public address to see balances and recent swaps. Connecting never signs an order.</p>
-   <div class="w-list">${["Phantom", "Solflare", "Backpack", ...(names.includes("WalletConnect") ? ["WalletConnect"] : [])].map((name) => `<button class="outline between" data-connect="${name}" ${names.includes(name) ? "" : "disabled"}>${name}<span>${names.includes(name) ? "Connect ↗" : "Not detected"}</span></button>`).join("")}</div>
-   <p class="hint">Open FairMark in a supported wallet browser or enable its extension. Never enter a recovery phrase.</p>
-   <form id="watch-address"><label>Watch a public address<input id="watch-key" class="boxed" required autocomplete="off" maxlength="44" pattern="[1-9A-HJ-NP-Za-km-z]{32,44}" placeholder="Solana address"></label><button class="outline">View portfolio</button></form>
-   <p id="w-error" role="status"></p><a href="/privacy" target="_blank" rel="noopener">Wallet privacy</a>`,
+      `<p>Connect to view balances and recent swaps. Every trade needs separate approval.</p>
+     ${walletChoices(names)}
+     <p id="w-error" role="status"></p>
+     <p class="hint">Only connect a wallet you recognize. Never enter a recovery phrase.</p>
+     <div class="between"><a href="/privacy" target="_blank" rel="noopener">Wallet privacy</a><button id="w-detect" class="subtle">Check again ↻</button></div>`,
       "connect",
     );
-    el("watch-address").onsubmit = (ev) => {
-      ev.preventDefault();
-      if (connecting) return;
-      watched = input("watch-key").value.trim();
-      open.textContent = "Watch · " + short(watched);
-      account();
+    el("w-detect").onclick = () => {
+      if (!connecting) connect(back);
     };
+    // Some mobile browsers inject providers after page load without a registry event.
+    timer = window.setInterval(changed, 1200);
     for (const button of body.querySelectorAll<HTMLButtonElement>("[data-connect]"))
       button.onclick = async () => {
         if (connecting) return;
-        connecting = true;
-        button.disabled = true;
+        connecting = id;
+        for (const target of body.querySelectorAll<HTMLButtonElement>("button"))
+          target.disabled = true;
         el("w-error").textContent = "Waiting for wallet…";
         try {
           await hub.connect(button.dataset.connect!);
-          if (epoch === id) {
+          if (epoch === id && panel.open) {
             if (back) back();
             else account();
           }
         } catch {
           if (epoch === id) {
             el("w-error").textContent = "Connection cancelled or unavailable. Check your wallet.";
-            button.disabled = false;
+            for (const target of body.querySelectorAll<HTMLButtonElement>("button"))
+              target.disabled = false;
           }
         } finally {
-          connecting = false;
+          if (connecting === id) connecting = 0;
         }
       };
   }
   async function account(history = false) {
-    const wallet = active();
+    const wallet = hub.address();
     if (!wallet) {
       connect();
       return;
     }
     const id = show(
       history ? "Trading history" : "Portfolio",
-      `<p class="w-key">${hub.address() ? "Connected" : "Watch only"} · ${e(wallet)}</p>
+      `<p class="w-key">Connected · ${e(wallet)}</p>
   <div class="switch"><button id="w-balances" aria-pressed="${!history}">Holdings</button><button id="w-trades" aria-pressed="${history}">Trading history</button></div>
-  <div class="between w-tools"><button class="subtle" id="w-refresh">Refresh ↻</button><button id="disconnect" class="subtle">${hub.address() ? "Disconnect" : "Stop watching"}</button></div>
+  <div class="between w-tools"><button class="subtle" id="w-refresh">Refresh ↻</button><button id="disconnect" class="subtle">Disconnect</button></div>
   <div id="w-content" aria-live="polite">Loading ${history ? "trades" : "wallet balances"}…</div>`,
       "account",
     );
@@ -149,7 +187,6 @@ export function mountWallet(snapshot: () => Display | null, notice: (msg: string
     el("w-trades").onclick = () => account(true);
     el("w-refresh").onclick = () => account(history);
     el("disconnect").onclick = async () => {
-      watched = "";
       panel.close();
       await hub.disconnect().catch(() => notice("Check wallet permissions."));
       changed();

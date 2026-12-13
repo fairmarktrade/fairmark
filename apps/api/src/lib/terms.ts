@@ -1,7 +1,7 @@
 import { escape } from "../web/views.js";
 
 export const TERMS_URL = "https://fairmark.trade/terms";
-export const TERMS_VERSION = "2026-12-13.3";
+export const TERMS_VERSION = "2026-12-13.4";
 const date = "December 13, 2026";
 const identity = "Published by Soona · com.fairmark.seeker";
 const effective = `Version ${TERMS_VERSION} · Effective from ${date} on acceptance`;
@@ -64,7 +64,7 @@ const clauses: Array<[id: string, title: string, ...paragraphs: string[]]> = [
     "wallets",
     "Wallets, swaps and public records",
     "You control your wallet. Keep devices, access permissions and recovery credentials secure. Never give us a private key, seed phrase or Seed Vault credential. Verify the source and signature of software you install. A custom proxy, unofficial build or compromised device can change what you see or sign.",
-    "You can look up a public address without connecting a wallet. A lookup, wallet connection or on-chain label does not verify identity, ownership or eligibility. CoinGecko balances and profit or loss estimates can omit assets or use incomplete cost data. Recent activity covers selected Jupiter swaps involving USDC and may include trades made outside FairMark. Browser receipts record quotes and signatures. They do not prove settlement or the amount received.",
+    "The web portfolio and history require a connected wallet. Blockchain data remains public and can be queried through the API. A connection or on-chain label does not verify identity, ownership or eligibility. CoinGecko balances and profit or loss estimates can omit assets or use incomplete cost data. Recent activity covers selected Jupiter swaps involving USDC and may include trades made outside FairMark. Browser receipts record quotes and signatures. They do not prove settlement or the amount received.",
     "The separate web swap tool lets you buy with USDC or sell for USDC on Solana mainnet. You choose the exact input amount. FairMark uses Jupiter Swap v2 instructions to build an unsigned transaction and simulates it before requesting wallet approval. Connecting, requesting a quote or simulating does not authorize a trade. Only approve signing and sending in your wallet if you intend to move real funds.",
     "Seeker may request quotes and unsigned swap instructions through Jupiter or other providers. Review each message and transaction in your wallet before approval, including the network, programs, recipient, assets, raw amounts, permissions, minimum received, slippage and priority fees. A higher slippage tolerance can allow you to receive less. Reject any request you do not understand. A successful simulation cannot guarantee execution or safety.",
     "Routes can change, expire, fail or execute at a worse price. Transaction ordering and other traders can affect execution. Network fees can apply even on failure. Check the transaction status on the correct network before retrying to avoid duplicate transfers. Devnet tests do not establish mainnet outcomes.",

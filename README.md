@@ -39,7 +39,7 @@ With a wallet, only a verified and simulated route can return unsigned mainnet b
 
 ### Wallet workflow
 
-Open **Connect wallet** on [FairMark](https://fairmark.trade). Use Phantom, Solflare or Backpack through Wallet Standard, or enter a public address for watch-only mode. WalletConnect appears only with a configured Reown project ID. The portfolio shows visible allocation, filtered holdings and available realized and unrealized P&L. Disconnecting leaves local receipts intact. Clear them under Trading history.
+Open **Connect wallet** on [FairMark](https://fairmark.trade). Connect a Solana mainnet Wallet Standard wallet with v0 transaction support. Phantom, Solflare and Backpack also work through their dedicated browser providers. Enable the extension or open FairMark in a wallet browser, then choose **Check again**. Portfolio and history require connection. Public quotes remain available before connecting. WalletConnect appears only with a configured Reown project ID. The portfolio shows visible allocation, filtered holdings and available realized and unrealized P&L. Disconnecting leaves local receipts intact. Clear them under Trading history.
 
 Select **Get Jupiter quote** below the simulation. Check the mint and issuer. A buy spends an exact amount of USDC. A sell spends unscaled units of the selected token. The amount field starts empty for sells. The simulator’s assumed fee never changes the web swap fee. Compare the minimum with the reference, review warnings, then confirm eligibility and review the transaction in your wallet. Reject unexpected instructions. An expired quote requires a new request. A pending wallet-managed submission can still land. Verify the signature before retrying.
 

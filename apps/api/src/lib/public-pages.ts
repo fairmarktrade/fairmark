@@ -363,7 +363,7 @@ export function renderPrivacyHtml(): string {
       <div class="bezel" style="margin:22px 0">
         <div class="bezel-core" style="padding:22px 24px">
           <h2 style="margin-top:0">1. Non-Custodial Architecture</h2>
-          <p>The web terminal supports Solana Wallet Standard wallets and, where configured, WalletConnect. The Seeker app uses Solana Mobile Wallet Adapter (MWA).</p>
+          <p>The web terminal supports compatible Solana Wallet Standard wallets, the Phantom, Solflare and Backpack browser providers and, where configured, WalletConnect. The Seeker app uses Solana Mobile Wallet Adapter (MWA).</p>
           <p style="margin-bottom:0">FairMark never creates, requests, transmits, or stores private keys, seed phrases, or Seed Vault credentials. Your wallet signs transactions only after you approve them. Connecting a wallet shares its public address without authorizing a swap.</p>
         </div>
       </div>
@@ -379,7 +379,7 @@ export function renderPrivacyHtml(): string {
       <p>Seeker preferences (selected Solana cluster, custom proxy URL, pinned watchlist tickers, local Consensus Proof signatures, and Android Home Widget snapshots) remain on your device and are erased when you clear app storage or uninstall FairMark.</p>
       <h2>4. Network Requests &amp; Third-Party Services</h2>
       <ul>
-        <li><strong>FairMark API and CoinGecko.</strong> Looking up a public address or loading a connected portfolio sends the address to FairMark. We request balances and, when available, profit or loss estimates from CoinGecko. The in-memory cache can contain addresses in lookup keys and public portfolio responses until replacement, eviction or process restart. Cache freshness windows do not set deletion times.</li>
+        <li><strong>FairMark API and CoinGecko.</strong> Loading a connected portfolio sends your public address to FairMark. The public API also accepts wallet addresses directly. We request balances and, when available, profit or loss estimates from CoinGecko. The in-memory cache can contain addresses in lookup keys and public portfolio responses until replacement, eviction or process restart. Cache freshness windows do not set deletion times.</li>
         <li><strong>Wallet providers.</strong> Your wallet receives connection and approval requests. If you choose WalletConnect, its services may process connection metadata such as your IP address and session identifiers under the <a href="https://walletconnect.com/privacy">WalletConnect privacy notice</a>.</li>
         <li><strong>Jupiter and Solana RPC providers.</strong> Jupiter receives swap details such as your public address, mints, amounts and slippage settings to prepare instructions. RPC providers receive addresses and transaction queries for public data such as recent Jupiter swaps involving USDC, <code>.skr</code> domains, SGT ownership and SKR balances. They also receive unsigned transactions for simulation before you decide whether to sign.</li>
         <li><strong>Site resources:</strong> Seeker and information pages request fonts from Google Fonts. Resource providers can receive your IP address and browser request metadata.</li>

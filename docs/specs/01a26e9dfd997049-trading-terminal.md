@@ -58,7 +58,7 @@ Prepare a separate web campaign, preserving existing Seeker assets. Use dated pr
 
 Use this flow when changing the boundary between scenario checks and live quotes. The web ticket keeps mark-based checks free. A separate exact-input ticket accepts USDC on buys or units of the selected Solana mint on sells. Verify mint membership, decimals, issuer, slippage, minimum and cost against the mark. An anonymous quote must never produce a signable payload. Show expired, blocked and unavailable states separately.
 
-1. Connect a compatible wallet explicitly, or inspect a public address without signing. Discard old account data and approvals on changes. Show portfolio value, holdings, concentration and available P&L with missing coverage disclosed.
+1. Require explicit wallet connection for the browser portfolio and history. No manual address entry or watch-only state. Discard old account data and approvals on changes. Show portfolio value, holdings, concentration and available P&L with missing coverage disclosed.
 2. Build from a fresh [Jupiter route](https://developers.jup.ag/docs/swap/build) on the server. Disallow caller-supplied instructions. Apply a disclosed 10 bps platform fee on the USDC leg. Enforce the generated treasury destination, append an opaque attribution memo and require a successful unsigned simulation before returning bytes.
 3. Review the exact spend, minimum, cost guard, network charges and mint warnings. Signing requires an explicit wallet action. Never submit automatically on a refresh or retry. Resolve submitted signatures against Solana and compare actual balance changes with quotes. Unknown confirmation must remain distinct from failure.
 4. Test forged requests, precision, stale approvals, unsupported routes and failed simulation, account changes, cancelled signing, pending status and missing portfolio data. Use a test provider for signing. No funded trade is required for verification.
@@ -66,3 +66,9 @@ Use this flow when changing the boundary between scenario checks and live quotes
 ### Activity pages
 
 Start with the ten latest signatures. An explicit request for older trades resumes before the last scanned signature, including pages with no recognized fills. Preserve previous results on a provider failure, flag partial coverage and stop when no cursor remains. Never combine a single-signature confirmation with a pagination cursor.
+
+### Provider compatibility
+
+Discover registered Solana mainnet wallets with version 0 signing, including late arrivals. Prefer Wallet Standard. Only fall back to a named provider when the corresponding standard wallet is absent. Never switch wallets after rejection or use an ambiguous shared provider. Show official installation options for absent featured wallets. Keep mobile pairing conditional on a configured project ID. Hide wallets without compatible transaction support. The account must match the provider and chain before any balance read. Clear old sessions and pending reviews across account changes or removal. Closing the picker cancels pending connections. Keep anonymous market checks, price watchlists and public quotes available.
+
+The Connect wallet dialog dismisses on backdrop click or tap, Escape or its close button. Inside clicks and drags from inside leave it open. Late provider approval after dismissal must not open a portfolio or load account data. Keep trade review protected from accidental backdrop dismissal.

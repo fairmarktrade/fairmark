@@ -2,7 +2,7 @@
 
 Published by Soona · com.fairmark.seeker
 
-Version 2026-12-13.3 · Effective from December 13, 2026 on acceptance
+Version 2026-12-13.4 · Effective from December 13, 2026 on acceptance
 
 [Current terms](https://fairmark.trade/terms)
 
@@ -52,7 +52,7 @@ Risks include issuer or custodian failure, suspension, dilution, freezing, count
 
 You control your wallet. Keep devices, access permissions and recovery credentials secure. Never give us a private key, seed phrase or Seed Vault credential. Verify the source and signature of software you install. A custom proxy, unofficial build or compromised device can change what you see or sign.
 
-You can look up a public address without connecting a wallet. A lookup, wallet connection or on-chain label does not verify identity, ownership or eligibility. CoinGecko balances and profit or loss estimates can omit assets or use incomplete cost data. Recent activity covers selected Jupiter swaps involving USDC and may include trades made outside FairMark. Browser receipts record quotes and signatures. They do not prove settlement or the amount received.
+The web portfolio and history require a connected wallet. Blockchain data remains public and can be queried through the API. A connection or on-chain label does not verify identity, ownership or eligibility. CoinGecko balances and profit or loss estimates can omit assets or use incomplete cost data. Recent activity covers selected Jupiter swaps involving USDC and may include trades made outside FairMark. Browser receipts record quotes and signatures. They do not prove settlement or the amount received.
 
 The separate web swap tool lets you buy with USDC or sell for USDC on Solana mainnet. You choose the exact input amount. FairMark uses Jupiter Swap v2 instructions to build an unsigned transaction and simulates it before requesting wallet approval. Connecting, requesting a quote or simulating does not authorize a trade. Only approve signing and sending in your wallet if you intend to move real funds.
 

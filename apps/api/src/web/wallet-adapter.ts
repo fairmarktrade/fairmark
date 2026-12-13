@@ -33,29 +33,121 @@ type Extension = WalletWithFeatures<
     >
 >;
 
+function supportsV0(features: Extension["features"], account?: WalletAccount) {
+  const canSend = features[send],
+    canSign = features[sign];
+  return Boolean(
+    ((!account || account.features?.includes(send)) &&
+      typeof canSend?.signAndSendTransaction === "function" &&
+      canSend.supportedTransactionVersions?.includes(0)) ||
+    ((!account || account.features?.includes(sign)) &&
+      typeof canSign?.signTransaction === "function" &&
+      canSign.supportedTransactionVersions?.includes(0)),
+  );
+}
 function supported(wallet: Wallet): wallet is Extension {
   const features = wallet.features as Extension["features"];
   return Boolean(
     wallet.chains?.includes(chain) &&
     typeof features?.["standard:connect"]?.connect === "function" &&
     typeof features["standard:events"]?.on === "function" &&
-    (typeof features[send]?.signAndSendTransaction === "function" ||
-      typeof features[sign]?.signTransaction === "function"),
+    supportsV0(features),
+  );
+}
+function validAccount(wallet: Extension, accounts: readonly WalletAccount[]) {
+  return (
+    accounts?.find(
+      (a) =>
+        a?.chains?.includes(chain) &&
+        ArrayBuffer.isView(a.publicKey) &&
+        a.publicKey.byteLength === 32 &&
+        base58.decode(Uint8Array.from(a.publicKey)) === a.address &&
+        supportsV0(wallet.features, a),
+    ) ?? null
   );
 }
 
-function validAccount(wallet: Extension, account?: WalletAccount) {
-  return account &&
-    account.chains?.includes(chain) &&
-    account.publicKey instanceof Uint8Array &&
-    account.publicKey.length === 32 &&
-    base58.decode(account.publicKey) === account.address &&
-    ((account.features?.includes(send) && wallet.features[send]) ||
-      (account.features?.includes(sign) && wallet.features[sign]))
-    ? account
-    : null;
+type ProviderKey = { toBase58(): string };
+type Injected = {
+  publicKey?: ProviderKey | null;
+  isPhantom?: boolean;
+  isBackpack?: boolean;
+  isSolflare?: boolean;
+  connect(): Promise<{ publicKey?: ProviderKey } | void>;
+  disconnect(): Promise<void>;
+  signTransaction(
+    tx: import("@solana/web3.js").VersionedTransaction,
+  ): Promise<{ serialize(): Uint8Array }>;
+  on(event: string, listener: () => void): void;
+  off?(event: string, listener: () => void): void;
+  removeListener?(event: string, listener: () => void): void;
+};
+function injected(name: string): Injected | undefined {
+  if (typeof window === "undefined") return;
+  // Never use window.solana. Multiple extensions can replace that alias.
+  const w = window as Window & {
+    phantom?: { solana?: Injected };
+    solflare?: Injected;
+    backpack?: Injected & { solana?: Injected };
+  };
+  const candidate =
+    name === "Phantom"
+      ? w.phantom?.solana
+      : name === "Solflare"
+        ? w.solflare
+        : name === "Backpack"
+          ? (w.backpack?.solana ?? w.backpack)
+          : undefined;
+  if (!candidate) return;
+  const branded =
+    name === "Phantom"
+      ? candidate.isPhantom
+      : name === "Solflare"
+        ? candidate.isSolflare
+        : candidate.isBackpack || w.backpack?.isBackpack;
+  if (
+    branded &&
+    typeof candidate.connect === "function" &&
+    typeof candidate.disconnect === "function" &&
+    typeof candidate.signTransaction === "function" &&
+    typeof candidate.on === "function" &&
+    typeof (candidate.off ?? candidate.removeListener) === "function"
+  )
+    return candidate;
 }
-
+async function connectInjected(name: string, provider: Injected): Promise<Session> {
+  const result = await provider.connect();
+  const read = () =>
+    injected(name) === provider ? (provider.publicKey?.toBase58() ?? null) : null;
+  let disconnected = false;
+  if (!read() || (result?.publicKey && result.publicKey.toBase58() !== read())) {
+    await provider.disconnect();
+    throw Error("Wallet account unavailable.");
+  }
+  return {
+    read: () => (disconnected ? null : read()),
+    watch(change) {
+      const end = () => {
+        disconnected = true;
+        change();
+      };
+      provider.on("disconnect", end);
+      provider.on("accountChanged", change);
+      return () => {
+        const off = provider.off ?? provider.removeListener!;
+        off.call(provider, "disconnect", end);
+        off.call(provider, "accountChanged", change);
+      };
+    },
+    disconnect: () => provider.disconnect(),
+    async submit(raw, payer, _version, current) {
+      const { VersionedTransaction } = await import("@solana/web3.js");
+      if (!current()) throw Error("Wallet or order changed.");
+      const signed = await provider.signTransaction(VersionedTransaction.deserialize(raw.slice()));
+      return broadcast(raw, Uint8Array.from(signed.serialize()), payer, current);
+    },
+  };
+}
 function checkTransaction(raw: Uint8Array, payer: string) {
   if (!(raw instanceof Uint8Array) || raw.length > 1232 || raw[0] !== 1)
     throw new Error("Invalid swap transaction.");
@@ -73,9 +165,14 @@ function checkTransaction(raw: Uint8Array, payer: string) {
 }
 
 function signatureString(bytes: Uint8Array) {
-  if (!(bytes instanceof Uint8Array) || bytes.length !== 64 || !bytes.some(Boolean))
+  if (
+    !ArrayBuffer.isView(bytes) ||
+    bytes.byteLength !== 64 ||
+    bytes.length !== 64 ||
+    !bytes.some(Boolean)
+  )
     throw new Error("Invalid wallet signature. Check wallet activity before retrying.");
-  return base58.decode(bytes);
+  return base58.decode(Uint8Array.from(bytes));
 }
 
 export class WalletSubmissionError extends Error {
@@ -142,11 +239,11 @@ interface Session {
 
 async function connectExtension(wallet: Extension): Promise<Session> {
   const { accounts } = await wallet.features["standard:connect"].connect();
-  const readAccount = () => (supported(wallet) ? validAccount(wallet, wallet.accounts[0]) : null);
+  const readAccount = () => (supported(wallet) ? validAccount(wallet, wallet.accounts) : null);
   const disconnect = async () => {
     await wallet.features["standard:disconnect"]?.disconnect();
   };
-  const initial = validAccount(wallet, accounts?.[0]);
+  const initial = validAccount(wallet, accounts);
   if (!initial || initial.address !== readAccount()?.address) {
     await disconnect();
     throw new Error("Wallet returned an invalid mainnet account.");
@@ -163,7 +260,8 @@ async function connectExtension(wallet: Extension): Promise<Session> {
       const sender = wallet.features[send];
       if (
         account.features.includes(send) &&
-        sender?.supportedTransactionVersions.includes(version)
+        typeof sender?.signAndSendTransaction === "function" &&
+        sender.supportedTransactionVersions?.includes(version)
       ) {
         const results = await sender.signAndSendTransaction(input);
         if (results.length !== 1) throw new Error("Expected one wallet signature.");
@@ -172,7 +270,8 @@ async function connectExtension(wallet: Extension): Promise<Session> {
       const signer = wallet.features[sign];
       if (
         !account.features.includes(sign) ||
-        !signer?.supportedTransactionVersions.includes(version)
+        typeof signer?.signTransaction !== "function" ||
+        !signer.supportedTransactionVersions?.includes(version)
       )
         throw new Error("Wallet cannot sign this transaction version.");
       const results = await signer.signTransaction(input);
@@ -230,10 +329,24 @@ export function createWalletHub(projectId: string, changed: () => void) {
   let unsubscribe: (() => void) | undefined;
   let signing = false;
 
+  // A cancelled extension prompt can still resolve and disconnect its session.
+  const pending = new Set<string>();
   function find(name: string) {
-    if (!extensions.includes(name)) return;
+    if (
+      !name ||
+      name.trim() !== name ||
+      name.length > 80 ||
+      /[\p{Cc}\p{Cf}]/u.test(name) ||
+      name === "WalletConnect"
+    )
+      return;
     const matches = registry.get().filter((wallet) => wallet.name === name);
-    if (matches.length === 1 && supported(matches[0])) return matches[0];
+    if (matches.length === 1 && supported(matches[0]))
+      return { kind: "standard" as const, provider: matches[0] };
+    if (!matches.length) {
+      const provider = injected(name);
+      if (provider) return { kind: "injected" as const, provider };
+    }
   }
 
   function clear() {
@@ -249,7 +362,7 @@ export function createWalletHub(projectId: string, changed: () => void) {
   function refresh(session: Session) {
     if (session !== active) return;
     const next = session.read();
-    if (!next || (session.wallet && find(session.wallet.name) !== session.wallet)) {
+    if (!next || (session.wallet && find(session.wallet.name)?.provider !== session.wallet)) {
       clear();
       return;
     }
@@ -276,28 +389,41 @@ export function createWalletHub(projectId: string, changed: () => void) {
   }
 
   return {
-    names: () => [...extensions.filter(find), ...(mobile ? ["WalletConnect"] : [])],
+    names: () =>
+      [...new Set<string>([...extensions, ...registry.get().map((w) => w.name)])]
+        .filter((name) => typeof name === "string" && find(name))
+        .concat(mobile ? ["WalletConnect"] : []),
     address: () => selected,
     async connect(name: string) {
       const wallet = find(name);
       if (!wallet && !(name === "WalletConnect" && mobile)) throw new Error("Wallet unavailable.");
-      const attempt = ++generation;
-      const previous = clear();
-      if (previous) await previous.disconnect();
-      if (generation !== attempt) throw new Error("Connection cancelled.");
-      const session = wallet ? await connectExtension(wallet) : await connectMobile(projectId);
+      if (pending.has(name)) throw new Error("Wallet connection pending.");
+      pending.add(name);
       try {
-        if (generation !== attempt || (wallet && find(name) !== wallet))
-          throw new Error("Connection cancelled.");
-        selected = address(session.read() ?? "");
-        active = session;
-        unsubscribe = session.watch(() => refresh(session));
-      } catch (error) {
-        if (active === session) clear();
-        if (!wallet || active?.wallet !== wallet) await session.disconnect();
-        throw error;
+        const attempt = ++generation;
+        const previous = clear();
+        if (previous) await previous.disconnect();
+        if (generation !== attempt) throw new Error("Connection cancelled.");
+        const session = !wallet
+          ? await connectMobile(projectId)
+          : wallet.kind === "standard"
+            ? await connectExtension(wallet.provider)
+            : await connectInjected(name, wallet.provider);
+        try {
+          if (generation !== attempt || (wallet && find(name)?.provider !== wallet.provider))
+            throw new Error("Connection cancelled.");
+          selected = address(session.read() ?? "");
+          active = session;
+          unsubscribe = session.watch(() => refresh(session));
+        } catch (error) {
+          if (active === session) clear();
+          await session.disconnect();
+          throw error;
+        }
+        changed();
+      } finally {
+        pending.delete(name);
       }
-      changed();
     },
     disconnect,
     async dispose() {
