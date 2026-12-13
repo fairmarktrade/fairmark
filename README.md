@@ -5,7 +5,7 @@ Compare tokenized stocks, ETFs and commodities across Solana issuers. Check an o
 [![Hono API](https://img.shields.io/badge/Proxy-Hono_TypeScript-E36002?logo=hono&logoColor=white)](https://hono.dev)
 [![CoinGecko API](https://img.shields.io/badge/Data-CoinGecko_API-8DC63F?logo=coingecko&logoColor=white)](https://www.coingecko.com/en/api)
 
-[Open terminal](https://fairmark.trade) · [API playground](https://fairmark.trade/developers) · [Service status](https://fairmark.trade/status)
+[Open terminal](https://fairmark.trade) · [API playground](https://fairmark.trade/developers) · [Watch the 83-second demo](https://raw.githubusercontent.com/fairmarktrade/fairmark/main/launch-kit/social-assets/web-api/platform-demo.mp4) · [Service status](https://fairmark.trade/status)
 
 ## Long Tail: Trading & Financial Markets with Coingecko Data
 
