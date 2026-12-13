@@ -36,7 +36,7 @@ try {
   await page.locator("#wallet-open").click();
   await page.locator("#w-detect").waitFor();
   assert.equal(await page.locator("#wallet-body input, [data-connect]").count(), 0);
-  const install = process.env.EXPECT_INSTALL_WALLET;
+  const install = process.env.EXPECT_PROMO_WALLET;
   assert.equal(await page.locator(".w-install").count(), install ? 1 : 0);
   assert.doesNotMatch(
     await page.locator("#wallet-panel").innerText(),

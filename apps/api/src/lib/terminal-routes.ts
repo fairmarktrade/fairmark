@@ -19,7 +19,7 @@ export function registerTerminal(app: Hono) {
     );
   }
   for (const path of ["/", "/developers"] as const) {
-    const html = renderTerminal(path, revision, process.env.FAIRMARK_INSTALL_WALLET).replace(
+    const html = renderTerminal(path, revision, process.env.FAIRMARK_PROMO_WALLET).replace(
       "<body ",
       mobile ? '<body data-project="' + wc + '" ' : "<body ",
     );

@@ -96,6 +96,6 @@ The same local marks identify Phantom, Solflare, Backpack and Jupiter in the con
 
 ## Compact connection dialog
 
-The picker uses a single action per detected wallet. The active row shows pending approval and regains keyboard focus on rejection. The network label and default install section are gone. Choosing one provider in [the API environment](../../apps/api/.env.example) enables its official download link only while absent. The [browser checks](../../apps/api/scripts/wallet-smoke.mjs) cover the default and optional Backpack configuration, late registration, the pictured Phantom, Solflare and Jupiter combination and narrow screens.
+The picker uses a single action per detected wallet. The active row shows pending approval and regains keyboard focus on rejection. The network label and default install section are gone. Choosing one provider with `FAIRMARK_PROMO_WALLET` in [the API environment](../../apps/api/.env.example) enables its official download link only while absent. The [browser checks](../../apps/api/scripts/wallet-smoke.mjs) cover the default and optional Backpack configuration, late registration, the pictured Phantom, Solflare and Jupiter combination and narrow screens.
 
 The production edge served stable entry URLs with four hours of browser caching. [Terminal routes](../../apps/api/src/lib/terminal-routes.ts) now give both assets a shared revision derived from the built JavaScript and CSS. Reloading either page retrieves the matching pair after a release.
