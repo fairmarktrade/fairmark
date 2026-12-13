@@ -57,3 +57,9 @@ Manual check buttons link the terms before submission. OpenAPI describes the ter
 The terminal and API playground originally served identical head tags and had no preview. Both now include a static [web image](../../apps/api/public/assets/terminal-v1.png) and page-specific titles, descriptions and canonical share URLs. The earlier Seeker asset remains available. The [terminal test](../../apps/api/src/web/terminal.test.ts) checks metadata and PNG dimensions.
 
 The [cost draft tool](../../scripts/generate-order-post.mjs) makes one simulation, prints a separate reply and stops on missing, inconsistent, stale or oversized results. A live run exposed an overlong draft when all three costs had decimal places. Shorter copy preserves the fee, limit, warnings, calculation time, attribution and delayed-input caveat. The terminal URL selects the market only, so the reply gives the remaining settings.
+
+## Campaign release
+
+The [December 13 campaign](../../launch-kit/web-api/README.md) uses dated checks for NVDAX and explains why an estimate under the cost limit still returned a warning. A larger order produced a depth refusal and a null cost. Full-resolution videos have a separate attachment version to fit PostHeat. Visual checks caught an overlapping square timestamp and a receipt barcode that extended beyond the paper edge. Final five-scene checks cover every aspect ratio. The portable package validates the copy against the Markdown and contains no scheduled times.
+
+PostHeat Desktop imported and verified 22 drafts, nine reference notes and ten distinct attachments through the signed-in session. The 18 existing queue slots stayed unchanged. No post was scheduled or published. A follow-up check in Desktop 0.0.142 confirmed the launch title and decoded the 25-second video preview. When using an external composer, attach the full-size film separately. The [campaign guide](../../launch-kit/web-api/README.md) links the masters and copy.

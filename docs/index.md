@@ -32,6 +32,7 @@ AI-agent browsing map for FairMark specifications, competitive research, archite
 
 | Document | Description |
 | --- | --- |
+| [FairMark web campaign](../launch-kit/web-api/README.md) | Dated cost example, social copy, film masters, PostHeat package instructions, outreach evidence and accessibility text. |
 | [Trading platform benchmark](./01a26edde3f7706b-trading-platform-benchmark.md) | Compares charting choices, measured freshness, decision errors and evidence from trading platforms to prioritize terminal improvements. |
 | [FairMark Terms of Use](../TERMS.md) | Defines permitted use, calculation and wallet risk, provider protections, business liability and complaints. Generated from the [terms source](../apps/api/src/lib/terms.ts). |
 | [Privacy Policy](../PRIVACY.md) | Describes device storage, wallet lookups, service providers and privacy contact. |
