@@ -75,3 +75,7 @@ Wallet browser tests exercised public-address lookup and buy and sell pricing wi
 A 375 px phone screenshot exposed a truncated mint and a floating close button over the Sell control. The wallet sheet now scrolls below a separate header, wraps the complete address and retains user limits when switching sides. [Browser regression](../../apps/api/scripts/wallet-smoke.mjs) checks the mint and non-overlapping header.
 
 An active wallet can have ten signatures without a single swap. The [history service](../../apps/api/src/lib/trade-history.ts) now advances using [Solana’s before parameter](https://solana.com/docs/rpc/http/getsignaturesforaddress) even when a page has zero matching fills. The browser requests each older page on demand. A partial response flags missing reads.
+
+## Wallet launch verification
+
+The production browser check loaded a public test address and live Jupiter buy and sell quotes. The signing test used a mock extension in a fresh browser with the broadcast endpoint blocked. No funded mainnet trade was attempted. A finalized RPC read verified the configured USDC recipient’s mint, vault owner and initialized state. Browser pairing through WalletConnect still needs the site’s Reown project ID. The [wallet campaign](../../launch-kit/web-api/06-high-volume-content-bank.md#wallet-release) has six new drafts with six images. PostHeat verified all six with zero skipped. Existing queue count remained 18.
