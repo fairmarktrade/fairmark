@@ -59,6 +59,17 @@ try {
   assert.ok(
     await page.locator("#wallet-panel").evaluate((p) => p.scrollWidth <= p.clientWidth + 1),
   );
+  assert.equal(await page.locator("#w-address").textContent(), mint);
+  assert.ok(await page.locator("#w-address").evaluate((x) => x.scrollWidth <= x.clientWidth + 1));
+  assert.ok(
+    await page
+      .locator("#wallet-body")
+      .evaluate(
+        (x) =>
+          x.getBoundingClientRect().top >=
+          document.getElementById("wallet-close").getBoundingClientRect().bottom,
+      ),
+  );
   await shot("sell");
   await page.keyboard.press("Escape");
   await page.addInitScript(

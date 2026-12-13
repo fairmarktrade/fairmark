@@ -191,17 +191,50 @@
 }
 
 #wallet-close {
-  position: sticky;
-  top: 0;
-  z-index: 2;
   background: #1b1e23;
   border: 1px solid var(--border);
   border-radius: 50%;
   box-shadow: 0 0 0 4px #13151a;
 }
-.wallet .w-key {
-  padding-right: 33px;
+#wallet-panel[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
 }
+.w-head {
+  padding: 18px 22px 13px;
+  border-bottom: 1px solid var(--border);
+}
+#wallet-body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 22px 22px;
+  scrollbar-color: #343842 transparent;
+}
+.wallet .w-key,
+.wallet small {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  overflow: visible;
+}
+#wallet-panel .w-head h2 {
+  font-size: 22px;
+}
+@media (max-width: 500px) {
+  #wallet-body {
+    padding: 0 15px 16px;
+  }
+  .w-head {
+    padding: 13px 15px 10px;
+  }
+  .wallet .split {
+    gap: 10px;
+  }
+}
+
 .wallet .w-total {
   margin-right: 2px;
 }

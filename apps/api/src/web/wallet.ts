@@ -78,13 +78,10 @@ export function mountWallet(snapshot: () => Display | null, notice: (msg: string
     mode = view;
     epoch++;
     panel.dataset.account = hub.address() ?? "";
-    body.innerHTML =
-      '<small class="chain">SOLANA · MAINNET</small><h2 id="wallet-title">' +
-      e(title) +
-      "</h2>" +
-      html;
+    el("wallet-title").textContent = title;
+    body.innerHTML = html;
     if (!panel.open) panel.showModal();
-    panel.scrollTop = 0;
+    body.scrollTop = 0;
     return epoch;
   }
   panel.onclose = () => {
@@ -244,10 +241,16 @@ export function mountWallet(snapshot: () => Display | null, notice: (msg: string
     for (const o of s.doc.querySelectorAll("option")) select.add(new Option(o.text, o.value));
     select.value = mint;
     el("w-address").textContent = select.value;
-    el("w-buy").onclick = () =>
-      trade(s, { amount: "", mint: select.value, slippageBps: 50, side: "buy" });
-    el("w-sell").onclick = () =>
-      trade(s, { amount: "", mint: select.value, slippageBps: 50, side: "sell" });
+    function switchSide(next: "buy" | "sell") {
+      if (next === side) return;
+      if (!input("w-limit").reportValidity() || !input("w-slip").reportValidity()) return;
+      trade(
+        { ...s, order: { ...s.order, limitBps: +input("w-limit").value } },
+        { amount: "", mint: select.value, slippageBps: +input("w-slip").value, side: next },
+      );
+    }
+    el("w-buy").onclick = () => switchSide("buy");
+    el("w-sell").onclick = () => switchSide("sell");
     const form = el<HTMLFormElement>("w-order"),
       result = el("w-result"),
       button = el<HTMLButtonElement>("w-quote");
@@ -397,7 +400,7 @@ export function mountWallet(snapshot: () => Display | null, notice: (msg: string
         };
         timer = window.setInterval(tick, 500);
         tick();
-        panel.scrollTop = panel.scrollHeight;
+        body.scrollTop = body.scrollHeight;
       } catch (err) {
         if (same()) result.textContent = err instanceof Error ? err.message : "Quote unavailable.";
       } finally {
