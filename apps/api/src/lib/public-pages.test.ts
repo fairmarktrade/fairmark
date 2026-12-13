@@ -108,6 +108,44 @@ describe("public HTML pages", () => {
     expect(terms).toContain("Data by Coingecko API");
   });
 
+  it("distinguishes free checks from wallet-approved mainnet swaps and their costs", () => {
+    const terms = renderTermsHtml();
+    for (const text of [
+      "/check",
+      "no fee for individual order checks",
+      "Solana mainnet",
+      "exact input",
+      "unsigned transaction",
+      "slippage",
+      "10 basis points (0.10%)",
+      "USDC input",
+      "USDC output",
+      "protocol treasury",
+      "account rent",
+      "no subscription",
+    ])
+      expect(terms.includes(text), text).toBe(true);
+  });
+
+  it("discloses wallet data flows and local receipts in both privacy copies", () => {
+    const source = readFileSync(new URL("../../../../PRIVACY.md", import.meta.url), "utf8");
+    for (const privacy of [source, renderPrivacyHtml()]) {
+      for (const text of [
+        "Wallet Standard",
+        "WalletConnect",
+        "profit or loss",
+        "recent Jupiter swaps",
+        "Solana RPC",
+        "simulation",
+        "transaction signatures, quoted amounts and timestamps",
+        "Clear site data",
+        "revenue memo",
+      ])
+        expect(privacy.includes(text), text).toBe(true);
+      expect(privacy).not.toMatch(/exclusively inside your Seeker/i);
+    }
+  });
+
   it("publishes every versioned clause from TERMS.md with navigable anchors", () => {
     const source = readFileSync(new URL("../../../../TERMS.md", import.meta.url), "utf8");
     const html = renderTermsHtml();

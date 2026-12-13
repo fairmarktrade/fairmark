@@ -10,7 +10,7 @@ AI-agent browsing map for FairMark specifications, competitive research, archite
 
 | Document | Description |
 | --- | --- |
-| [Trading terminal and order API](./specs/01a26e9dfd997049-trading-terminal.md) | Defines the buy and sell model, mint pinning, fee assumptions, failure handling and rollout. |
+| [Trading terminal and order API](./specs/01a26e9dfd997049-trading-terminal.md) | Covers wallet review, the mainnet swap boundary, the buy and sell model, mint pinning, fee assumptions, failure handling and rollout. |
 | [FairMark RWA Reconciliation Spec](./specs/01a246a3947973bd-fairmark-rwa-reconciliation.md) | Defines FairMark's Global Consensus Mark engine, fake-OI filtering, Solana SPL mint ranking, Android OS surfaces, API contract, and PlantUML architecture diagrams. |
 | [FairMark vs Jupiter & Dec 2026 RWA Positioning](./specs/01a24d3159a07603-fairmark-vs-jupiter-positioning.md) | Live X-verified competitive analysis against Jupiter and Solana RWA rails, Long Tail 5-track EV math, Darwin red-team risks, and dApp Store readiness checklist. |
 | [Size-Aware Preflight Check](./specs/01a264045beb724f-preflight-size-aware-order-check.md) | Defines the ALLOW/WARN/BLOCK preflight, its depth and unit-mismatch thresholds, and the `?size`/`?mint` route contract. |

@@ -51,3 +51,14 @@ The [Desk pilot](../01a26e9dfd9a7a8a-desk-economics.md) is a demand test. The br
 Serve a stable 1280 × 640 preview to link readers on the terminal and developer pages. Each URL must identify its own workflow before scripts run. Keep market-specific order parameters, user data and time-sensitive numbers out of the preview. Continue serving the Seeker image on its own pages.
 
 Prepare a separate web campaign, preserving existing Seeker assets. Use dated production checks for numeric claims. Clearly distinguish simulated impact, warnings and refused estimates. Provide accessible captions, landscape, square and vertical media, unscheduled drafts and a repeatable, read-only order post generator. Never send or schedule posts in the build. Keep draft imports and outreach notes outside the public web server.
+
+## Mainnet wallet and swap acceptance criteria
+
+![Wallet review and simulation flow](./diagrams/01a26e9dfd997049/wallet.svg)
+
+Use this flow when changing the boundary between scenario checks and live quotes. The web ticket keeps mark-based checks free. A separate exact-input ticket accepts USDC on buys or units of the selected Solana mint on sells. Verify mint membership, decimals, issuer, slippage, minimum and cost against the mark. An anonymous quote must never produce a signable payload. Show expired, blocked and unavailable states separately.
+
+1. Connect a compatible wallet explicitly, or inspect a public address without signing. Discard old account data and approvals on changes. Show portfolio value, holdings, concentration and available P&L with missing coverage disclosed.
+2. Build from a fresh [Jupiter route](https://developers.jup.ag/docs/swap/build) on the server. Disallow caller-supplied instructions. Apply a disclosed 10 bps platform fee on the USDC leg. Enforce the generated treasury destination, append an opaque attribution memo and require a successful unsigned simulation before returning bytes.
+3. Review the exact spend, minimum, cost guard, network charges and mint warnings. Signing requires an explicit wallet action. Never submit automatically on a refresh or retry. Resolve submitted signatures against Solana and compare actual balance changes with quotes. Unknown confirmation must remain distinct from failure.
+4. Test forged requests, precision, stale approvals, unsupported routes and failed simulation, account changes, cancelled signing, pending status and missing portfolio data. Use a test provider for signing. No funded trade is required for verification.

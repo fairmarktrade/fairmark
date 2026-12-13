@@ -86,6 +86,60 @@ export function orderContract(marketPattern: string, mintPattern: string) {
       description: `By submitting a check after this notice, you agree to the FairMark Terms of Use at ${TERMS_URL}. 30 checks per minute per IP. Positive costs are adverse. Estimates only. Data by Coingecko API. No market data redistribution.`,
     },
     paths: {
+      "/api/v1/trade": {
+        post: {
+          operationId: "quoteTrade",
+          summary:
+            "Exact input Jupiter quote and optional unsigned wallet simulation. USDC leg fee 10 bps.",
+          requestBody: {
+            required: true,
+            content: json(
+              object(
+                {
+                  market: { ...text, pattern: marketPattern },
+                  mint: { ...text, pattern: mintPattern },
+                  side: { ...text, enum: ["buy", "sell"] },
+                  amount: {
+                    ...text,
+                    description: "Decimal USDC on buys, unscaled token units on sells",
+                  },
+                  wallet: { ...text, pattern: mintPattern },
+                  slippageBps: { type: "integer", minimum: 1, maximum: 200 },
+                  limitBps: { ...number, minimum: 0, maximum: 3500 },
+                },
+                ["market", "mint", "side", "amount", "slippageBps", "limitBps"],
+              ),
+            ),
+          },
+          responses: {
+            "200": {
+              description:
+                "Inspect blocked, warnings, minimum and expiresAt. Only prepared.transaction contains simulated unsigned mainnet bytes in base64.",
+            },
+            "422": error("Route unavailable"),
+            "429": error("Rate limited"),
+          },
+        },
+      },
+      "/api/v1/history": {
+        post: {
+          operationId: "tradeHistory",
+          summary: "Recent Jupiter USDC swaps or one signature for this wallet",
+          requestBody: {
+            required: true,
+            content: json(
+              object({ wallet: { ...text, pattern: mintPattern }, signature: text }, ["wallet"]),
+            ),
+          },
+          responses: {
+            "200": {
+              description:
+                "Rows with observed amounts, status and coverage including partial results.",
+            },
+          },
+        },
+      },
+
       "/api/v1/check": {
         post: {
           operationId: "checkOrder",

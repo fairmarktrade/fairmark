@@ -363,24 +363,28 @@ export function renderPrivacyHtml(): string {
       <div class="bezel" style="margin:22px 0">
         <div class="bezel-core" style="padding:22px 24px">
           <h2 style="margin-top:0">1. Non-Custodial Architecture</h2>
-          <p style="margin-bottom:0">FairMark never creates, requests, transmits, or stores private keys, seed phrases, or Seed Vault credentials. All transaction signing occurs exclusively inside your Seeker Seed Vault or Mobile Wallet Adapter (MWA) wallet app after explicit approval.</p>
+          <p>The web terminal supports Solana Wallet Standard wallets and, where configured, WalletConnect. The Seeker app uses Solana Mobile Wallet Adapter (MWA).</p>
+          <p style="margin-bottom:0">FairMark never creates, requests, transmits, or stores private keys, seed phrases, or Seed Vault credentials. Your wallet signs transactions only after you approve them. Connecting a wallet shares its public address without authorizing a swap.</p>
         </div>
       </div>
       <h2>2. Information We Do Not Collect</h2>
       <ul>
         <li>No account, email, phone number or KYC record required to run an order check.</li>
-        <li>No third-party ad networks, behavioral analytics SDKs, or user-tracking telemetry.</li>
+        <li>FairMark does not use wallet activity for advertising.</li>
         <li>No persistent server-side database of user wallet addresses, watchlists, or trade history.</li>
       </ul>
       <h2>3. Local On-Device Storage</h2>
       <p>On the web, watchlists and saved order settings stay in browser storage until cleared. Searches and check inputs reach our API. We hold IP-based rate counters in memory for up to one minute. CoinGecko hosts market icons. Contacting the Desk pilot by email shares the message and sender address with the publisher.</p>
-      <p>Preferences (selected Solana cluster, custom proxy URL, pinned watchlist tickers, local Consensus Proof signatures, and Android Home Widget snapshots) remain strictly on your device and are erased when you clear app storage or uninstall FairMark.</p>
+      <p>The browser also stores swap receipts by wallet address, including transaction signatures, quoted amounts and timestamps. Anyone with access to the browser profile may see these records. Disconnecting a wallet does not clear them. Clear site data to remove the local copies. Public transactions remain visible and can appear again in activity lookups.</p>
+      <p>Seeker preferences (selected Solana cluster, custom proxy URL, pinned watchlist tickers, local Consensus Proof signatures, and Android Home Widget snapshots) remain on your device and are erased when you clear app storage or uninstall FairMark.</p>
       <h2>4. Network Requests &amp; Third-Party Services</h2>
       <ul>
-        <li><strong>FairMark API Proxy (<code>fairmark.trade</code>):</strong> Caches market and portfolio data from the <strong>CoinGecko API</strong>. Retrieves public Solana RPC state (<code>.skr</code> domains, SGT ownership, liquid &amp; staked SKR balances) and <strong>Jupiter</strong> quotes and unsigned swap payloads. Public wallet addresses can be sent to CoinGecko for balances and profit or loss estimates, to Solana RPC providers for public chain information and to Jupiter to build a swap. The in-memory cache can contain addresses in lookup keys and public portfolio responses until replacement, eviction or process restart. Cache freshness windows do not set deletion times.</li>
+        <li><strong>FairMark API and CoinGecko.</strong> Looking up a public address or loading a connected portfolio sends the address to FairMark. We request balances and, when available, profit or loss estimates from CoinGecko. The in-memory cache can contain addresses in lookup keys and public portfolio responses until replacement, eviction or process restart. Cache freshness windows do not set deletion times.</li>
+        <li><strong>Wallet providers.</strong> Your wallet receives connection and approval requests. If you choose WalletConnect, its services may process connection metadata such as your IP address and session identifiers under the <a href="https://walletconnect.com/privacy">WalletConnect privacy notice</a>.</li>
+        <li><strong>Jupiter and Solana RPC providers.</strong> Jupiter receives swap details such as your public address, mints, amounts and slippage settings to prepare instructions. RPC providers receive addresses and transaction queries for public data such as recent Jupiter swaps involving USDC, <code>.skr</code> domains, SGT ownership and SKR balances. They also receive unsigned transactions for simulation before you decide whether to sign.</li>
         <li><strong>Site resources:</strong> Seeker and information pages request fonts from Google Fonts. Resource providers can receive your IP address and browser request metadata.</li>
         <li><strong>Cloudflare Edge:</strong> Provides HTTPS/TLS termination and DDoS mitigation for <code>fairmark.trade</code>.</li>
-        <li><strong>Solana Blockchain:</strong> Signed transactions and Memo attestations you approve are broadcast to the public Solana network and are permanently visible on-chain.</li>
+        <li><strong>Solana blockchain.</strong> Submitted transactions can permanently expose wallet addresses, amounts, signatures and memos. Each web swap includes a revenue memo identifying the service and product with an opaque reference. Others may link this public activity to you. FairMark cannot erase it.</li>
       </ul>
       <h2>5. Children's Privacy &amp; Contact</h2>
       <p>FairMark is intended for users aged 18+. For privacy questions or requests to access, correct, delete or restrict processing of personal data, email <a style="color:var(--cyan)" href="mailto:code@chainsona.dev">code@chainsona.dev</a>. Do not post personal details publicly. You may complain to your local data protection authority. See the <a style="color:var(--cyan)" href="/terms">Terms of Use</a>.</p>

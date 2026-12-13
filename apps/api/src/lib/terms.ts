@@ -1,7 +1,7 @@
 import { escape } from "../web/views.js";
 
 export const TERMS_URL = "https://fairmark.trade/terms";
-export const TERMS_VERSION = "2026-12-13.2";
+export const TERMS_VERSION = "2026-12-13.3";
 const date = "December 13, 2026";
 const identity = "Published by Soona · com.fairmark.seeker";
 const effective = `Version ${TERMS_VERSION} · Effective from ${date} on acceptance`;
@@ -42,13 +42,13 @@ const clauses: Array<[id: string, title: string, ...paragraphs: string[]]> = [
   [
     "analysis",
     "Market information · Not Financial Advice",
-    "FairMark provides software for comparing market data and testing scenarios. We do not assess your financial position, objectives, risk tolerance or suitability. A ranking, alert, output, example, support reply or link is neither a personalized recommendation nor an offer, solicitation, promise of return or instruction to buy, sell or hold.",
+    "FairMark provides software for comparing market data, testing scenarios, viewing public wallet activity and preparing swaps you choose. We do not assess your financial position, objectives, risk tolerance or suitability. A ranking, alert, output, example, support reply or link is neither a personalized recommendation nor an offer, solicitation, promise of return or instruction to buy, sell or hold.",
     "We do not manage portfolios, exercise trading discretion, take custody, act as your agent or fiduciary, or undertake a duty to find the best execution. We do not offer brokerage, exchange, investment advisory, legal, accounting or tax services. Make your own decisions and consult appropriately qualified independent advisers when needed.",
   ],
   [
     "estimates",
     "Order checks and data limits",
-    "Web and order API checks are simulations. They neither place nor reserve orders. ALLOW means only that the model found no applicable threshold breach with the inputs it evaluated. WARN calls attention to detected risks. BLOCK can mean a limit failed or evidence was insufficient. A result is not a guarantee of safety, liquidity, suitability or execution. A successful HTTP response can include a blocked check.",
+    "The /check page and order API checks are simulations. They neither place nor reserve orders. ALLOW means only that the model found no applicable threshold breach with the inputs it evaluated. WARN calls attention to detected risks. BLOCK can mean a limit failed or evidence was insufficient. A result is not a guarantee of safety, liquidity, suitability or execution. A successful HTTP response can include a blocked check.",
     "The reference uses selected perpetual markets. Charts can represent an aggregate across tokens. Either can diverge from an exchange price, issuer value or actual fill. A check may examine only some issuers, venues, pools or authority records. Symbols may collide. An excluded venue or risk flag reflects a rule and does not establish fraud or misconduct.",
     "The web model assumes balanced reserves and uses the fee you enter, which defaults to zero. Actual costs can differ because of concentrated liquidity, route selection, fees, network conditions, token conversions and price movement. A price gap or estimated saving is hypothetical. It may disappear or reverse. Past results do not predict future outcomes.",
     "Data can be cached, missing, delayed, manipulated or wrong. The checkedAt field gives the calculation time. Underlying observations may be older. Session labels can miss holidays, early closes, halts or issuer pauses. Watch, alerts and widgets can stop, miss a change or update late, especially when hidden, offline or suspended. A healthy API does not establish that inputs are current. Recheck independently before acting.",
@@ -64,7 +64,9 @@ const clauses: Array<[id: string, title: string, ...paragraphs: string[]]> = [
     "wallets",
     "Wallets, swaps and public records",
     "You control your wallet. Keep devices, access permissions and recovery credentials secure. Never give us a private key, seed phrase or Seed Vault credential. Verify the source and signature of software you install. A custom proxy, unofficial build or compromised device can change what you see or sign.",
-    "Seeker may request quotes and unsigned swap instructions through Jupiter or other providers. A wallet connection can reveal a public address. Review each message and transaction in your wallet before approval, including the network, programs, recipient, assets, raw amounts, permissions, minimum received, slippage and priority fees. Reject any request you do not understand. Never treat a warning system as a substitute for review.",
+    "You can look up a public address without connecting a wallet. A lookup, wallet connection or on-chain label does not verify identity, ownership or eligibility. CoinGecko balances and profit or loss estimates can omit assets or use incomplete cost data. Recent activity covers selected Jupiter swaps involving USDC and may include trades made outside FairMark. Browser receipts record quotes and signatures. They do not prove settlement or the amount received.",
+    "The separate web swap tool lets you buy with USDC or sell for USDC on Solana mainnet. You choose the exact input amount. FairMark uses Jupiter Swap v2 instructions to build an unsigned transaction and simulates it before requesting wallet approval. Connecting, requesting a quote or simulating does not authorize a trade. Only approve signing and sending in your wallet if you intend to move real funds.",
+    "Seeker may request quotes and unsigned swap instructions through Jupiter or other providers. Review each message and transaction in your wallet before approval, including the network, programs, recipient, assets, raw amounts, permissions, minimum received, slippage and priority fees. A higher slippage tolerance can allow you to receive less. Reject any request you do not understand. A successful simulation cannot guarantee execution or safety.",
     "Routes can change, expire, fail or execute at a worse price. Transaction ordering and other traders can affect execution. Network fees can apply even on failure. Check the transaction status on the correct network before retrying to avoid duplicate transfers. Devnet tests do not establish mainnet outcomes.",
     "Confirmed blockchain transactions generally cannot be undone. We cannot reverse a swap, recover keys, freeze funds or erase public records. A signed memo, shared proof or wallet label may expose information publicly and permanently. It does not certify value, identity, asset ownership, a completed trade or realized savings. Disconnecting or uninstalling does not revoke on-chain approvals.",
   ],
@@ -72,7 +74,8 @@ const clauses: Array<[id: string, title: string, ...paragraphs: string[]]> = [
     "fees",
     "Charges, third parties and the Desk pilot",
     "FairMark currently charges no fee for individual order checks. You are responsible for third-party costs you incur, including exchange, issuer, wallet, network, priority and routing fees, spreads and applicable taxes. Review actual charges before approval. A modeled fee of zero does not mean a transaction is free.",
-    "The Desk pilot is an invitation to discuss possible features and pricing. Sending an inquiry creates no subscription, payment obligation or commitment to deliver a feature. Any paid service will require separate terms and affirmative agreement to its price, billing, cancellation and applicable refund conditions before charging.",
+    "Each completed web swap pays a platform fee of 10 basis points (0.10%) to the protocol treasury in USDC. The fee applies to the USDC input on a buy and the USDC output on a sell. The transaction includes a public revenue memo with an opaque reference. Network fees and any SOL required for account rent are separate.",
+    "The Desk pilot is an invitation to discuss possible features and pricing. Sending an inquiry creates no subscription, payment obligation or commitment to deliver a feature. Any paid Desk service will require separate terms and affirmative agreement to its price, billing, cancellation and applicable refund conditions before charging.",
     "Wallets, issuers, exchanges, networks, aggregators, data providers, stores and other external services operate independently. Their terms, fees, eligibility checks and privacy practices may also apply. A link, logo, ranking or integration does not mean approval, partnership or endorsement. We cannot control their performance or resolve transactions on their behalf.",
   ],
   [

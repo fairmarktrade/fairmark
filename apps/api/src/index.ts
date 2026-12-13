@@ -15,6 +15,8 @@ import { getMarketSessionStatus } from "./lib/session.js";
 import { lookupSeekerIdentity, SKR_MINT } from "./lib/solana.js";
 import { renderTermsMarkdown, TERMS_VERSION } from "./lib/terms.js";
 import { registerTerminal } from "./lib/terminal-routes.js";
+import { registerTradeRoutes } from "./lib/trade-routes.js";
+import { publicKey } from "./lib/execution.js";
 import { registerSwapRoutes } from "./lib/swap-routes.js";
 import { attachStakedSkrToBalances } from "./lib/wallet-balances.js";
 
@@ -354,12 +356,16 @@ app.get("/api/widget/summary", async (c) => {
 
 app.get("/api/identity/:address", async (c) => {
   const wallet = c.req.param("address");
+  c.header("Cache-Control", "private, no-store");
+  if (!publicKey.safeParse(wallet).success) return c.json({ error: "Invalid address" }, 400);
   const { sgtMints: _sgtMints, ...identity } = await lookupSeekerIdentity(wallet);
   return c.json(identity);
 });
 
 app.get("/api/wallet/:address/rwas", async (c) => {
   const wallet = c.req.param("address");
+  c.header("Cache-Control", "private, no-store");
+  if (!publicKey.safeParse(wallet).success) return c.json({ error: "Invalid address" }, 400);
   const [walletData, rawIdentity] = await Promise.all([
     cg.getSolanaWalletBalances(wallet),
     lookupSeekerIdentity(wallet),
@@ -380,6 +386,7 @@ app.get("/api/wallet/:address/rwas", async (c) => {
     identity,
     coingeckoMode: cg.getMode(),
     ...publicWalletData,
+    note: publicWalletData.note ? "Wallet coverage unavailable." : undefined,
     available: publicWalletData.available || merged.balances.length > 0,
     balances: merged.balances,
     totalValueUsd: merged.totalValueUsd,
@@ -391,6 +398,7 @@ app.get("/api/wallet/:address/rwas", async (c) => {
 
 registerSwapRoutes(app);
 const trading = new CoinGeckoClient({ trading: true });
+registerTradeRoutes(app, (id, mint) => loadTradingMarket(trading, id, mint));
 registerOrderRoutes(app, (id, mint) => loadTradingMarket(trading, id, mint));
 
 const port = Number(process.env.PORT || 8789);

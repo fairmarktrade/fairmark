@@ -24,12 +24,25 @@ curl -sS https://fairmark.trade/api/v1/check -H 'content-type: application/json'
 
 Use a CoinGecko RWA ID. For a sell, pass the exact `mint` from the asset you hold. The size is the USD value of the token quantity at the reference mark. Positive costs are adverse. A negative cost is a modeled advantage against that mark. Missing estimates are null. Read `decision` and `reasons` even on HTTP 200. Estimates use balanced constant-product liquidity and a user-supplied fee. Check issuer terms, mint, actual route and network charges separately. Rate limit is 30 checks per minute per IP across web and API. No account or SDK required.
 
+### Jupiter and wallet API
+
+Use `POST /api/v1/trade` for an exact-input Jupiter route. Send a decimal **string** in USDC on buys and unscaled token units on sells. Choose the exact Solana mint. Omit the public wallet address for quotes only.
+
+```bash
+curl -sS https://fairmark.trade/api/v1/trade -H 'content-type: application/json' \
+  -d '{"market":"nvidia","mint":"Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh","side":"buy","amount":"100","slippageBps":50,"limitBps":100}'
+```
+
+With a wallet, only a verified and simulated route can return unsigned mainnet bytes in `prepared.transaction`. Enforce expiry, minimum output and warnings. Review in the wallet before signing. Web swaps carry a 10 bps USDC platform fee. Rent and network fees are separate. See [Terms](https://fairmark.trade/terms) and [Privacy](https://fairmark.trade/privacy). The API never accepts keys or signed transactions.
+
+`GET /api/wallet/{address}/rwas` returns filtered balances and available P&L. `POST /api/v1/history` accepts a wallet and optional signature. It scans up to ten recent signatures for attributable Jupiter USDC swaps. Check `partial` before inferring absence. Trade and history share 24 requests per minute per IP.
+
 ## Try it in three minutes
 
 1. Open [Nvidia](https://fairmark.trade/?market=nvidia) on a desktop or phone. Compare the tokenized chart with the derivatives mark. Inspect the venue list and excluded count.
 2. Set a $1,000 order, input an assumed fee and open **Size test**. Raise the order to $250,000 to inspect liquidity constraints. Results depend on the current pools. A missing quote always has a reason.
 3. Pin a specific issuer, inspect the full mint and pool, switch to **Sell** and verify the mint stays put. Bookmark the settings, then replay them from **Saved**. **Watch 60s** repeats a check while visible and flags decision changes in the tab.
-4. Open **Try this order in API**, run the request and copy its cURL example. The web app simulates orders. Seeker retains its own wallet signing flow.
+4. Open **Try this order in API**, run the request and copy its cURL example. The order check is a simulation. Seeker retains its own wallet signing flow.
 
 ### Browser screenshots
 

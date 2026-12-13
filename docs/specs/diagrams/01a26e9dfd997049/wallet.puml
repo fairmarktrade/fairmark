@@ -1,0 +1,21 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+start
+:Select market, mint and side;
+:Enter exact input and limits;
+:Read mint decimals and Jupiter route;
+if (Connected and limits pass?) then (yes)
+:Check route, treasury and signer;
+:Simulate unsigned swap and revenue memo;
+if (Balances verified and quote fresh?) then (yes)
+:Review minimum, costs and warnings;
+:Request wallet approval;
+:Track signature and reconcile fill;
+else (no)
+:Withhold transaction;
+endif
+else (no)
+:Quote only;
+endif
+stop
+@enduml
