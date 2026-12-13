@@ -45,6 +45,10 @@ Captured on December 13 with live CoinGecko data. Values reflect the capture tim
 
 Individual checks are free. **Desk pilot** tests demand for shared cost limits and review history at a proposed $49 per desk per month. No charges or subscriptions are active. See [unit economics and validation gates](./docs/01a26e9dfd9a7a8a-desk-economics.md).
 
+## Terminal research
+
+The [trading platform benchmark](./docs/01a26edde3f7706b-trading-platform-benchmark.md) documents measured data age, limitations in issuer comparisons and market hours, and proposed checks for streaming charts and route quotes. These proposals are separate from the deployed feature set.
+
 ## How Coingecko API Is Used
 
 Data by [Coingecko API](https://www.coingecko.com/en/api) and [GeckoTerminal](https://www.geckoterminal.com/solana). Only the server uses the provider key. Order checks use a separate short-lived cache with in-flight deduplication and no expired fallback. Legacy mobile displays retain their existing fallback behavior.
