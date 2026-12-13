@@ -1,6 +1,24 @@
-# FairMark — Pre-Trade Execution Terminal for Tokenized Stocks on Solana Seeker
+# FairMark — Solana trading terminal and order API
 
-![FairMark on Solana Seeker](./publishing/assets/banner-1200x600.png)
+Compare tokenized stocks, ETFs and commodities across Solana issuers. Check an order against a reference mark, inspect impact and fees, and see when depth or token permissions make the result uncertain.
+
+## Trading & Financial Markets with Coingecko Data
+
+New on December 13 for [Long Tail](https://superteam.fun/earn/listing/long-tail-trading-and-financial-markets-with-coingecko-data). The trading engine checks both sides of a fixed-quantity order, matches each price to one Solana pool, tests half and double size and applies a user cost limit. The earlier Seeker release and its mobile preflight remain available. Track selection must respect the one-project rule.
+
+### Check an order
+
+```bash
+curl -sS https://fairmark.trade/api/v1/check -H 'content-type: application/json' \
+  -d '{"market":"nvidia","side":"buy","sizeUsd":1000,"feeBps":10,"limitBps":100}'
+```
+
+[OpenAPI 3.1](https://fairmark.trade/openapi.json) · [Model, limits and failure cases](./docs/specs/01a26e9dfd997049-trading-terminal.md) · [Verification](./docs/stories/01a26e9dfd9a7d98-trading-release.md)
+
+Use a CoinGecko RWA ID. For a sell, pass the exact `mint` from the asset you hold. The size is the USD value of the token quantity at the reference mark. Positive costs are adverse. A negative cost is a modeled advantage against that mark. Missing estimates are null. Read `decision` and `reasons` even on HTTP 200. Estimates use balanced constant-product liquidity and a user-supplied fee. Check issuer terms, mint, actual route and network charges separately. Rate limit is 30 checks per minute per IP across web and API. No account or SDK required.
+
+### Seeker companion
+
 
 [![Expo SDK 58](https://img.shields.io/badge/Expo-SDK_58-000020?logo=expo&logoColor=white)](https://expo.dev)
 [![React Native 0.88](https://img.shields.io/badge/React_Native-0.88-61DAFB?logo=react&logoColor=black)](https://reactnative.dev)
@@ -8,13 +26,13 @@
 [![Hono API](https://img.shields.io/badge/Proxy-Hono_TypeScript-E36002?logo=hono&logoColor=white)](https://hono.dev)
 [![CoinGecko API](https://img.shields.io/badge/Data-CoinGecko_API-8DC63F?logo=coingecko&logoColor=white)](https://www.coingecko.com/en/api)
 
-> **Stop overpaying for Solana tokenized stocks. Compare every competing SPL mint against a fake-OI-filtered 69+ venue CoinGecko consensus mark, then swap in one tap via Seeker Seed Vault.**
+
 
 - **Installable Seeker APK (`v1.0.0`, `42.7 MB`, `arm64-v8a`, production-signed):** [Download `fairmark-v1.0.0-seeker.apk` (GitHub Release)](https://github.com/fairmarktrade/fairmark/releases/tag/v1.0.0)
 - **Solana dApp Store (`v1.0.1` live — Mainnet Release NFT [`Hgx9rukw3kmAJTYnMTFm9VRwPss2cxUQwdDg6ZjK9MR3`](https://solscan.io/token/Hgx9rukw3kmAJTYnMTFm9VRwPss2cxUQwdDg6ZjK9MR3)):** Install on Seeker from the store (`solanadappstore://details?id=com.fairmark.seeker`) or via [fairmark.trade/install](https://fairmark.trade/install). `v1.0.0` was rejected for unused storage permissions ([postmortem](docs/stories/01a2528e131a71b8-dapp-store-permissions-rejection.md))
 - **Live Hosted Proxy & Spread Terminal:** [https://fairmark.trade](https://fairmark.trade) ([`/health`](https://fairmark.trade/health) · [`/api/rwa/nvidia?size=2000`](https://fairmark.trade/api/rwa/nvidia?size=2000) · [Privacy](https://fairmark.trade/privacy) · [Terms](https://fairmark.trade/terms))
 
-Built for **Long Tail: Seeker Mobile Apps with Coingecko Data**. *Data by Coingecko API* is attributed on every screen, splash, and widget; computed marks, rankings, and trap labels are disclosed as FairMark calculations.
+*Data by Coingecko API* is attributed on every screen, splash, and widget; computed marks, rankings, and trap labels are disclosed as FairMark calculations.
 
 ---
 
@@ -73,7 +91,7 @@ The release APK defaults to `https://fairmark.trade` (zero local setup required 
 
 ```bash
 cd apps/api && cp .env.example .env   # add COINGECKO_API_KEY (Analyst plan)
-npm install && npm test && npm run build && npm run dev
+npm ci && npm run lint && npm run typecheck && npm test && npm run build && npm run dev
 ```
 
 Or with Docker:

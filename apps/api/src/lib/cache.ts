@@ -14,7 +14,7 @@ export class TtlCache {
     key: string,
     ttlMs: number,
     fetcher: () => Promise<T>,
-    staleMs = Math.max(ttlMs * 20, 15 * 60_000)
+    staleMs = Math.max(ttlMs * 20, 15 * 60_000),
   ): Promise<T> {
     const now = Date.now();
     const existing = this.store.get(key) as CacheEntry<T> | undefined;
@@ -32,10 +32,14 @@ export class TtlCache {
     const promise = fetcher()
       .then((value) => {
         const ts = Date.now();
+        // Bound memory even when many distinct markets are requested.
+        if (this.store.size >= 1000 && !this.store.has(key)) {
+          this.store.delete(this.store.keys().next().value!);
+        }
         this.store.set(key, {
           value,
           expiresAt: ts + ttlMs,
-          staleUntil: ts + staleMs,
+          staleUntil: ts + Math.min(staleMs, 24 * 3600_000),
         });
         this.inflight.delete(key);
         return value;

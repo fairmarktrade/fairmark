@@ -1,0 +1,18 @@
+@startuml
+skinparam backgroundColor white
+actor Trader
+participant FairMark
+participant CoinGecko
+participant "Risk model" as Risk
+Trader -> FairMark : Market, side, size, limits and optional pin
+FairMark -> FairMark : Validate and check quota
+FairMark -> CoinGecko : Catalog, RWA, recent perps, Solana pools
+CoinGecko --> FairMark : Cached or fresh observations
+FairMark -> Risk : Match mint, pool and reference
+alt Unusable inputs
+  Risk --> FairMark : Block with reasons
+else Measurable order
+  Risk --> FairMark : Compare costs and test limits at each size
+end
+FairMark --> Trader : Decision and risks
+@enduml

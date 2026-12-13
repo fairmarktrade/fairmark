@@ -1,5 +1,5 @@
 ---
-date: 2026-12-11
+date: 2026-12-13
 ---
 
 # FairMark Documentation Index
@@ -10,6 +10,7 @@ AI-agent browsing map for FairMark specifications, competitive research, archite
 
 | Document | Description |
 | --- | --- |
+| [Trading terminal and order API](./specs/01a26e9dfd997049-trading-terminal.md) | Defines the buy and sell model, mint pinning, fee assumptions, failure handling and rollout. |
 | [FairMark RWA Reconciliation Spec](./specs/01a246a3947973bd-fairmark-rwa-reconciliation.md) | Defines FairMark's Global Consensus Mark engine, fake-OI filtering, Solana SPL mint ranking, Android OS surfaces, API contract, and PlantUML architecture diagrams. |
 | [FairMark vs Jupiter & Dec 2026 RWA Positioning](./specs/01a24d3159a07603-fairmark-vs-jupiter-positioning.md) | Live X-verified competitive analysis against Jupiter and Solana RWA rails, Long Tail 5-track EV math, Darwin red-team risks, and dApp Store readiness checklist. |
 | [Size-Aware Preflight Check](./specs/01a264045beb724f-preflight-size-aware-order-check.md) | Defines the ALLOW/WARN/BLOCK preflight, its depth and unit-mismatch thresholds, and the `?size`/`?mint` route contract. |
@@ -18,6 +19,7 @@ AI-agent browsing map for FairMark specifications, competitive research, archite
 
 | Document | Type | Description |
 | --- | --- | --- |
+| [Trading release](./stories/01a26e9dfd9a7d98-trading-release.md) | success | Explains why the trading model pairs reserves and price and how live arithmetic was checked. |
 | [Preflight Shipped](./stories/01a264045beb724f-preflight-shipped.md) | success | Records re-pricing mints at the trader's notional, the live NVDA result, and why the check stays inside the app instead of a resold data feed. |
 | [Solana dApp Store Approval & v1.0.1 Live](./stories/01a25517e2b072f0-dapp-store-approval.md) | success | Records the `v1.0.1` approval and live listing, why the resubmission passed (three justified permissions, debug-only cleartext), the new `fairmark.trade/install` page, and the release path for future versions. |
 | [Seeker MVP Delivery & Dispersion Verification](./stories/01a246a3948c78b9-seeker-mvp-delivery.md) | success | Captures live CoinGecko NVDA dispersion evidence, fake-OI trap detection, Seeker Connect architecture patterns, and production deployment follow-ups. |

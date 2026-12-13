@@ -6,6 +6,8 @@ import { cors } from "hono/cors";
 import { z } from "zod";
 import { CoinGeckoClient } from "./lib/coingecko.js";
 import { reconcileRwaMarket } from "./lib/consensus.js";
+import { registerOrderRoutes } from "./lib/order-routes.js";
+import { loadTradingMarket } from "./lib/trading-market.js";
 import { buildPreflight } from "./lib/preflight.js";
 import { readPublicAsset, renderInstallHtml, renderLandingHtml, renderPrivacyHtml, renderStatusHtml, renderTermsHtml } from "./lib/public-pages.js";
 import { resolveSharedTextToRwa } from "./lib/resolver.js";
@@ -376,6 +378,8 @@ app.get("/api/wallet/:address/rwas", async (c) => {
 });
 
 registerSwapRoutes(app);
+const trading = new CoinGeckoClient({ trading: true });
+registerOrderRoutes(app, (id, mint) => loadTradingMarket(trading, id, mint));
 
 const port = Number(process.env.PORT || 8789);
 serve({ fetch: app.fetch, port, hostname: "0.0.0.0" }, (info) => {
