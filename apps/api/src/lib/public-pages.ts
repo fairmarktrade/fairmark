@@ -90,9 +90,9 @@ function renderShell(opts: {
         ${statusHtml}
         <span class="island-sep"></span>
         <nav class="island-links">
-          ${navItem("/#live-bento", "Live Proof", false, "hide-sm")}
+          ${navItem("/", "Terminal", false, "hide-sm")}
           ${navItem("/install", "Install", opts.activePath === "/install")}
-          ${navItem("/health", "API", false, "hide-sm")}
+          ${navItem("/developers", "API", false, "hide-sm")}
           ${navItem("/privacy", "Privacy", opts.activePath === "/privacy")}
           ${navItem("/terms", "Terms", opts.activePath === "/terms")}
         </nav>
@@ -318,7 +318,7 @@ export function renderStatusHtml(params: {
 
   const body = `
     <main class="wrap-narrow legal-wrap">
-      <div class="eyebrow">STATUS · COM.FAIRMARK.SEEKER</div>
+      <div class="eyebrow">STATUS · FAIRMARK.TRADE</div>
       <h1>Service status</h1>
       <p style="display:flex;align-items:center;gap:9px;font-size:15px;margin:0 0 6px">
         <span class="pulse-dot${isGap ? " amber" : ""}"></span>
@@ -354,9 +354,9 @@ export function renderStatusHtml(params: {
 export function renderPrivacyHtml(): string {
   const body = `
     <main class="wrap-narrow legal-wrap">
-      <div class="eyebrow">LEGAL · COM.FAIRMARK.SEEKER</div>
+      <div class="eyebrow">LEGAL · FAIRMARK.TRADE</div>
       <h1>Privacy Policy</h1>
-      <p><strong>Last updated:</strong> December 6, 2026 · <strong>Publisher:</strong> Soona (<code>com.fairmark.seeker</code>)</p>
+      <p><strong>Last updated:</strong> December 13, 2026 · <strong>Publisher:</strong> Soona (<code>com.fairmark.seeker</code>)</p>
       <div class="bezel" style="margin:22px 0">
         <div class="bezel-core" style="padding:22px 24px">
           <h2 style="margin-top:0">1. Non-Custodial Architecture</h2>
@@ -365,11 +365,12 @@ export function renderPrivacyHtml(): string {
       </div>
       <h2>2. Information We Do Not Collect</h2>
       <ul>
-        <li>No user accounts, sign-ups, emails, phone numbers, or KYC records.</li>
+        <li>No account, email, phone number or KYC record required to run an order check.</li>
         <li>No third-party ad networks, behavioral analytics SDKs, or user-tracking telemetry.</li>
         <li>No persistent server-side database of user wallet addresses, watchlists, or trade history.</li>
       </ul>
       <h2>3. Local On-Device Storage</h2>
+      <p>On the web, watchlists and saved order settings stay in browser storage until cleared. Searches and check inputs reach our API. We hold IP-based rate counters in memory for up to one minute. CoinGecko hosts market icons. Contacting the Desk pilot by email shares the message and sender address with the publisher.</p>
       <p>Preferences (selected Solana cluster, custom proxy URL, pinned watchlist tickers, local Consensus Proof signatures, and Android Home Widget snapshots) remain strictly on your device and are erased when you clear app storage or uninstall FairMark.</p>
       <h2>4. Network Requests &amp; Third-Party Services</h2>
       <ul>
@@ -392,17 +393,19 @@ export function renderPrivacyHtml(): string {
 export function renderTermsHtml(): string {
   const body = `
     <main class="wrap-narrow legal-wrap">
-      <div class="eyebrow">LEGAL · COM.FAIRMARK.SEEKER</div>
+      <div class="eyebrow">LEGAL · FAIRMARK.TRADE</div>
       <h1>Terms of Use</h1>
-      <p><strong>Last updated:</strong> December 6, 2026 · <strong>Publisher:</strong> Soona (<code>com.fairmark.seeker</code>)</p>
+      <p><strong>Last updated:</strong> December 13, 2026 · <strong>Publisher:</strong> Soona (<code>com.fairmark.seeker</code>)</p>
       <div class="bezel" style="margin:22px 0">
         <div class="bezel-core" style="padding:22px 24px">
           <h2 style="margin-top:0">1. Informational Tool — Not Financial Advice</h2>
           <p style="margin-bottom:0">FairMark provides real-time tokenized RWA market reconciliation and pre-trade spread analysis. Nothing in FairMark constitutes financial, investment, legal, or tax advice or an offer to buy or sell any asset.</p>
         </div>
       </div>
+      <p>Browser and API order checks are simulations. The model assumes balanced reserves and your fee input. Validate the token unit, issuer, restrictions, liquidity, network costs and actual quote. A passing check cannot guarantee a fill. The Desk pilot is an invitation to discuss proposed features and pricing. No subscription starts here.</p>
       <h2>2. Data Attribution &amp; Computed Metrics</h2>
       <p>Underlying market prices, derivatives open interest, on-chain liquidity, token security attributes, and wallet balances are sourced from <strong>CoinGecko API</strong> (<code>Data by Coingecko API</code>) and public Solana RPC nodes. Global Consensus Marks, Solana Mint Rankings, Basis Recomputations, Fake-OI Trap Exclusions, Savings Estimates, and Risk Labels are computed by FairMark and may be delayed or incomplete during network disruptions.</p>
+      <p>Use the order API for individual checks. Credit CoinGecko wherever you display results. FairMark grants no right to redistribute, sublicense or resell underlying data.</p>
       <h2>3. Non-Custodial Execution &amp; Irreversibility</h2>
       <p>FairMark does not custody assets or act as a broker or exchange. Swaps are routed through third-party aggregators (such as Jupiter) and executed directly on Solana only after you explicitly sign them in your wallet. Blockchain transactions are irreversible; verify mint addresses, slippage, and liquidity before signing.</p>
       <h2>4. Jurisdictional Responsibility &amp; Warranty Disclaimer</h2>

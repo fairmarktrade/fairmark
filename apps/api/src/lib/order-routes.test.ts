@@ -1,16 +1,13 @@
+import { sample } from "../web/sample.js";
 import { Hono } from "hono";
 import { describe, it, expect, vi } from "vitest";
 import { registerOrderRoutes } from "./order-routes.js";
 
 const valid = { market: "nvidia", side: "buy", sizeUsd: 1000 };
 const fixture = {
-  mark: 100,
-  venues: 2,
+  ...sample().book,
   listings: [],
-  sparkline: [1],
-  session: {},
-  symbol: "NVDA",
-  name: "Nvidia",
+  sparkline: [[1797100000123, 128.39024853] as [number, number]],
 };
 function setup() {
   const app = new Hono();
@@ -58,7 +55,15 @@ describe("order API", () => {
     });
     for (const key of ["book", "sparkline", "mark", "listings"])
       expect(result).not.toHaveProperty(key);
-    expect(await (await post(valid, "/api/terminal")).json()).toHaveProperty("book");
+  });
+  it("only sends rendered views even if a direct client supplies same-origin metadata", async () => {
+    const { post } = setup();
+    const res = await post(valid, "/api/terminal");
+    expect(res.headers.get("content-type")).toContain("text/html");
+    const html = await res.text();
+    expect(html).toContain('id="instrument"');
+    expect(html).toContain("Data by Coingecko API");
+    expect(html).not.toMatch(/"book"|"sparkline"|1797100000123|128\.39024853/);
   });
   it("restricts display observations to same-origin browser requests", async () => {
     const { app, load } = setup();

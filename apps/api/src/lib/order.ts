@@ -101,12 +101,18 @@ function compare(listing: Listing, book: Book, order: Order): Comparison {
 }
 
 function atSize(book: Book, order: Order) {
+  // If every pool fails, explain the depth constraint on the largest measured pool first.
+  const blockedDepth = (c: Comparison) =>
+    c.reasons.includes("DEPTH_LIMIT")
+      ? (book.listings.find((l) => l.mint === c.mint)?.pool?.liquidityUsd ?? 0)
+      : 0;
   const comparisons = book.listings
     .map((l) => compare(l, book, order))
     .sort(
       (a, b) =>
         Number(a.decision === "BLOCK") - Number(b.decision === "BLOCK") ||
         (a.costBps ?? Infinity) - (b.costBps ?? Infinity) ||
+        blockedDepth(b) - blockedDepth(a) ||
         a.mint.localeCompare(b.mint),
     );
   const pin = order.mint || order.side === "sell";

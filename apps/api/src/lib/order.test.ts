@@ -96,6 +96,19 @@ describe("equal quantity order checks", () => {
       "WARN",
     );
   });
+  it("surfaces the deepest measured pool before missing data when size blocks every route", () => {
+    const missing = { ...other, pool: null, mint: "11111111111111111111111111111111" };
+    const shallow = { ...other, pool: { ...listing.pool!, liquidityUsd: 50000 } };
+    const check = checkOrder(
+      { ...book, listings: [missing, shallow, listing] },
+      { ...buy, sizeUsd: 20000 },
+    );
+    expect(check.selected).toMatchObject({
+      mint: address,
+      decision: "BLOCK",
+      reasons: ["DEPTH_LIMIT"],
+    });
+  });
   it("keeps all scenarios inside contract bounds", () => {
     for (const sizeUsd of [1, 10_000_000]) {
       const ladder = checkOrder(book, { ...buy, sizeUsd }).ladder;

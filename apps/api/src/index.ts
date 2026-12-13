@@ -13,6 +13,7 @@ import { readPublicAsset, renderInstallHtml, renderLandingHtml, renderPrivacyHtm
 import { resolveSharedTextToRwa } from "./lib/resolver.js";
 import { getMarketSessionStatus } from "./lib/session.js";
 import { lookupSeekerIdentity, SKR_MINT } from "./lib/solana.js";
+import { registerTerminal } from "./lib/terminal-routes.js";
 import { registerSwapRoutes } from "./lib/swap-routes.js";
 import { attachStakedSkrToBalances } from "./lib/wallet-balances.js";
 
@@ -33,13 +34,15 @@ loadLocalEnv();
 const cg = new CoinGeckoClient();
 const app = new Hono();
 
-app.use("*", cors());
+const publicCors = cors();
+app.use("*", (c, next) => c.req.path === "/api/terminal" ? next() : publicCors(c, next));
 
 const FEATURED_WIDGET_IDS = ["nvidia", "gold", "tesla", "circle-internet-group", "spacex"];
 const COMPUTED_DISCLAIMER =
   "Consensus marks, mint rankings, and risk labels are computed by FairMark from Coingecko API data.";
 
-app.get("/", (c) => {
+registerTerminal(app);
+app.get("/seeker", (c) => {
   const isAndroid = /android/i.test(c.req.header("user-agent") ?? "");
   c.header("vary", "User-Agent");
   return c.html(

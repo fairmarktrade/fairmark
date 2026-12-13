@@ -32,5 +32,6 @@ AI-agent browsing map for FairMark specifications, competitive research, archite
 
 | Document | Description |
 | --- | --- |
+| [Desk economics](./01a26e9dfd9a7a8a-desk-economics.md) | Compares order fees and desk software, models contribution after costs, and defines pilot validation criteria. |
 | [FairMark Production Hosting (mkr)](../infra/mkr/README.md) | Compose layout on `mkr`, tunnel ingress and public hostnames, and the steps to change ingress, redeploy, roll back, and verify. |
-| [Repository README](../README.md) | Project overview, FairMark vs Jupiter positioning, CoinGecko API & Solana Mobile integration details, local setup, and APK build commands. |
+| [Repository README](../README.md) | Browser walkthrough, public order API, screenshots, CoinGecko and Solana integration, local setup and APK builds. |

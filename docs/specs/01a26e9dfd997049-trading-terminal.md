@@ -1,7 +1,7 @@
 ---
 date: 2026-12-13
 type: feature
-status: in progress
+status: implemented
 ---
 
 # Solana trading terminal and order checks
@@ -23,3 +23,11 @@ Read this flow before changing [the order API](../../apps/api/src/lib/order-rout
 ## Acceptance and rollout
 
 Exercise both directions with independently calculated amounts, risk boundaries, stale and missing evidence, pinned sells, route validation, provider failure, throttling and no raw data in v1. Check [order tests](../../apps/api/src/lib/order.test.ts) and existing API suite. Deploy the API first on [Hetzner](../../infra/mkr/README.md), verify legacy, healthy and invalid requests, then ship the browser and verify desktop and mobile against production. Roll back to the tagged previous image on regression.
+
+## Operating limits
+
+A check uses the first six Solana mints, moving any requested mint to the front before the cap. The first four receive security lookups. Missing checks warn. The full selector includes remaining mint addresses. The first pool returned for a mint must contain that exact address and a usable price and TVL. If all pools fail, a depth breach on a measured pool takes precedence over missing data. Trading provider calls are capped at 180 per rolling minute per process. Perpetual data caches for 45 seconds, pool data for 60 seconds, RWA detail for 180 seconds and charts and authority checks for ten minutes. Upstream timestamps and cache age can differ.
+
+The [terminal](../../apps/api/src/web/main.ts) stores up to 100 watchlist identities and 20 order setups in local storage. Replay fetches a new result. Editing an order invalidates its check. Checks expire after two minutes by default. Optional Watch 60s pauses on hidden tabs, rechecks on return and signals decision changes in the page. No delivery after closing the tab. Browser screenshots and regression flows are generated with the [Chrome smoke script](../../apps/api/scripts/smoke.mjs).
+
+The [Desk pilot](../01a26e9dfd9a7a8a-desk-economics.md) is a demand test. The browser computes customer break-even locally. Email is user initiated. FairMark does not collect a trade or subscription fee.

@@ -1,12 +1,17 @@
 # FairMark Terms of Use
 
-**Last updated:** December 6, 2026  
+**Last updated:** December 13, 2026
+
 **Publisher:** Soona (`com.fairmark.seeker`)  
 **Live terms URL:** https://fairmark.trade/terms
 
 ## 1. Informational Software Only — Not Financial Advice
 
 FairMark provides real-time tokenized RWA market reconciliation, spread comparisons, and pre-trade routing previews. Nothing displayed in FairMark constitutes financial, investment, legal, or tax advice, nor a solicitation to buy or sell any security, tokenized equity, commodity, or digital asset.
+
+Browser and API order checks are simulations. The model assumes balanced reserves and your fee input. Check issuer terms, transferable units, liquidity, network fees and actual quotes independently. A passing check cannot guarantee a fill. The Desk pilot invites discussion of proposed features and pricing. No subscription starts here.
+
+Use the order API for individual checks. Credit CoinGecko wherever you display results. FairMark grants no right to redistribute, sublicense or resell underlying data.
 
 ## 2. Third-Party Data & FairMark Computed Metrics
 

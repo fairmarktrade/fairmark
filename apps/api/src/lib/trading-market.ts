@@ -44,7 +44,7 @@ export async function loadTradingMarket(cg: CoinGeckoClient, id: string, pin?: s
   const [detail, derivatives, chart] = await Promise.all([
     cg.getRwaDetail(id),
     cg.getRwaDerivatives(id),
-    cg.getRwaChart(id, 7),
+    cg.getRwaChart(id, 7, 200),
   ]);
   if (detail.id !== id) throw new Error("Unexpected market");
   const tokens = detail.tokens ?? [];
@@ -81,7 +81,7 @@ export async function loadTradingMarket(cg: CoinGeckoClient, id: string, pin?: s
       issuer: token.issuer_details?.name || token.name,
       collision: issuers.get(symbol)!.size > 1,
       pool: pools[i],
-      security: security[mint] ?? null,
+      security: Object.hasOwn(security, mint) ? security[mint] : null,
     };
   });
   const symbol = detail.symbol.toUpperCase();

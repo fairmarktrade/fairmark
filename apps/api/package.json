@@ -5,12 +5,16 @@
   "license": "UNLICENSED",
   "type": "module",
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
-    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.build.json && npm run build:web",
+    "dev": "npm run build:web && tsx watch src/index.ts",
     "start": "node dist/index.js",
     "test": "vitest run",
     "lint": "eslint src --max-warnings 0",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:web": "esbuild src/web/main.ts --bundle --target=es2022 --minify --outfile=dist/terminal.js --loader:.woff2=dataurl",
+    "storybook": "storybook dev -p 6006 --no-open",
+    "storybook:build": "storybook build --output-dir dist/storybook",
+    "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
     "@hono/node-server": "^1.14.1",
@@ -20,9 +24,16 @@
     "zod": "^3.24.2"
   },
   "devDependencies": {
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@storybook/html-vite": "^10.6.10",
     "@types/node": "^22.13.10",
+    "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
+    "playwright": "^1.66.0",
     "prettier": "^3.10.2",
+    "storybook": "^10.6.10",
     "tsx": "^4.19.3",
     "typescript": "^5.8.2",
     "typescript-eslint": "^8.75.0",

@@ -21,3 +21,13 @@ For the trading terminal the price and reserve must come from the same pool. [Po
 On December 13 a local run against live CoinGecko inputs checked $1,000 at the reference mark with a 12 bps assumed fee for Nvidia, Circle and gold. An independent calculation changed token reserves by the requested quantity, solved for cash at constant product and applied the fee. All 14 measurable buy/sell rows matched to the cent. NVDA also had one unavailable pool and a large unit gap. Both were withheld. The [tests](../../apps/api/src/lib/order.test.ts) fix inputs so this check can be repeated without relying on today's quotes.
 
 This establishes arithmetic under the model. Concentrated liquidity, actual routing fees, issue terms and network execution still need separate checks. Before expanding routing, compare estimates with independent executable quotes for each pool type. Keep missing inputs distinct from zero costs.
+
+## Browser verification
+
+The first large-order test showed a misleading summary when every mint failed. An unpriced issuer sorted ahead of a measured depth breach. The [regression test](../../apps/api/src/lib/order.test.ts) now checks that the deepest measured pool with a depth breach supplies the reason ahead of missing data. Pins always take priority.
+
+The [browser smoke test](../../apps/api/scripts/smoke.mjs) exercises the chart range, watchlist, half/base/double sizes, venue view, pinned sell and replay, live JSON API, mobile market search, Desk break-even and provider outage recovery. See the [terminal](../screenshots/01a26e9dfd9a7d98/terminal.png), [large order](../screenshots/01a26e9dfd9a7d98/risk.png), [API](../screenshots/01a26e9dfd9a7d98/api.png) and [mobile](../screenshots/01a26e9dfd9a7d98/mobile.png) captures. The outage is simulated in the browser. Order data in the captures came from the live provider.
+
+## Display boundary
+
+The first API release used browser request metadata to limit access to the terminal's market object. A non-browser client controls its own headers. The web release instead [renders the display on the server](../../apps/api/src/web/presentation.ts). The terminal receives HTML with chart coordinates and formatted tooltip labels. The [route test](../../apps/api/src/lib/order-routes.test.ts) sends the same metadata as a browser and checks that the original series and provider object are absent. Display remains public and can be read by visitors. Request metadata is a browser isolation measure only. The existing native app endpoints are unchanged.

@@ -104,7 +104,7 @@ export class CoinGeckoClient extends CoinGeckoProvider {
     );
   }
 
-  async getRwaChart(id: string, days = 7): Promise<Array<[number, number]>> {
+  async getRwaChart(id: string, days = 7, samples = 32): Promise<Array<[number, number]>> {
     const safeId = encodeURIComponent(id.trim().toLowerCase());
     try {
       const data = await this.request<{
@@ -112,7 +112,7 @@ export class CoinGeckoClient extends CoinGeckoProvider {
         prices?: Array<[number, number]>;
       }>(`/rwas/${safeId}/market_chart?days=${days}`, 600_000);
       const raw = data.tokenized_prices ?? data.prices ?? [];
-      const step = Math.max(1, Math.floor(raw.length / 32));
+      const step = Math.max(1, Math.floor(raw.length / samples));
       return raw.filter((_, i) => i % step === 0 || i === raw.length - 1);
     } catch {
       return [];

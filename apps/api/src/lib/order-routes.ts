@@ -1,9 +1,10 @@
 import type { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
-import { checkOrder, type Book } from "./order.js";
+import { renderOrder } from "../web/presentation.js";
+import { checkOrder } from "./order.js";
 import { orderContract } from "./order-contract.js";
-import { addressPattern } from "./trading-market.js";
+import { addressPattern, type TradingMarket } from "./trading-market.js";
 
 export const marketPattern = /^[a-z0-9][a-z0-9-]{0,119}$/;
 const schema = z
@@ -23,7 +24,7 @@ const schema = z
 
 export function registerOrderRoutes(
   app: Hono,
-  load: (id: string, pin?: string) => Promise<Book | null>,
+  load: (id: string, pin?: string) => Promise<TradingMarket | null>,
 ) {
   const clients = new Map<string, number>();
   let reset = 0;
@@ -63,12 +64,17 @@ export function registerOrderRoutes(
         const book = await load(parsed.data.market, parsed.data.mint);
         if (!book) return c.json({ error: "Unknown CoinGecko market ID." }, 404);
         const result = checkOrder(book, parsed.data);
+        const checkedAt = new Date().toISOString();
+        if (c.req.path === "/api/terminal") {
+          c.header("Cross-Origin-Resource-Policy", "same-origin");
+          c.header("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'");
+          return c.html(renderOrder({ ...result, checkedAt, book }));
+        }
         return c.json({
           ...result,
-          checkedAt: new Date().toISOString(),
+          checkedAt,
           attribution: "Data by Coingecko API",
           disclaimer: "FairMark estimates. No executable quote or investment advice.",
-          ...(c.req.path === "/api/terminal" ? { book } : {}),
         });
       } catch {
         return c.json({ error: "Market inputs unavailable. Retry shortly." }, 503);

@@ -2,7 +2,12 @@
 
 Compare tokenized stocks, ETFs and commodities across Solana issuers. Check an order against a reference mark, inspect impact and fees, and see when depth or token permissions make the result uncertain.
 
-## Trading & Financial Markets with Coingecko Data
+[![Hono API](https://img.shields.io/badge/Proxy-Hono_TypeScript-E36002?logo=hono&logoColor=white)](https://hono.dev)
+[![CoinGecko API](https://img.shields.io/badge/Data-CoinGecko_API-8DC63F?logo=coingecko&logoColor=white)](https://www.coingecko.com/en/api)
+
+[Open terminal](https://fairmark.trade) · [API playground](https://fairmark.trade/developers) · [Service status](https://fairmark.trade/status)
+
+## Long Tail: Trading & Financial Markets with Coingecko Data
 
 New on December 13 for [Long Tail](https://superteam.fun/earn/listing/long-tail-trading-and-financial-markets-with-coingecko-data). The trading engine checks both sides of a fixed-quantity order, matches each price to one Solana pool, tests half and double size and applies a user cost limit. The earlier Seeker release and its mobile preflight remain available. Track selection must respect the one-project rule.
 
@@ -17,55 +22,48 @@ curl -sS https://fairmark.trade/api/v1/check -H 'content-type: application/json'
 
 Use a CoinGecko RWA ID. For a sell, pass the exact `mint` from the asset you hold. The size is the USD value of the token quantity at the reference mark. Positive costs are adverse. A negative cost is a modeled advantage against that mark. Missing estimates are null. Read `decision` and `reasons` even on HTTP 200. Estimates use balanced constant-product liquidity and a user-supplied fee. Check issuer terms, mint, actual route and network charges separately. Rate limit is 30 checks per minute per IP across web and API. No account or SDK required.
 
-### Seeker companion
+## Try it in three minutes
 
+1. Open [Nvidia](https://fairmark.trade/?market=nvidia) on a desktop or phone. Compare the tokenized chart with the derivatives mark. Inspect the venue list and excluded count.
+2. Set a $1,000 order, input an assumed fee and open **Size test**. Raise the order to $250,000 to inspect liquidity constraints. Results depend on the current pools. A missing quote always has a reason.
+3. Pin a specific issuer, inspect the full mint and pool, switch to **Sell** and verify the mint stays put. Bookmark the settings, then replay them from **Saved**. **Watch 60s** repeats a check while visible and flags decision changes in the tab.
+4. Open **Try this order in API**, run the request and copy its cURL example. The web app simulates orders. Seeker retains its own wallet signing flow.
 
-[![Expo SDK 58](https://img.shields.io/badge/Expo-SDK_58-000020?logo=expo&logoColor=white)](https://expo.dev)
-[![React Native 0.88](https://img.shields.io/badge/React_Native-0.88-61DAFB?logo=react&logoColor=black)](https://reactnative.dev)
-[![Solana Kit](https://img.shields.io/badge/Solana_Kit-Seeker_Connect-9945FF?logo=solana&logoColor=white)](https://docs.solanamobile.com)
-[![Hono API](https://img.shields.io/badge/Proxy-Hono_TypeScript-E36002?logo=hono&logoColor=white)](https://hono.dev)
-[![CoinGecko API](https://img.shields.io/badge/Data-CoinGecko_API-8DC63F?logo=coingecko&logoColor=white)](https://www.coingecko.com/en/api)
+### Browser screenshots
 
+Captured on December 13 with live CoinGecko data. Values reflect the capture time.
 
+![Trading terminal and issuer comparison](./docs/screenshots/01a26e9dfd9a7d98/terminal.png)
 
-- **Installable Seeker APK (`v1.0.0`, `42.7 MB`, `arm64-v8a`, production-signed):** [Download `fairmark-v1.0.0-seeker.apk` (GitHub Release)](https://github.com/fairmarktrade/fairmark/releases/tag/v1.0.0)
-- **Solana dApp Store (`v1.0.1` live — Mainnet Release NFT [`Hgx9rukw3kmAJTYnMTFm9VRwPss2cxUQwdDg6ZjK9MR3`](https://solscan.io/token/Hgx9rukw3kmAJTYnMTFm9VRwPss2cxUQwdDg6ZjK9MR3)):** Install on Seeker from the store (`solanadappstore://details?id=com.fairmark.seeker`) or via [fairmark.trade/install](https://fairmark.trade/install). `v1.0.0` was rejected for unused storage permissions ([postmortem](docs/stories/01a2528e131a71b8-dapp-store-permissions-rejection.md))
-- **Live Hosted Proxy & Spread Terminal:** [https://fairmark.trade](https://fairmark.trade) ([`/health`](https://fairmark.trade/health) · [`/api/rwa/nvidia?size=2000`](https://fairmark.trade/api/rwa/nvidia?size=2000) · [Privacy](https://fairmark.trade/privacy) · [Terms](https://fairmark.trade/terms))
-
-*Data by Coingecko API* is attributed on every screen, splash, and widget; computed marks, rankings, and trap labels are disclosed as FairMark calculations.
-
----
-
-## Why FairMark Exists
-
-On Solana, one stock ticker splits across multiple competing SPL mints (`xStocks`, `Ondo`, `Backpack`/`Sunrise`, `PreStocks`). Roughly **60% of tokenized-equity volume trades after Wall Street closes**, when issuer RFQs drop to thin pools and identical tickers diverge up to **`+2,755 bps`** (`$27.50` saved per `$100` on live Sunday `NVDA`) while low-OI perp venues report `$34M+` wash volume atop `$2K` open interest.
-
-| Problem | FairMark Solution |
+| Depth guard and venue inspection | API playground |
 | --- | --- |
-| **Multi-issuer fragmentation** | Ranks every Solana SPL mint against an OI-weighted trimmed-median **Global Consensus Mark** (69+ venues). |
-| **Wash-volume & unit traps** | Strips fake-OI venues, recomputes basis from `(mark - index) / index`, and flags symbol collisions + `1g`/`1oz` mismatches. |
-| **Jupiter blind spot** | Jupiter optimizes *inside* one mint; FairMark sits *above* Jupiter as a neutral pre-trade referee, then routes via Jupiter + Seed Vault. |
-| **Browser-only RWA tables** | Phone-native Seeker OS utility: Home Widget, Share Sheet `$TICKER` resolver, live spread alerts, and 1-tap Share Proof. |
+| ![Depth guard](./docs/screenshots/01a26e9dfd9a7d98/risk.png) | ![API playground](./docs/screenshots/01a26e9dfd9a7d98/api.png) |
 
-Deep competitive analysis: [FairMark vs Jupiter & Dec 2026 RWA Positioning](./docs/specs/01a24d3159a07603-fairmark-vs-jupiter-positioning.md).
+[Mobile web layout](./docs/screenshots/01a26e9dfd9a7d98/mobile.png) · [Native Seeker app](https://fairmark.trade/seeker) · [Install](https://fairmark.trade/install)
 
----
+### Business model
+
+Individual checks are free. **Desk pilot** tests demand for shared cost limits and review history at a proposed $49 per desk per month. No charges or subscriptions are active. See [unit economics and validation gates](./docs/01a26e9dfd9a7a8a-desk-economics.md).
 
 ## How Coingecko API Is Used
 
-All CoinGecko Analyst Pro calls run behind `apps/api` (`https://fairmark.trade`) with SWR caching. **Zero API keys ship in the APK or repository.**
+Data by [Coingecko API](https://www.coingecko.com/en/api) and [GeckoTerminal](https://www.geckoterminal.com/solana). Only the server uses the provider key. Order checks use a separate short-lived cache with in-flight deduplication and no expired fallback. Legacy mobile displays retain their existing fallback behavior.
 
 | CoinGecko Endpoint | Role in FairMark |
 | --- | --- |
-| `/rwas/markets`, `/rwas/list` | Tokenized stocks/ETFs/commodities catalog (1,909 assets) + Share Sheet `$TICKER` resolver |
+| `/rwas/markets`, `/rwas/list` | Tokenized stocks/ETFs/commodities catalog + Share Sheet `$TICKER` resolver |
 | `/rwas/{id}` (`tokens`, `tokenized`, `perps`) | Issuer & Solana SPL mint census + colliding-symbol detection (`apps/api/src/lib/coingecko.ts`) |
-| `/derivatives?rwa_ids={id}` | 69+ venue OI-weighted Global Consensus Mark + Fake-OI trap exclusion |
-| `/rwas/{id}/market_chart`, `/coins/markets` | 7-day trend curves + fallback per-mint spot pricing |
+| `/derivatives?rwa_ids={id}` | Recent venue prints, low-open-interest filtering and square-root OI weighted median |
+| `/rwas/{id}/market_chart`, `/coins/markets` | Tokenized price history and legacy mobile fallback pricing |
 | `/onchain/.../solana/token_price`, `pools`, `info`, `wallets/{addr}/balances`, `pnl` | Per-mint DEX depth, GeckoTerminal `gt_score`, freeze/mint authority flags, holder counts, and wallet PnL |
 
 ---
 
-## How Solana Mobile Is Used
+## How Solana is used
+
+The order check identifies actual SPL mint addresses from the RWA catalog. For up to six mints per request, including an explicit pin, it verifies the token side of each Solana pool, uses that pool's reserve and price, and flags shared symbols, unknown authority checks and active mint or freeze authorities. The web UI links to the pool and mint for independent verification. No wallet access is required.
+
+### Seeker companion
 
 - **Seeker Connect & Seed Vault MWA:** Scaffolded with `npx solana-mobile@latest create mobile --template expo-kit-minimal` (`@solana-mobile/seeker-connect-react-native`, `@solana/kit`, `@solana-program/memo`) — 100% native Android, zero WebView/PWA wrapping.
 - **V0 Jupiter Swaps & On-Chain Memo Proofs:** Signs compact Version 0 swaps via Seed Vault (protected by an Overpay Guardrail) plus Devnet/Mainnet Solana Memo Consensus Proofs for zero-cost Fake Wallet / judge verification.
@@ -75,26 +73,25 @@ All CoinGecko Analyst Pro calls run behind `apps/api` (`https://fairmark.trade`)
 
 ---
 
-## Screenshots (Physical Solana Seeker)
+## Setup and local run
 
-| Home Cockpit | NVDA Consensus & Mint Ranking | Jupiter Execution Sheet | Fake-OI Traps Excluded | Markets Catalog |
-| :---: | :---: | :---: | :---: | :---: |
-| ![Home Cockpit](./publishing/assets/screenshots/01-home.png) | ![NVDA Consensus](./publishing/assets/screenshots/02-consensus.png) | ![Jupiter Execution](./publishing/assets/screenshots/03-execution.png) | ![Fake-OI Traps](./publishing/assets/screenshots/04-traps.png) | ![Markets Catalog](./publishing/assets/screenshots/05-markets.png) |
+### 1. Web terminal and API
 
----
-
-## Setup and Local Run
-
-The release APK defaults to `https://fairmark.trade` (zero local setup required for judges; switch to Devnet under **Seeker -> Network & Advanced** to stamp free Memo proofs via Seed Vault or Fake Wallet).
-
-### 1. Self-Host Proxy (`apps/api`)
+Use Node.js 22.13+ and a CoinGecko key with access to RWA and on-chain endpoints. Keep the key server-side. The [example environment](./apps/api/.env.example) contains no credentials.
 
 ```bash
-cd apps/api && cp .env.example .env   # add COINGECKO_API_KEY (Analyst plan)
-npm ci && npm run lint && npm run typecheck && npm test && npm run build && npm run dev
+cd apps/api
+cp -n .env.example .env
+# Set COINGECKO_API_KEY in .env and select the corresponding tier.
+npm ci
+npm run lint && npm run typecheck && npm test
+npm run build && npm start
 ```
 
-Or with Docker:
+Open [localhost:8789](http://localhost:8789) or [the API playground](http://localhost:8789/developers). Use `npm run dev` for the server in watch mode. Restart after client changes to rebuild the browser bundle. `npm run storybook` previews isolated chart and risk states on port 6006. With Chrome installed, run `BASE_URL=http://127.0.0.1:8789 npm run smoke` in a second shell from `apps/api` to exercise live orders and outage recovery. Unit tests use local fixtures.
+
+From the repository root, run the same app with Docker.
+
 
 ```bash
 docker build -t fairmark-api ./apps/api
