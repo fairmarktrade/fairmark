@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 
 const url = process.env.BASE_URL || "http://127.0.0.1:18879";
@@ -110,6 +111,7 @@ try {
   await wait();
   assert.equal(await page.locator("[data-side=sell]").getAttribute("aria-pressed"), "true");
   await page.locator("#developer").click();
+  assert.equal(await page.locator("#run-notice a").getAttribute("href"), "/terms");
   await page.locator("#run").click();
   await page
     .locator("#response")
@@ -153,9 +155,35 @@ try {
   await page.goto(url + "/status");
   await checkFooter(1440, 1440, true);
   await checkFooter(320, 740);
+  await page.goto(url + "/terms");
+  for (const [width, height] of [
+    [1440, 1000],
+    [390, 844],
+    [320, 740],
+  ]) {
+    await checkFooter(width, height);
+    const clear = await page.evaluate(() => {
+      const nav = document.querySelector(".island-nav").getBoundingClientRect();
+      return document.querySelector("main .eyebrow").getBoundingClientRect().top > nav.bottom;
+    });
+    assert.ok(clear, "terms header obscures content at " + width);
+    if (width > 320) await shot("terms-" + width);
+  }
+  const contents = page.locator("#contents a");
+  assert.equal(await contents.count(), await page.locator("main section").count());
+  await page.locator('#contents a[href="#liability"]').click();
+  await page.locator("#liability h2").waitFor();
+  assert.ok(page.url().endsWith("#liability"));
+  const file = await page.request.get(url + "/terms.md");
+  assert.ok(file.ok());
+  assert.match(file.headers()["content-disposition"], /attachment.*FairMark-Terms-/);
+  assert.equal(
+    await file.text(),
+    readFileSync(new URL("../../../TERMS.md", import.meta.url), "utf8"),
+  );
   assert.deepEqual(failures, []);
   console.log(
-    "PASS markets, watchlist, risk, venues, pinned sell, saved check replay, API, mobile, pilot, footers",
+    "PASS markets, watchlist, risk, venues, pinned sell, saved check replay, API, mobile, pilot, footers, terms",
   );
 } finally {
   await browser.close();

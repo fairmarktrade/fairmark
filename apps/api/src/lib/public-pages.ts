@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { renderBentoShowcase } from "./landing-bento.js";
 import { LANDING_SCRIPT } from "./landing-script.js";
+import { renderTermsBody } from "./terms.js";
 import { LANDING_CSS } from "./landing-styles.js";
 import type { MarketSessionStatus } from "./session.js";
 
@@ -138,10 +139,9 @@ export function renderLandingHtml(params: {
                 <span class="api-chip">API</span>
                 <span>· ${escapeHtml(modeText)}</span>
               </div>
-              <h1 class="hero-h1">Stop overpaying for <span class="lime">Solana stocks.</span></h1>
+              <h1 class="hero-h1">Compare Solana <span class="lime">stock tokens.</span></h1>
               <p class="hero-lead">
-                Same ticker. Four Solana mints. Up to <strong>$27 wasted per $100</strong> while Wall Street sleeps.
-                See the real global price—and the cheapest mint—before you tap swap on Seeker.
+                The same ticker can refer to different issuers. Compare prices, liquidity and token permissions before signing on Seeker. Estimates can be delayed and cannot guarantee savings.
               </p>
               <div class="cta-row">
                 ${params.isAndroid
@@ -155,6 +155,7 @@ export function renderLandingHtml(params: {
                   <span>Check live spreads</span><span class="cta-orb">↓</span>
                 </a>
               </div>
+              <p class="install-notice">Before installing, review the <a href="/terms">Terms of Use</a> and <a href="/privacy">Privacy Policy</a>.</p>
               ${params.isAndroid
                 ? `<p style="margin:10px 0 0;font-size:13px;color:var(--sec)">Not on Seeker? <a href="/install" style="color:var(--lime);text-decoration:none">Sideload the signed APK ↗</a></p>`
                 : ""}
@@ -211,9 +212,9 @@ export function renderLandingHtml(params: {
     </main>`;
 
   return renderShell({
-    title: "FairMark — Stop Overpaying for Solana Stocks",
+    title: "FairMark — Compare Solana Stock Tokens",
     description:
-      "Same ticker, four Solana mints, up to $27 wasted per $100 off-hours. Compare against 70+ global venues and swap via Seeker Seed Vault. Data by Coingecko API.",
+      "Compare Solana mints with a derivatives reference and review risks before signing via Seeker Seed Vault. Data by Coingecko API.",
     activePath: "/",
     session: params.session,
     body,
@@ -226,6 +227,7 @@ export function renderInstallHtml(): string {
     <main class="wrap-narrow legal-wrap">
       <div class="eyebrow">INSTALL · LIVE ON THE SOLANA DAPP STORE</div>
       <h1>Install FairMark on Seeker</h1>
+      <p class="install-notice">Review the <a href="/terms">Terms of Use</a> and <a href="/privacy">Privacy Policy</a> before installation. You must be 18 or older and eligible where you live. Wallet approvals can move real funds.</p>
       <p class="sec-sub">One tap, no sideloading. FairMark ships from the Solana dApp Store as <code>${DAPP_STORE_PACKAGE}</code>.</p>
 
       <div class="bezel" style="margin:22px 0">
@@ -374,12 +376,13 @@ export function renderPrivacyHtml(): string {
       <p>Preferences (selected Solana cluster, custom proxy URL, pinned watchlist tickers, local Consensus Proof signatures, and Android Home Widget snapshots) remain strictly on your device and are erased when you clear app storage or uninstall FairMark.</p>
       <h2>4. Network Requests &amp; Third-Party Services</h2>
       <ul>
-        <li><strong>FairMark API Proxy (<code>fairmark.trade</code>):</strong> Transiently fetches and caches public market data from <strong>CoinGecko API</strong>, public Solana RPC state (<code>.skr</code> domains, SGT ownership, liquid &amp; staked SKR balances), and <strong>Jupiter</strong> quotes/unsigned swap payloads. Public wallet addresses sent for portfolio or swap queries are processed transiently and never stored.</li>
+        <li><strong>FairMark API Proxy (<code>fairmark.trade</code>):</strong> Caches market and portfolio data from the <strong>CoinGecko API</strong>. Retrieves public Solana RPC state (<code>.skr</code> domains, SGT ownership, liquid &amp; staked SKR balances) and <strong>Jupiter</strong> quotes and unsigned swap payloads. Public wallet addresses can be sent to CoinGecko for balances and profit or loss estimates, to Solana RPC providers for public chain information and to Jupiter to build a swap. The in-memory cache can contain addresses in lookup keys and public portfolio responses until replacement, eviction or process restart. Cache freshness windows do not set deletion times.</li>
+        <li><strong>Site resources:</strong> Seeker and information pages request fonts from Google Fonts. Resource providers can receive your IP address and browser request metadata.</li>
         <li><strong>Cloudflare Edge:</strong> Provides HTTPS/TLS termination and DDoS mitigation for <code>fairmark.trade</code>.</li>
         <li><strong>Solana Blockchain:</strong> Signed transactions and Memo attestations you approve are broadcast to the public Solana network and are permanently visible on-chain.</li>
       </ul>
       <h2>5. Children's Privacy &amp; Contact</h2>
-      <p>FairMark is intended for users aged 18+. For privacy questions, open an issue at <a style="color:var(--cyan)" href="https://github.com/fairmarktrade/fairmark">github.com/fairmarktrade/fairmark</a> or use the support contact listed on our Solana dApp Store listing.</p>
+      <p>FairMark is intended for users aged 18+. For privacy questions or requests to access, correct, delete or restrict processing of personal data, email <a style="color:var(--cyan)" href="mailto:code@chainsona.dev">code@chainsona.dev</a>. Do not post personal details publicly. You may complain to your local data protection authority. See the <a style="color:var(--cyan)" href="/terms">Terms of Use</a>.</p>
     </main>`;
 
   return renderShell({
@@ -391,31 +394,10 @@ export function renderPrivacyHtml(): string {
 }
 
 export function renderTermsHtml(): string {
-  const body = `
-    <main class="wrap-narrow legal-wrap">
-      <div class="eyebrow">LEGAL · FAIRMARK.TRADE</div>
-      <h1>Terms of Use</h1>
-      <p><strong>Last updated:</strong> December 13, 2026 · <strong>Publisher:</strong> Soona (<code>com.fairmark.seeker</code>)</p>
-      <div class="bezel" style="margin:22px 0">
-        <div class="bezel-core" style="padding:22px 24px">
-          <h2 style="margin-top:0">1. Informational Tool — Not Financial Advice</h2>
-          <p style="margin-bottom:0">FairMark provides real-time tokenized RWA market reconciliation and pre-trade spread analysis. Nothing in FairMark constitutes financial, investment, legal, or tax advice or an offer to buy or sell any asset.</p>
-        </div>
-      </div>
-      <p>Browser and API order checks are simulations. The model assumes balanced reserves and your fee input. Validate the token unit, issuer, restrictions, liquidity, network costs and actual quote. A passing check cannot guarantee a fill. The Desk pilot is an invitation to discuss proposed features and pricing. No subscription starts here.</p>
-      <h2>2. Data Attribution &amp; Computed Metrics</h2>
-      <p>Underlying market prices, derivatives open interest, on-chain liquidity, token security attributes, and wallet balances are sourced from <strong>CoinGecko API</strong> (<code>Data by Coingecko API</code>) and public Solana RPC nodes. Global Consensus Marks, Solana Mint Rankings, Basis Recomputations, Fake-OI Trap Exclusions, Savings Estimates, and Risk Labels are computed by FairMark and may be delayed or incomplete during network disruptions.</p>
-      <p>Use the order API for individual checks. Credit CoinGecko wherever you display results. FairMark grants no right to redistribute, sublicense or resell underlying data.</p>
-      <h2>3. Non-Custodial Execution &amp; Irreversibility</h2>
-      <p>FairMark does not custody assets or act as a broker or exchange. Swaps are routed through third-party aggregators (such as Jupiter) and executed directly on Solana only after you explicitly sign them in your wallet. Blockchain transactions are irreversible; verify mint addresses, slippage, and liquidity before signing.</p>
-      <h2>4. Jurisdictional Responsibility &amp; Warranty Disclaimer</h2>
-      <p>You are responsible for ensuring compliance with local laws regarding tokenized securities and digital assets. FairMark is proprietary source-available software (All Rights Reserved) provided <strong>AS IS</strong> without warranty of any kind.</p>
-    </main>`;
-
   return renderShell({
     title: "Terms of Use — FairMark",
-    description: "Terms of Use and Risk Disclaimer for FairMark (com.fairmark.seeker) by Soona.",
+    description: "FairMark web, API and Seeker terms, market data rights, wallet risks and consumer protections.",
     activePath: "/terms",
-    body,
+    body: renderTermsBody(),
   });
 }

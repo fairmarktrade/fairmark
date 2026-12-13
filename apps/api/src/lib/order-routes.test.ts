@@ -22,6 +22,24 @@ function setup() {
   return { app, post, load };
 }
 describe("order API", () => {
+  it("links terms from OpenAPI and from successful and rejected requests", async () => {
+    const { app, post } = setup();
+    const info = (await (await app.request("/openapi.json")).json()).info;
+    expect(info.termsOfService).toBe("https://fairmark.trade/terms");
+    for (const path of ["/api/v1/check", "/api/terminal"]) {
+      for (const [data, status] of [
+        [valid, 200],
+        [{}, 400],
+        ["a".repeat(4200), 413],
+      ] as const) {
+        const response = await post(data, path);
+        expect(response.status).toBe(status);
+        expect(response.headers.get("link")).toContain(
+          '<https://fairmark.trade/terms>; rel="terms-of-service"',
+        );
+      }
+    }
+  });
   it("validates all inputs before market access", async () => {
     const { app, post, load } = setup();
     for (const part of [

@@ -68,10 +68,10 @@ export const LANDING_SCRIPT = `
     const am = document.getElementById("guard-amt");
     const ds = document.getElementById("guard-desc");
     if (guardSafe) {
-      if (st) st.textContent = "✓ PROTECTED · " + guardState.bestSym;
+      if (st) st.textContent = "COMPARISON · " + guardState.bestSym;
       if (bp) bp.textContent = guardState.bestBps;
-      if (am) am.textContent = "Saved " + guardState.save + " / $100";
-      if (ds) ds.textContent = "Switched to #1 liquid Solana mint before Seed Vault signature.";
+      if (am) am.textContent = "Est. gap " + guardState.save + " / $100";
+      if (ds) ds.textContent = "Simulated switch to the top-ranked mint. Verify units and rights.";
       guardBtn.textContent = "Simulate trap mint again ↺";
     } else {
       if (st) st.textContent = "⚠ OVERPAY DETECTED · " + guardState.badSym;
@@ -119,8 +119,8 @@ export const LANDING_SCRIPT = `
 
       if (markEl) markEl.textContent = fmtUsd(rec.consensusMarkUsd);
       if (subEl) subEl.textContent = esc(d.symbol) + " · " + esc(rec.healthyVenueCount || 0) + " healthy venues · " + esc(rec.solanaMintCount || 0) + " Solana mints · " + traps.length + " traps cut";
-      if (savePill) savePill.textContent = savePer100 ? "SAVE " + fmtUsd(savePer100) + " / $100" : "LIVE SPREAD";
-      if (saveHead && savePer100 && savePer100 >= 1) saveHead.textContent = fmtUsd(savePer100) + " per $100";
+      if (savePill) savePill.textContent = savePer100 ? "GAP " + fmtUsd(savePer100) + " / $100" : "LIVE SPREAD";
+      if (saveHead) saveHead.textContent = savePer100 ? fmtUsd(savePer100) + " per $100" : "—";
       if (rMin) rMin.textContent = "Min " + fmtUsd(rec.minHealthyVenueUsd);
       if (rMax) rMax.textContent = "Max " + fmtUsd(rec.maxHealthyVenueUsd);
 
@@ -155,10 +155,10 @@ export const LANDING_SCRIPT = `
         }).join("");
       }
 
-      if (trapListEl && traps.length > 0) {
-        trapListEl.innerHTML = traps.slice(0, 3).map((t) =>
+      if (trapListEl) {
+        trapListEl.innerHTML = traps.length ? traps.slice(0, 3).map((t) =>
           '<div class="trap-item"><span>' + esc(t.market) + '</span><span class="trap-tag">EXCLUDED</span></div>'
-        ).join("");
+        ).join("") : "No exclusions reported.";
       }
     } catch (_e) {
       if (subEl) subEl.textContent = "Live feed temporarily unavailable.";
@@ -186,7 +186,7 @@ export const LANDING_SCRIPT = `
 
       const topSave = items.reduce((best, it) => (!best || (it.savingsPer100Usd || 0) > (best.savingsPer100Usd || 0) ? it : best), null);
       if (topSave && topSave.savingsPer100Usd > 0) {
-        if (floatVal) floatVal.textContent = topSave.symbol + " · Save " + fmtUsd(topSave.savingsPer100Usd) + " / $100";
+        if (floatVal) floatVal.textContent = topSave.symbol + " · Est. gap " + fmtUsd(topSave.savingsPer100Usd) + " / $100";
         guardState = {
           badSym: topSave.worstMintSymbol || "TRAP",
           bestSym: topSave.bestMintSymbol || "BEST",

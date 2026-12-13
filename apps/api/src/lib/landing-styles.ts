@@ -268,6 +268,28 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(-
 .legal-wrap p, .legal-wrap li { color: var(--sec); }
 .legal-wrap code { font-family: var(--font-mono); font-size: 12px; color: var(--lime); background: var(--core-hi); padding: 2px 6px; border-radius: 6px; }
 
+.terms { overflow-wrap: anywhere; }
+.terms p, .terms li { color: #b6bac3; line-height: 1.75; }
+.terms a, .install-notice a { color: var(--lime); text-decoration: underline; text-underline-offset: 3px; }
+.terms .terms-risk { border-left: 3px solid var(--lime); padding: 14px 20px; background: var(--shell); color: var(--ink); }
+.terms .terms-meta, .terms .terms-tools, .terms .terms-links, .install-notice { font-size: 14px; }
+.terms section, .terms nav { scroll-margin-top: 96px; }
+.terms section { border-top: 1px solid var(--line); margin-top: 30px; }
+.terms h2 { font-size: 21px; line-height: 1.25; }
+.terms ol { columns: 2 290px; column-gap: 40px; padding-left: 24px; }
+.terms li { break-inside: avoid; padding-block: 4px; }
+.terms li a { color: var(--ink); }
+.terms a:hover { color: var(--cyan); }
+.terms-top { display: inline-block; margin-top: 18px; }
+@media print {
+  html, body, .terms p, .terms a, .terms h2, .terms .terms-risk { color: black; background: white; }
+  .bg-atmo, .bg-grain, .island-wrap, footer, .terms nav, .terms-tools, .terms-top, .terms .eyebrow { display: none; }
+  .page { display: block; min-height: 0; }
+  .terms { padding: 0; font-size: 11pt; }
+  .terms h2 { break-after: avoid; }
+  .terms-links a::after { content: " (" attr(href) ")"; }
+}
+
 footer { margin-top: auto; border-top: 1px solid var(--line); padding: 28px 0 calc(48px + env(safe-area-inset-bottom, 0px)); font-size: 12px; color: var(--muted); }
 .foot-inner { max-width: 1160px; margin: 0 auto; padding: 0 24px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; }
 .foot-links { display: flex; gap: 18px; flex-wrap: wrap; }
@@ -287,7 +309,8 @@ footer { margin-top: auto; border-top: 1px solid var(--line); padding: 28px 0 ca
   .b-7, .b-5, .b-4 { grid-column: span 12; }
   .float-proof { position: static; margin-top: 4px; width: min(274px, 100%); }
   .island-links .hide-sm { display: none; }
-  .wrap, .wrap-narrow { padding: 0 16px; }
+  .wrap, .wrap-narrow { padding-inline: 16px; }
+  .legal-wrap { padding-block: 42px 48px; }
   .foot-inner { padding-inline: 16px; }
   .hero { padding: 28px 0 48px; }
   .section { padding: 56px 0; }

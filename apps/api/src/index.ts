@@ -13,6 +13,7 @@ import { readPublicAsset, renderInstallHtml, renderLandingHtml, renderPrivacyHtm
 import { resolveSharedTextToRwa } from "./lib/resolver.js";
 import { getMarketSessionStatus } from "./lib/session.js";
 import { lookupSeekerIdentity, SKR_MINT } from "./lib/solana.js";
+import { renderTermsMarkdown, TERMS_VERSION } from "./lib/terms.js";
 import { registerTerminal } from "./lib/terminal-routes.js";
 import { registerSwapRoutes } from "./lib/swap-routes.js";
 import { attachStakedSkrToBalances } from "./lib/wallet-balances.js";
@@ -61,7 +62,15 @@ app.get("/status", (c) =>
   )
 );
 app.get("/privacy", (c) => c.html(renderPrivacyHtml()));
-app.get("/terms", (c) => c.html(renderTermsHtml()));
+app.get("/terms", (c) => {
+  c.header("Cache-Control", "no-cache");
+  return c.html(renderTermsHtml());
+});
+app.get("/terms.md", (c) => c.body(renderTermsMarkdown(), 200, {
+  "Content-Type": "text/markdown; charset=utf-8",
+  "Content-Disposition": `attachment; filename="FairMark-Terms-${TERMS_VERSION}.md"`,
+  "Cache-Control": "no-cache",
+}));
 app.get("/assets/:file", (c) => readPublicAsset(c.req.param("file")) ?? c.notFound());
 
 app.get("/health", (c) =>

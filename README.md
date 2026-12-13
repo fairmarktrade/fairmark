@@ -13,6 +13,8 @@ New on December 13 for [Long Tail](https://superteam.fun/earn/listing/long-tail-
 
 ### Check an order
 
+By submitting a check after this notice, you agree to the [FairMark Terms of Use](https://fairmark.trade/terms). Review the [privacy policy](https://fairmark.trade/privacy) first. Use the documented API for individual simulations. Keep warnings and attribution with permitted displays.
+
 ```bash
 curl -sS https://fairmark.trade/api/v1/check -H 'content-type: application/json' \
   -d '{"market":"nvidia","side":"buy","sizeUsd":1000,"feeBps":10,"limitBps":100}'
@@ -130,3 +132,13 @@ Production runs on the Maikers `mkr` host as a Docker Compose project published 
 - [MVP Delivery Story](./docs/stories/01a246a3948c78b9-seeker-mvp-delivery.md) · [Production Hardening & Quota Guard](./docs/stories/01a24d3159c27426-production-hardening-and-quota-guard.md) · [dApp Store Permissions Postmortem](./docs/stories/01a2528e131a71b8-dapp-store-permissions-rejection.md) · [fairmark.trade Cutover](./docs/stories/01a2529e74af71f4-fairmark-trade-domain-cutover.md)
 - [Solana dApp Store Publishing Kit](./publishing/README.md) · [Brand Kit](./design/brand/logo/brand-rationale.md)
 - [Privacy Policy](./PRIVACY.md) (`https://fairmark.trade/privacy`) · [Terms of Use](./TERMS.md) (`https://fairmark.trade/terms`) · [License (All Rights Reserved)](./LICENSE)
+
+### Maintaining the terms
+
+The [terms source](./apps/api/src/lib/terms.ts) generates the public page and [downloadable copy](https://fairmark.trade/terms.md). For amendments, update the version and effective date and rebuild. From the repository root, synchronize the Markdown copy before testing.
+
+```bash
+npm --prefix apps/api run build
+node --input-type=module -e 'import {renderTermsMarkdown} from "./apps/api/dist/lib/terms.js"; import {writeFileSync} from "node:fs"; writeFileSync("TERMS.md", renderTermsMarkdown())'
+npm --prefix apps/api test
+```

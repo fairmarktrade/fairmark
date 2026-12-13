@@ -24,6 +24,14 @@ Read this flow before changing [the order API](../../apps/api/src/lib/order-rout
 
 Exercise both directions with independently calculated amounts, risk boundaries, stale and missing evidence, pinned sells, route validation, provider failure, throttling and no raw data in v1. Check [order tests](../../apps/api/src/lib/order.test.ts) and existing API suite. Deploy the API first on [Hetzner](../../infra/mkr/README.md), verify legacy, healthy and invalid requests, then ship the browser and verify desktop and mobile against production. Roll back to the tagged previous image on regression.
 
+## Terms and service disclosures
+
+Publish English terms for the web terminal, API and Seeker from one versioned source. The [live terms](https://fairmark.trade/terms), the downloadable Markdown and the [repository copy](../../TERMS.md) must share every substantive clause. Show the effective date, publisher, verified contact, a short risk summary, section links, privacy and license links, and a print layout. Preserve the dApp Store URLs. Never infer a corporate entity, registration, address, governing jurisdiction or financial authorization from hosting, a domain or a publisher alias.
+
+Place a conspicuous linked notice next to each manual check button. Explain scope before installation. Include the terms URL in OpenAPI and order response headers without changing JSON or requiring a wallet. Automatic previews, visiting a page, and API responses cannot prove acceptance. Do not collect extra user information, represent a click as a wallet signature or activate billing.
+
+Cover authority, eligibility, commercial integration, acceptable use, third-party data obligations, model limitations, issuer rights, signing, settlement, changes, remedies, complaints and non-waivable protections. Check public claims and privacy disclosures against actual caching and client behavior. Exercise terms navigation at phone and desktop widths, verify the downloadable file byte for byte, and regression-test both successful and invalid API calls.
+
 ## Footer layout
 
 Keep the footer at the lower edge of the visible screen when the content fits. On longer pages let it follow the last panel in normal document flow, clear of order controls, rows and legal text. The desktop market list scrolls within its column. A long list alone must never force the footer below a tall viewport. Match the terminal gutters, wrap links on narrow phones and allow for the bottom safe area. Use the same short and long page behavior for Seeker and its supporting pages.

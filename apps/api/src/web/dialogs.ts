@@ -65,7 +65,8 @@ export function dialogs(
       <p>Run a live check, then copy the request for your app. No key required. Up to 30 checks per minute per IP, shared with the terminal.</p>
       <div class="between"><code>POST /api/v1/check</code><a href="/openapi.json" target="_blank" rel="noopener">OpenAPI 3.1 ${icon("external", 14)}</a></div>
       <label>JSON request<textarea id="payload" spellcheck="false" rows="8">${escape(JSON.stringify(data, null, 2))}</textarea></label>
-      <div class="action"><button id="run" class="primary">Run check ${icon("arrow")}</button><button id="curl" class="outline">${icon("copy")}Copy cURL</button></div>
+      <p class="terms-notice" id="run-notice">By selecting Run check, you agree to the <a href="/terms" target="_blank" rel="noopener">Terms of Use</a>.</p>
+      <div class="action"><button id="run" aria-describedby="run-notice" class="primary">Run check ${icon("arrow")}</button><button id="curl" class="outline">${icon("copy")}Copy cURL</button></div>
       <pre id="response" aria-live="polite">Response appears here</pre>
       <p>Use a CoinGecko RWA ID, buy or sell and $1–$10M at mark. Sells require a case-sensitive Solana mint. Assumed fee 0–1,000 bps. Maximum adverse cost 0–3,500 bps. Positive cost is adverse. Null means unavailable. HTTP 200 includes blocked orders. Follow Retry-After on 429.</p>
       <details><summary>Decision codes</summary>${Object.entries(reasonText)

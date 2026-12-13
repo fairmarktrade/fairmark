@@ -806,6 +806,21 @@ select {
 .field input {
   font-size: 14px;
 }
+p.terms-notice {
+  display: block;
+  margin: 14px 0 0;
+  color: var(--mid);
+  font-size: 13px;
+  line-height: 1.5;
+}
+p.terms-notice a {
+  display: inline;
+  white-space: nowrap;
+  color: var(--lime);
+  font-size: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .action {
   margin: 12px 0 18px;
   gap: 9px;

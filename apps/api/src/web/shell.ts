@@ -80,8 +80,9 @@ ${[
 <label>Assumed fee <span class="field"><input id="feeBps" type="number" min="0" max="1000" step="any" inputmode="decimal" required value="0">bps</span></label>
 <label>Max cost <span class="field"><input id="limitBps" type="number" min="0" max="3500" step="any" inputmode="decimal" required value="100">bps</span></label>
 </div>
+<p class="terms-notice" id="check-notice">By selecting Check order, you agree to the <a href="/terms" target="_blank" rel="noopener">Terms of Use</a>.</p>
 <div class="action">
-<button type="submit" class="primary" id="check">${icon("refresh")}Check order</button>
+<button type="submit" class="primary" id="check" aria-describedby="check-notice">${icon("refresh")}Check order</button>
 <button type="button" class="outline" aria-label="Save order settings" title="Save order settings" id="save" disabled>${icon("save", 19)}</button>
 </div>
 </form>

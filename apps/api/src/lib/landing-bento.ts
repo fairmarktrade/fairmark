@@ -21,7 +21,7 @@ export function renderBentoShowcase(): string {
           </div>
           <div class="bezel reveal" style="--d:180ms">
             <div class="bezel-core yes-core">
-              <p class="yes-q">Want the real global price—and the cheapest liquid mint—in 3 seconds?</p>
+              <p class="yes-q">Want to compare issuer prices against a derivatives reference?</p>
               <span class="yes-a">03 · MEET FAIRMARK</span>
             </div>
           </div>
@@ -33,8 +33,8 @@ export function renderBentoShowcase(): string {
       <div class="wrap">
         <div class="sec-head reveal">
           <div class="eyebrow">LIVE PROOF · DATA BY COINGECKO API</div>
-          <h2 class="sec-h2">Every mint ranked. Every trap cut.</h2>
-          <p class="sec-sub">Live telemetry from our Analyst Pro proxy—the exact engine powering the Solana Seeker app.</p>
+          <h2 class="sec-h2">Compare mint prices and check risk flags.</h2>
+          <p class="sec-sub">Prices may be delayed. Different mints can represent different rights and quantities. Check the actual quote before signing.</p>
         </div>
 
         <div class="bento">
@@ -51,7 +51,7 @@ export function renderBentoShowcase(): string {
                   <button type="button" class="rwa-tab" data-rwa="spacex">SPACEX</button>
                 </div>
               </div>
-              <h3 class="b-title">Keep up to <span id="bento-save-headline" style="color:var(--lime)">$27 per $100</span> you swap.</h3>
+              <h3 class="b-title">Estimated price gap <span id="bento-save-headline" style="color:var(--lime)">—</span></h3>
               <div class="mark-row">
                 <div>
                   <div id="term-mark" class="mark-big">$—</div>
@@ -71,8 +71,8 @@ export function renderBentoShowcase(): string {
                   <div id="pin-worst" class="ruler-pin worst" style="left:86%"></div>
                 </div>
                 <div class="ruler-labels">
-                  <span id="ruler-best-lbl" style="color:var(--lime)">#1 Best mint</span>
-                  <span id="ruler-worst-lbl" style="color:var(--crimson)">Overpriced mint</span>
+                  <span id="ruler-best-lbl" style="color:var(--lime)">#1 Ranked mint</span>
+                  <span id="ruler-worst-lbl" style="color:var(--crimson)">Higher priced mint</span>
                 </div>
               </div>
               <div id="term-mints" class="mint-list"></div>
@@ -84,8 +84,8 @@ export function renderBentoShowcase(): string {
             <div class="bezel-core b-core" style="justify-content:space-between">
               <div style="display:flex;flex-direction:column;gap:12px">
                 <span class="b-kicker">02 · OVERPAY GUARDRAIL</span>
-                <h3 class="b-title">Never sign a bad mint again.</h3>
-                <p class="b-copy">Tap a thin or colliding ticker above +100 bps and FairMark intercepts before Seed Vault opens—with a 1-tap rescue switch.</p>
+                <h3 class="b-title">Review a warning before signing.</h3>
+                <p class="b-copy">Illustration only. Try the mint comparison below. No trade is sent. The guard can miss risks.</p>
               </div>
               <div id="guard-demo" class="guard-card">
                 <div class="guard-top">
@@ -102,13 +102,11 @@ export function renderBentoShowcase(): string {
           <!-- Tile 3 (4 cols): Fake-OI Trap Filter -->
           <div class="bezel b-4 reveal" style="--d:40ms">
             <div class="bezel-core b-core">
-              <span class="b-kicker">03 · FAKE-OI FILTER</span>
-              <h3 class="b-title">Real depth. Zero wash noise.</h3>
+              <span class="b-kicker">03 · OPEN INTEREST FILTER</span>
+              <h3 class="b-title">Screen unusual venue activity.</h3>
               <p class="b-copy">Excludes perpetual venues printing millions in 24h volume atop tiny open interest before computing your mark.</p>
               <div id="trap-list" style="display:flex;flex-direction:column;gap:8px">
-                <div class="trap-item"><span>Hotcoin Futures</span><span class="trap-tag">EXCLUDED</span></div>
-                <div class="trap-item"><span>Bitrue Perps</span><span class="trap-tag">EXCLUDED</span></div>
-                <div class="trap-item"><span>GMX V2 Solana</span><span class="trap-tag">EXCLUDED</span></div>
+                <div class="trap-item"><span>Checking venue data…</span></div>
               </div>
             </div>
           </div>
@@ -131,8 +129,8 @@ export function renderBentoShowcase(): string {
           <div class="bezel b-4 reveal" style="--d:180ms">
             <div class="bezel-core b-core">
               <span class="b-kicker">05 · ZERO KEYS IN APK</span>
-              <h3 class="b-title">Live 24/7 CoinGecko proxy.</h3>
-              <p class="b-copy">Non-root Node 22 proxy behind Cloudflare Edge TLS. Inspect every live JSON feed directly:</p>
+              <h3 class="b-title">CoinGecko data through FairMark.</h3>
+              <p class="b-copy">Inspect sample responses under the <a href="/terms#data" style="color:var(--lime)">market data terms</a>. Prices and availability can change.</p>
               <div class="ep-grid">
                 <a class="ep-chip" href="/health">/health</a>
                 <a class="ep-chip" href="/api/markets">/api/markets</a>

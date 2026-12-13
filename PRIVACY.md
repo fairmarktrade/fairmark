@@ -36,7 +36,8 @@ Search queries and order inputs are sent to the FairMark API. IP-based request c
 
 To display live market consensus, token safety, portfolio balances, and swap quotes, the app communicates with:
 
-- **FairMark API Proxy (`https://fairmark.trade`):** Transiently fetches and caches public market data from **CoinGecko API** (`Data by Coingecko API`), public Solana RPC state (`.skr` domain, SGT ownership, liquid & staked SKR balances), and **Jupiter** swap quotes/transactions. When you connect a wallet, your public Solana address is forwarded solely to retrieve public on-chain balances and build unsigned swap transactions; FairMark does not store wallet-to-IP logs or build user profiles.
+- **FairMark API Proxy (`https://fairmark.trade`):** Transiently fetches and caches public market data from **CoinGecko API** (`Data by Coingecko API`), public Solana RPC state (`.skr` domain, SGT ownership, liquid & staked SKR balances), and **Jupiter** swap quotes/transactions. Public wallet addresses can be sent to CoinGecko for balances and profit or loss estimates, to Solana RPC providers for public chain information and to Jupiter to build a swap. The in-memory cache can contain addresses in lookup keys and public portfolio responses until replacement, eviction or process restart. Cache freshness windows do not set deletion times.
+- **Site resources:** Seeker and information pages request fonts from Google Fonts. Resource providers can receive your IP address and browser request metadata.
 - **Cloudflare Edge:** Routes HTTPS traffic to `fairmark.trade` for TLS termination and DDoS protection under Cloudflare's standard network security practices.
 - **Solana Blockchain & RPC Providers:** Signed transactions and on-chain Memo attestations you approve are broadcast to the public Solana network and are permanently visible on-chain.
 
@@ -46,4 +47,4 @@ FairMark is intended for users aged 18+ and is not directed to children under 13
 
 ## 6. Changes & Contact
 
-Updates to this policy are published at https://fairmark.trade/privacy and in this repository. For privacy inquiries, open an issue at https://github.com/fairmarktrade/fairmark or contact Soona via the support email listed on our Solana dApp Store publisher listing.
+Updates to this policy are published at https://fairmark.trade/privacy and in this repository. For privacy questions or requests to access, correct, delete or restrict processing of personal data, email [Soona](mailto:code@chainsona.dev). Do not post personal details publicly. You may complain to your local data protection authority. See the [Terms of Use](./TERMS.md).

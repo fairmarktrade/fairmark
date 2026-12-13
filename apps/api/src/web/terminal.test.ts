@@ -19,6 +19,9 @@ describe("trading terminal", () => {
     ])
       expect(page).toContain(text);
     expect(page).not.toContain("COINGECKO_API_KEY");
+    expect(page).toMatch(
+      /By selecting Check order, you agree to the <a href="\/terms"[^>]*>Terms of Use<\/a>[^]*id="check"/,
+    );
   });
   it("renders escaped identity, sign, authority and unit risk without an executable promise", () => {
     const data = sample();

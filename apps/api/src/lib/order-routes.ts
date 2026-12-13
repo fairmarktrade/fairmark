@@ -1,3 +1,4 @@
+import { TERMS_URL } from "./terms.js";
 import type { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
@@ -34,6 +35,10 @@ export function registerOrderRoutes(
   app.on(
     "POST",
     ["/api/v1/check", "/api/terminal"],
+    async (c, next) => {
+      c.header("Link", `<${TERMS_URL}>; rel="terms-of-service"`);
+      await next();
+    },
     bodyLimit({
       maxSize: 4096,
       onError: (c) => c.json({ error: "Maximum request is 4096 bytes." }, 413),

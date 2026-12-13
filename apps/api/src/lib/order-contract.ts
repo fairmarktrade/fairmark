@@ -1,3 +1,4 @@
+import { TERMS_URL } from "./terms.js";
 import { reasonText } from "./order.js";
 
 export function orderContract(marketPattern: string, mintPattern: string) {
@@ -80,9 +81,9 @@ export function orderContract(marketPattern: string, mintPattern: string) {
     openapi: "3.1.0",
     info: {
       title: "FairMark order checks",
+      termsOfService: TERMS_URL,
       version: "1.0.0",
-      description:
-        "30 checks per minute per IP. Positive costs are adverse. Estimates only. Data by Coingecko API. No market data redistribution.",
+      description: `By submitting a check after this notice, you agree to the FairMark Terms of Use at ${TERMS_URL}. 30 checks per minute per IP. Positive costs are adverse. Estimates only. Data by Coingecko API. No market data redistribution.`,
     },
     paths: {
       "/api/v1/check": {

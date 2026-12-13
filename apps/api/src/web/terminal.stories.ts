@@ -1,4 +1,6 @@
 import { receipt, comparisonRows, marketRows, pending, errorView } from "./views.js";
+import { renderTermsBody } from "../lib/terms.js";
+import { LANDING_CSS } from "../lib/landing-styles.js";
 import { renderTerminal } from "./shell.js";
 import { sample } from "./sample.js";
 import "./terminal.css";
@@ -36,4 +38,9 @@ export const ShortPageFooter = {
 export const LongPageFooter = {
   parameters: { layout: "fullscreen" },
   render: () => shellPreview(true),
+};
+
+export const ServiceTerms = {
+  parameters: { layout: "fullscreen" },
+  render: () => `<style>${LANDING_CSS}</style>${renderTermsBody()}`,
 };
