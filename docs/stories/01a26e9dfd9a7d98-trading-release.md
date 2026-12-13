@@ -67,3 +67,5 @@ PostHeat Desktop imported and verified 22 drafts, nine reference notes and ten d
 ## Wallet execution
 
 Two unsigned mainnet probes for NVDAX reached Jupiter route validation and correctly stopped at the unfunded account on both sides. A provider response has no authority to alter the platform fee, wallet, paired mint or minimum. The web API accepts decimal strings and creates the route itself. Check [wallet acceptance criteria](../specs/01a26e9dfd997049-trading-terminal.md#mainnet-wallet-and-swap-acceptance-criteria) before changing any send path. No funded transaction was sent. The [history parser](../../apps/api/src/lib/trade-history.ts) checks token deltas and verifies attribution independently of the memo.
+
+The first Docker build stopped at npm ci before traffic switched. The development lockfile omitted two platform-specific optional peer entries for utf-8-validate. Regenerating with the production npm major and checking a clean dry run restored reproducibility.
