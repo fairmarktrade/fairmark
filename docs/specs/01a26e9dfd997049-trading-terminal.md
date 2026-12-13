@@ -45,3 +45,9 @@ A check uses the first six Solana mints, moving any requested mint to the front 
 The [terminal](../../apps/api/src/web/main.ts) stores up to 100 watchlist identities and 20 order setups in local storage. Replay fetches a new result. Editing an order invalidates its check. Checks expire after two minutes by default. Optional Watch 60s pauses on hidden tabs, rechecks on return and signals decision changes in the page. No delivery after closing the tab. Browser screenshots and regression flows are generated with the [Chrome smoke script](../../apps/api/scripts/smoke.mjs).
 
 The [Desk pilot](../01a26e9dfd9a7a8a-desk-economics.md) is a demand test. The browser computes customer break-even locally. Email is user initiated. FairMark does not collect a trade or subscription fee.
+
+## Sharing the terminal
+
+Serve a stable 1280 × 640 preview to link readers on the terminal and developer pages. Each URL must identify its own workflow before scripts run. Keep market-specific order parameters, user data and time-sensitive numbers out of the preview. Continue serving the Seeker image on its own pages.
+
+Prepare a separate web campaign, preserving existing Seeker assets. Use dated production checks for numeric claims. Clearly distinguish simulated impact, warnings and refused estimates. Provide accessible captions, landscape, square and vertical media, unscheduled drafts and a repeatable, read-only order post generator. Never send or schedule posts in the build. Keep draft imports and outreach notes outside the public web server.

@@ -4,10 +4,10 @@ import { renderTerminal } from "../web/shell.js";
 
 export function registerTerminal(app: Hono) {
   app.get("/font-licenses.txt", (c) => c.text(readFileSync("public/font-licenses.txt", "utf8")));
-  const html = renderTerminal();
   const js = readFileSync("dist/terminal.js", "utf8");
   const css = readFileSync("dist/terminal.css", "utf8");
-  for (const path of ["/", "/developers"]) {
+  for (const path of ["/", "/developers"] as const) {
+    const html = renderTerminal(path);
     app.get(path, (c) => {
       c.header(
         "Content-Security-Policy",

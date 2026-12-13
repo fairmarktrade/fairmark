@@ -1,3 +1,4 @@
+import { readPublicAsset } from "../lib/public-pages.js";
 import { describe, it, expect } from "vitest";
 import { renderTerminal } from "./shell.js";
 import { receipt, marketRows, comparisonRows, marketHeader } from "./views.js";
@@ -5,6 +6,23 @@ import { ticket, readSaved, transition } from "./state.js";
 import { sample } from "./sample.js";
 
 describe("trading terminal", () => {
+  it("shares the correct static preview on each entry point", async () => {
+    for (const path of ["/", "/developers"] as const) {
+      const html = renderTerminal(path);
+      expect(html).toContain(`property="og:url" content="https://fairmark.trade${path}"`);
+      expect(html).toContain(path === "/" ? "Solana trading terminal" : "Order API playground");
+      expect(html).toContain('name="twitter:card" content="summary_large_image"');
+      expect(html).toContain('name="twitter:site" content="@fairmark_trade"');
+      expect(html.match(/https:\/\/fairmark\.trade\/assets\/terminal-v1.png/g)).toHaveLength(2);
+      expect(html).toContain('property="og:image:alt"');
+      expect(html).toContain('name="twitter:image:alt"');
+    }
+    const asset = readPublicAsset("terminal-v1.png");
+    expect(asset?.headers.get("content-type")).toBe("image/png");
+    const png = Buffer.from(await asset!.arrayBuffer());
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1280, 640]);
+  });
+
   it("makes the web order workflow primary with visible credits and developer entry", () => {
     const page = renderTerminal();
     for (const text of [

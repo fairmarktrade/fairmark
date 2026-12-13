@@ -3,12 +3,33 @@ import { icon, logo, solana } from "./icons.js";
 const credits =
   '<span class="credits"><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">Data by Coingecko API</a> · <a href="https://www.geckoterminal.com/solana" target="_blank" rel="noopener">GeckoTerminal</a></span>';
 
-export function renderTerminal() {
+export function renderTerminal(path: "/" | "/developers" = "/") {
+  const title =
+    path === "/" ? "FairMark — Solana trading terminal" : "FairMark — Order API playground";
+  const description =
+    path === "/"
+      ? "Compare Solana issuers of tokenized stocks, ETFs and commodities. Check order costs, pool liquidity and risk before trading."
+      : "Simulate a Solana order with FairMark. Inspect costs, warnings and size limits in JSON and copy the cURL request.";
+  const image = "https://fairmark.trade/assets/terminal-v1.png";
+  const alt =
+    "FairMark web terminal and order API. Check the cost before you trade tokenized assets on Solana.";
   return `<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FairMark — Solana trading terminal</title>
-<meta name="description" content="Compare Solana issuers of tokenized stocks, ETFs and commodities. Check order costs, pool liquidity and risk before trading.">
+<title>${title}</title>
+<meta name="description" content="${description}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://fairmark.trade${path}">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${description}">
+<meta property="og:image" content="${image}">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="${alt}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@fairmark_trade">
+<meta name="twitter:image" content="${image}">
+<meta name="twitter:image:alt" content="${alt}">
 <meta name="theme-color" content="#090a0d">
 <link rel="icon" href="/assets/favicon.png">
 <link rel="stylesheet" href="/terminal.css">

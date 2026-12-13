@@ -142,3 +142,7 @@ npm --prefix apps/api run build
 node --input-type=module -e 'import {renderTermsMarkdown} from "./apps/api/dist/lib/terms.js"; import {writeFileSync} from "node:fs"; writeFileSync("TERMS.md", renderTermsMarkdown())'
 npm --prefix apps/api test
 ```
+
+### Sharing a check
+
+Run `node scripts/generate-order-post.mjs` to print a dated X draft and a replay link for one simulated Nvidia buy. This sends a public check under the [terms](https://fairmark.trade/terms). It publishes nothing. Verify the decision, reasons, assumed fees and the exact mint before sharing. Inputs can predate the calculation. Check the generator offline with `node --test scripts/generate-order-post.test.mjs`.

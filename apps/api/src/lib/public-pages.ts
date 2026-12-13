@@ -8,6 +8,7 @@ import type { MarketSessionStatus } from "./session.js";
 
 export const PUBLIC_ASSET_FILES = new Set([
   "favicon.png",
+  "terminal-v1.png",
   "og-github-1280x640.png",
   "seeker-home.png",
   "seeker-nvda-consensus.png",
