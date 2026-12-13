@@ -16,7 +16,7 @@ export function renderOrder(s: Snapshot) {
   const units = b.mark
     ? (s.order.sizeUsd / b.mark).toLocaleString("en-US", { maximumSignificantDigits: 6 }) + " units"
     : "";
-  return `<article data-market="${escape(b.id)}" data-name="${escape(b.name)}" data-symbol="${escape(b.symbol)}" data-type="${escape(b.type)}">
+  return `<article data-selected="${escape(s.selected?.mint)}" data-market="${escape(b.id)}" data-name="${escape(b.name)}" data-symbol="${escape(b.symbol)}" data-type="${escape(b.type)}">
   <template id="instrument">${marketHeader(s, false)}</template>
   <template id="receipt">${receipt(s)}</template>
   <template id="issuers">${comparisonRows(s)}</template>

@@ -6,6 +6,8 @@ import { ticket, transition, readSaved, local, display, store, type Display } fr
 import { pending, errorView, short } from "./views.js";
 import "./chart.css";
 import "./terminal.css";
+import "./wallet.css";
+import { mountWallet } from "./wallet.js";
 
 const id = <T extends HTMLElement = HTMLElement>(name: string) =>
   document.getElementById(name) as T;
@@ -84,6 +86,7 @@ function invalidate(message: string) {
   controller?.abort();
   snapshot = null;
   save.disabled = true;
+  id<HTMLButtonElement>("trade-open").disabled = true;
   id("units").textContent = "";
   result.innerHTML = rows.innerHTML = message;
   highlight();
@@ -144,6 +147,7 @@ async function check() {
     id("auto").title = "Refresh every 60s while visible and flag decision changes";
     id("auto").setAttribute("aria-pressed", String(auto));
     save.disabled = false;
+    id<HTMLButtonElement>("trade-open").disabled = mint.options.length < 2;
     schedule();
     highlight();
   } catch (e) {
@@ -176,6 +180,7 @@ function choose(idValue: string, replay?: Order) {
   markets.render();
   void check();
 }
+mountWallet(() => snapshot, notice);
 const markets = catalog(choose, () => market, notice);
 id("count").textContent = String(saved.length);
 function persist() {

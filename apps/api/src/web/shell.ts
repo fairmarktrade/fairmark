@@ -33,7 +33,7 @@ export function renderTerminal(path: "/" | "/developers" = "/") {
 <meta name="theme-color" content="#090a0d">
 <link rel="icon" href="/assets/favicon.png">
 <link rel="stylesheet" href="/terminal.css">
-<script src="/terminal.js" defer></script>
+<script type="module" src="/terminal.js"></script>
 </head><body class="terminal-shell">
 <header><div class="top">
 <a class="brand" href="/">${logo}FairMark</a>
@@ -44,6 +44,7 @@ export function renderTerminal(path: "/" | "/developers" = "/") {
 <button id="plans">Desk pilot</button>
 </nav>
 <div class="session" id="session"></div>
+<button class="outline" id="wallet-open">Connect wallet</button>
 <a class="seeker" href="/install">${icon("phone")} Seeker app ${icon("external", 14)}</a>
 </div></header>
 <main>
@@ -107,13 +108,15 @@ ${[
 <button type="button" class="outline" aria-label="Save order settings" title="Save order settings" id="save" disabled>${icon("save", 19)}</button>
 </div>
 </form>
+<button class="outline" id="trade-open" disabled>Get Jupiter quote <span>↗</span></button>
 <div id="result" aria-live="polite"></div>
 <div class="ticket-foot"><button id="api-link" class="subtle">${icon("code")}Try this order in API</button>
-<p>Scenario only. Uses balanced pool reserves. Verify issuer terms and the actual swap quote, including fees.</p></div>
+<p>Checks are simulations. Web swaps use exact input and include a 0.10% USDC fee. Network costs extra.</p></div>
 </section>
 </main>
 <footer><span>FairMark estimates · No investment advice</span><span><a href="/seeker">Seeker</a><a href="/status">Status</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="https://github.com/fairmarktrade/fairmark">GitHub ${icon("external", 13)}</a></span></footer>
 <dialog aria-labelledby="modal-title"><button id="close" aria-label="Close">${icon("close", 20)}</button><div id="modal"></div><div class="dialog-foot">${credits}</div></dialog>
+<dialog class="wallet" id="wallet-panel" aria-labelledby="wallet-title"><button id="wallet-close" aria-label="Close wallet panel">${icon("close", 20)}</button><div id="wallet-body"></div></dialog>
 <div id="toast" role="status"></div>
 <noscript>Enable JavaScript to compare markets or use the <a href="/openapi.json">order API</a>.</noscript>
 </body></html>`;

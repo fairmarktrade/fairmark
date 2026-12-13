@@ -11,7 +11,7 @@
     "test": "vitest run",
     "lint": "eslint src --max-warnings 0",
     "typecheck": "tsc --noEmit",
-    "build:web": "esbuild src/web/main.ts --bundle --target=es2022 --minify --outfile=dist/terminal.js --loader:.woff2=dataurl",
+    "build:web": "esbuild terminal=src/web/main.ts --bundle --target=es2022 --minify --format=esm --splitting --chunk-names=wallet-[hash] --outdir=dist --inject:src/web/buffer.ts --loader:.woff2=dataurl",
     "storybook": "storybook dev -p 6006 --no-open",
     "storybook:build": "storybook build --output-dir dist/storybook",
     "smoke": "node scripts/smoke.mjs"

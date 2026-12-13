@@ -24,7 +24,7 @@ const desk = `<h2 id="modal-title">FairMark Desk</h2>
 <label>Monthly order volume (USD)<input class="boxed" id="volume" type="number" step="any" min="1" value="100000"></label>
 <p id="break-even"></p>
 <a class="primary" href="mailto:code@chainsona.dev?subject=FairMark%20Desk%20pilot&amp;body=Our%20order%20review%20workflow%20is%3A%20">Discuss pilot by email ${icon("external")}</a>
-<p class="hint">No charge. FairMark takes no fee on orders checked here. Please leave out private wallet details.</p>`;
+<p class="hint">Free checks. Approved web swaps include a separate 0.10% USDC platform fee. Please leave out private wallet details.</p>`;
 
 export function dialogs(
   current: () => Order | null,

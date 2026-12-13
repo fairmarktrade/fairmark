@@ -32,7 +32,7 @@ We do not manage portfolios, exercise trading discretion, take custody, act as y
 
 ## 4. Order checks and data limits
 
-The /check page and order API checks are simulations. They neither place nor reserve orders. ALLOW means only that the model found no applicable threshold breach with the inputs it evaluated. WARN calls attention to detected risks. BLOCK can mean a limit failed or evidence was insufficient. A result is not a guarantee of safety, liquidity, suitability or execution. A successful HTTP response can include a blocked check.
+The Check order button and /api/v1/check endpoint run simulations. They neither place nor reserve orders. ALLOW means only that the model found no applicable threshold breach with the inputs it evaluated. WARN calls attention to detected risks. BLOCK can mean a limit failed or evidence was insufficient. A result is not a guarantee of safety, liquidity, suitability or execution. A successful HTTP response can include a blocked check.
 
 The reference uses selected perpetual markets. Charts can represent an aggregate across tokens. Either can diverge from an exchange price, issuer value or actual fill. A check may examine only some issuers, venues, pools or authority records. Symbols may collide. An excluded venue or risk flag reflects a rule and does not establish fraud or misconduct.
 

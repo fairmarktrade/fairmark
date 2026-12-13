@@ -37,6 +37,14 @@ With a wallet, only a verified and simulated route can return unsigned mainnet b
 
 `GET /api/wallet/{address}/rwas` returns filtered balances and available P&L. `POST /api/v1/history` accepts a wallet and optional signature. It scans up to ten recent signatures for attributable Jupiter USDC swaps. Check `partial` before inferring absence. Trade and history share 24 requests per minute per IP.
 
+### Wallet workflow
+
+Open **Connect wallet** on [FairMark](https://fairmark.trade). Use Phantom, Solflare or Backpack through Wallet Standard, or enter a public address for watch-only mode. WalletConnect appears only with a configured Reown project ID. The portfolio shows visible allocation, filtered holdings and available realized and unrealized P&L. Disconnecting leaves local receipts intact. Clear them under Trading history.
+
+Select **Get Jupiter quote** below the simulation. Check the mint and issuer. A buy spends an exact amount of USDC. A sell spends unscaled units of the selected token. The amount field starts empty for sells. The simulator’s assumed fee never changes the web swap fee. Compare the minimum with the reference, review warnings, then confirm eligibility and review the transaction in your wallet. Reject unexpected instructions. An expired quote requires a new request. A pending wallet-managed submission can still land. Verify the signature before retrying.
+
+Recent activity is limited to recognizable Jupiter USDC swaps in ten recent signatures. The last 30 local receipts per wallet store submitted quotes for comparison. Missing data, RPC interruptions, transactions with ambiguous transfers and swaps through other programs can leave gaps.
+
 ## Try it in three minutes
 
 1. Open [Nvidia](https://fairmark.trade/?market=nvidia) on a desktop or phone. Compare the tokenized chart with the derivatives mark. Inspect the venue list and excluded count.
@@ -58,7 +66,7 @@ Captured on December 13 with live CoinGecko data. Values reflect the capture tim
 
 ### Business model
 
-Individual checks are free. **Desk pilot** tests demand for shared cost limits and review history at a proposed $49 per desk per month. No charges or subscriptions are active. See [unit economics and validation gates](./docs/01a26e9dfd9a7a8a-desk-economics.md).
+Individual checks are free. **Desk pilot** tests demand for shared cost limits and review history at a proposed $49 per desk per month. Desk billing is inactive. Completed web swaps pay a separate 0.10% USDC fee. See [unit economics and validation gates](./docs/01a26e9dfd9a7a8a-desk-economics.md).
 
 ## Terminal research
 
