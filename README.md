@@ -1,16 +1,17 @@
-# FairMark — Pre-Trade Execution Intelligence for Tokenized Stocks on Solana Seeker
+# FairMark — 24/7 Pre-Trade Execution Terminal & Order API for Tokenized Stocks on Solana
 
-Compare tokenized stocks, ETFs and commodities across Solana issuers against 70+ global venues. Check an order against a reference mark, inspect liquidity depth and token permissions, and execute verified SPL swaps via Seeker Seed Vault or the companion web terminal.
+Trade tokenized stocks, ETFs and commodities on Solana even when Wall Street is closed. FairMark reconciles 70+ global venues via CoinGecko API into an OI-weighted Global Consensus Mark, flags fake-OI traps, colliding tickers, and liquidity depth limits across competing Solana SPL mints, and executes verified Jupiter swaps on the web terminal, API, and Solana Seeker.
 
-[![Solana Seeker](https://img.shields.io/badge/Solana-Seeker_dApp_Store_v1.0.1-14F195?logo=solana&logoColor=black)](https://fairmark.trade/install)
-[![Hono API](https://img.shields.io/badge/Proxy-Hono_TypeScript-E36002?logo=hono&logoColor=white)](https://hono.dev)
+[![Web Terminal](https://img.shields.io/badge/Live-fairmark.trade-D4FF00?logoColor=black)](https://fairmark.trade)
+[![Hono API](https://img.shields.io/badge/API-Hono_TypeScript-E36002?logo=hono&logoColor=white)](https://fairmark.trade/developers)
 [![CoinGecko API](https://img.shields.io/badge/Data-CoinGecko_API-8DC63F?logo=coingecko&logoColor=white)](https://www.coingecko.com/en/api)
+[![Solana Seeker](https://img.shields.io/badge/Seeker-dApp_Store_v1.0.1-14F195?logo=solana&logoColor=black)](https://fairmark.trade/install)
 
-[Install on Seeker (dApp Store / v1.0.1 APK)](https://fairmark.trade/install) · [Watch Seeker Demo (YouTube)](https://youtu.be/pvWQ-ZTdhus) · [Open Web Terminal](https://fairmark.trade) · [API Playground](https://fairmark.trade/developers) · [Service Status](https://fairmark.trade/status)
+[Open Web Terminal](https://fairmark.trade) · [API Playground](https://fairmark.trade/developers) · [Service Status](https://fairmark.trade/status) · [Install on Seeker (v1.0.1)](https://fairmark.trade/install) · [Seeker Demo (YouTube)](https://youtu.be/pvWQ-ZTdhus)
 
-## Long Tail: Seeker Mobile Apps with Coingecko Data
+## Long Tail: Trading & Financial Markets with Coingecko Data
 
-Entered in [Long Tail: Seeker Mobile Apps with Coingecko Data](https://superteam.fun/earn/listing/long-tail-seeker-mobile-apps-with-coingecko-data) (one project, one track). FairMark ships a native Android Seeker app (approved live in the Solana dApp Store as `v1.0.1`, plus signed APK on [GitHub Releases](https://github.com/fairmarktrade/fairmark/releases/tag/v1.0.1)) backed by a hosted Hono proxy, web terminal and order API at [`fairmark.trade`](https://fairmark.trade). The companion web terminal and order API let anyone inspect spreads, test order depth and run quotes without a Seeker device.
+Entered in [Long Tail: Trading & Financial Markets with Coingecko Data](https://superteam.fun/earn/listing/long-tail-trading-and-financial-markets-with-coingecko-data) (one project, one track). Wall Street closes 16 hours every weekday and all weekend, while Solana never closes. During off-hours and weekend gaps, competing SPL mints for the same stock can diverge by hundreds or thousands of basis points. FairMark's web terminal (`fairmark.trade`), order simulation API (`POST /api/v1/check`), Jupiter execution API (`POST /api/v1/trade`), and companion Solana Seeker app quantify the exact spread, pool impact, and token permissions before a trader signs.
 
 ### Check an order
 
