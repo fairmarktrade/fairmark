@@ -14,7 +14,7 @@ Ready-to-upload assets and copy for the [Solana Mobile Publisher Portal](https:/
 | **Screenshot 3 (Jupiter Trade Sheet)** | [`assets/screenshots/03-execution.png`](./assets/screenshots/03-execution.png) | `1200×2670` PNG, clean `9:41` bar | Ready |
 | **Screenshot 4 (Fake-OI Traps)** | [`assets/screenshots/04-traps.png`](./assets/screenshots/04-traps.png) | `1200×2670` PNG, clean `9:41` bar | Ready |
 | **Screenshot 5 (Markets Catalog)** | [`assets/screenshots/05-markets.png`](./assets/screenshots/05-markets.png) | `1200×2670` PNG, clean `9:41` bar | Ready |
-| **Production Release APK** | [`../fairmark-v1.0.1-seeker.apk`](../fairmark-v1.0.1-seeker.apk) | `42.6 MB`, `versionCode=2`, `arm64-v8a`, `targetSdk=36`, RSA-2048 signed (`v2+v3`, `CN=FairMark, O=Soona`); permissions `INTERNET`, `VIBRATE`, `ACCESS_NETWORK_STATE` only | Ready |
+| **Production Release APK** | [`fairmark-v1.0.1-seeker.apk`](https://github.com/fairmarktrade/fairmark/releases/tag/v1.0.1) | `42.6 MB`, `versionCode=2`, `arm64-v8a`, `targetSdk=36`, RSA-2048 signed (`v2+v3`, `CN=FairMark, O=Soona`); permissions `INTERNET`, `VIBRATE`, `ACCESS_NETWORK_STATE` only | Ready |
 
 ## Portal Metadata (Copy-Paste Ready)
 
@@ -36,7 +36,7 @@ Ready-to-upload assets and copy for the [Solana Mobile Publisher Portal](https:/
 
 `v1.0.0` was rejected on 2026-12-07 for unused permissions ([postmortem](../docs/stories/01a2528e131a71b8-dapp-store-permissions-rejection.md)). `v1.0.1` was submitted the next day and **approved — it is the version live in the store**. The submission record is kept below for the next release cycle:
 
-- **APK:** [`../fairmark-v1.0.1-seeker.apk`](../fairmark-v1.0.1-seeker.apk), `versionCode=2`, built from `d45f89c` (API `https://fairmark.trade`), SHA-256 `814bff09d8b75147fc5ff2d006b52fc7633922ea63678896ea87c15a09407a44`. The file is gitignored; rebuild it from that commit if it is missing.
+- **APK:** [`fairmark-v1.0.1-seeker.apk`](https://github.com/fairmarktrade/fairmark/releases/tag/v1.0.1), `versionCode=2`, built from `d45f89c` (API `https://fairmark.trade`), SHA-256 `814bff09d8b75147fc5ff2d006b52fc7633922ea63678896ea87c15a09407a44`. The local APK is gitignored and published on GitHub Releases.
 - **What's New** (final, owner chose Option B on 2026-12-07; also in [`config.yaml`](./config.yaml) `new_in_version`):
 
   ```text

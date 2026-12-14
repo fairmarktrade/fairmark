@@ -1,15 +1,16 @@
-# FairMark — Solana trading terminal and order API
+# FairMark — Pre-Trade Execution Intelligence for Tokenized Stocks on Solana Seeker
 
-Compare tokenized stocks, ETFs and commodities across Solana issuers. Check an order against a reference mark, inspect impact and fees, and see when depth or token permissions make the result uncertain.
+Compare tokenized stocks, ETFs and commodities across Solana issuers against 70+ global venues. Check an order against a reference mark, inspect liquidity depth and token permissions, and execute verified SPL swaps via Seeker Seed Vault or the companion web terminal.
 
+[![Solana Seeker](https://img.shields.io/badge/Solana-Seeker_dApp_Store_v1.0.1-14F195?logo=solana&logoColor=black)](https://fairmark.trade/install)
 [![Hono API](https://img.shields.io/badge/Proxy-Hono_TypeScript-E36002?logo=hono&logoColor=white)](https://hono.dev)
 [![CoinGecko API](https://img.shields.io/badge/Data-CoinGecko_API-8DC63F?logo=coingecko&logoColor=white)](https://www.coingecko.com/en/api)
 
-[Open terminal](https://fairmark.trade) · [API playground](https://fairmark.trade/developers) · [Watch the 83-second demo](https://raw.githubusercontent.com/fairmarktrade/fairmark/main/launch-kit/social-assets/web-api/platform-demo.mp4) · [Service status](https://fairmark.trade/status)
+[Install on Seeker (dApp Store / v1.0.1 APK)](https://fairmark.trade/install) · [Watch Seeker Demo (YouTube)](https://youtu.be/pvWQ-ZTdhus) · [Open Web Terminal](https://fairmark.trade) · [API Playground](https://fairmark.trade/developers) · [Service Status](https://fairmark.trade/status)
 
-## Long Tail: Trading & Financial Markets with Coingecko Data
+## Long Tail: Seeker Mobile Apps with Coingecko Data
 
-New on December 13 for [Long Tail](https://superteam.fun/earn/listing/long-tail-trading-and-financial-markets-with-coingecko-data). The trading engine checks both sides of a fixed-quantity order, matches each price to one Solana pool, tests half and double size and applies a user cost limit. The earlier Seeker release and its mobile preflight remain available. Track selection must respect the one-project rule.
+Entered in [Long Tail: Seeker Mobile Apps with Coingecko Data](https://superteam.fun/earn/listing/long-tail-seeker-mobile-apps-with-coingecko-data) (one project, one track). FairMark ships a native Android Seeker app (approved live in the Solana dApp Store as `v1.0.1`, plus signed APK on [GitHub Releases](https://github.com/fairmarktrade/fairmark/releases/tag/v1.0.1)) backed by a hosted Hono proxy, web terminal and order API at [`fairmark.trade`](https://fairmark.trade). The companion web terminal and order API let anyone inspect spreads, test order depth and run quotes without a Seeker device.
 
 ### Check an order
 
@@ -54,17 +55,19 @@ Activity shows recognizable Jupiter USDC swaps. Use **Load older activity** for 
 3. Pin a specific issuer, inspect the full mint and pool, switch to **Sell** and verify the mint stays put. Bookmark the settings, then replay them from **Saved**. **Watch 60s** repeats a check while visible and flags decision changes in the tab.
 4. Open **Try this order in API**, run the request and copy its cURL example. The order check is a simulation. Seeker retains its own wallet signing flow.
 
-### Browser screenshots
+### Screenshots
 
-Captured on December 13 with live CoinGecko data. Values reflect the capture time.
+Captured with live CoinGecko data across the native Solana Seeker app and companion web terminal. Values reflect the capture time.
 
-![Trading terminal and issuer comparison](./docs/screenshots/01a26e9dfd9a7d98/terminal.png)
-
-| Depth guard and venue inspection | API playground |
+| Seeker: NVDA Consensus & Mint Ranking | Seeker: Jupiter Trade Sheet & Guardrail |
 | --- | --- |
-| ![Depth guard](./docs/screenshots/01a26e9dfd9a7d98/risk.png) | ![API playground](./docs/screenshots/01a26e9dfd9a7d98/api.png) |
+| ![Seeker NVDA consensus](./docs/screenshots/seeker-nvda-consensus.png) | ![Seeker Jupiter trade sheet](./docs/screenshots/seeker-nvda-execution.png) |
 
-[Mobile web layout](./docs/screenshots/01a26e9dfd9a7d98/mobile.png) · [Native Seeker app](https://fairmark.trade/seeker) · [Install](https://fairmark.trade/install)
+| Web Terminal & Issuer Comparison | API Playground |
+| --- | --- |
+| ![Trading terminal and issuer comparison](./docs/screenshots/01a26e9dfd9a7d98/terminal.png) | ![API playground](./docs/screenshots/01a26e9dfd9a7d98/api.png) |
+
+[Native Seeker app](https://fairmark.trade/seeker) · [Install v1.0.1](https://fairmark.trade/install) · [GitHub Releases](https://github.com/fairmarktrade/fairmark/releases/tag/v1.0.1)
 
 ### Business model
 
@@ -142,9 +145,9 @@ Release APK build (auto-loads `~/.keys/fairmark/keystore.properties` or falls ba
 cd apps/mobile && npx expo prebuild -p android && cd android && ./gradlew assembleRelease
 ```
 
-### 3. Public Domain (`fairmark.trade`)
+### 3. Hosted Proxy (`fairmark.trade`)
 
-Production runs on the Maikers `mkr` host as a Docker Compose project published through Cloudflare Tunnel. Hostnames, ingress changes, redeploy, and rollback: [`infra/mkr`](./infra/mkr/README.md).
+The hosted proxy and web terminal run behind Cloudflare TLS at `https://fairmark.trade` (`/health`, `/status`, `/developers`, `/install`, `/privacy`, `/terms`) with all CoinGecko credentials kept strictly server-side.
 
 ---
 

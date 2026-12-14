@@ -115,7 +115,7 @@ function renderShell(opts: {
     ${opts.body}
     <footer>
       <div class="foot-inner">
-        <span>Data by Coingecko API · Consensus marks, mint rankings, and risk labels are computed by FairMark.</span>
+        <span><a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">Data by Coingecko API</a> · Consensus marks, mint rankings, and risk labels are computed by FairMark.</span>
         <div class="foot-links">
           <a href="/status">Status</a>
           <a href="/privacy">Privacy Policy</a>

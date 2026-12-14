@@ -40,6 +40,7 @@ describe("public HTML pages", () => {
     expect(html).toContain("ANALYST PRO");
     expect(html).toContain("WEEKEND GAP");
     expect(html).toContain("Data by Coingecko API");
+    expect(html).toContain('href="https://www.coingecko.com/en/api"');
     expect(html).toContain("og-github-1280x640.png");
     expect(html).toContain('id="live-bento"');
     expect(html).toContain('id="guard-toggle"');
