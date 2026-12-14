@@ -71,7 +71,7 @@ Captured with live CoinGecko data across the native Solana Seeker app and compan
 
 ### Business model
 
-Individual checks are free. **Desk pilot** tests demand for shared cost limits and review history at a proposed $49 per desk per month. Desk billing is inactive. Completed web swaps pay a separate 0.10% USDC fee. See [unit economics and validation gates](./docs/01a26e9dfd9a7a8a-desk-economics.md).
+Individual checks are free. **Desk pilot** tests demand for shared cost limits and review history at a proposed $49 per desk per month. Desk billing is inactive. Completed web swaps pay a separate 0.10% USDC fee.
 
 ## Terminal research
 
@@ -154,8 +154,8 @@ The hosted proxy and web terminal run behind Cloudflare TLS at `https://fairmark
 ## Documentation & Legal
 
 - [Documentation Index](./docs/index.md) — specs, PlantUML architecture diagrams, and delivery stories
-- [RWA Reconciliation Spec](./docs/specs/01a246a3947973bd-fairmark-rwa-reconciliation.md) · [FairMark vs Jupiter Positioning](./docs/specs/01a24d3159a07603-fairmark-vs-jupiter-positioning.md)
-- [MVP Delivery Story](./docs/stories/01a246a3948c78b9-seeker-mvp-delivery.md) · [Production Hardening & Quota Guard](./docs/stories/01a24d3159c27426-production-hardening-and-quota-guard.md) · [dApp Store Permissions Postmortem](./docs/stories/01a2528e131a71b8-dapp-store-permissions-rejection.md) · [fairmark.trade Cutover](./docs/stories/01a2529e74af71f4-fairmark-trade-domain-cutover.md)
+- [RWA Reconciliation Spec](./docs/specs/01a246a3947973bd-fairmark-rwa-reconciliation.md) · [Trading Terminal Spec](./docs/specs/01a26e9dfd997049-trading-terminal.md)
+- [MVP Delivery Story](./docs/stories/01a246a3948c78b9-seeker-mvp-delivery.md) · [Production Hardening & Quota Guard](./docs/stories/01a24d3159c27426-production-hardening-and-quota-guard.md) · [dApp Store Permissions Postmortem](./docs/stories/01a2528e131a71b8-dapp-store-permissions-rejection.md) · [dApp Store Approval](./docs/stories/01a25517e2b072f0-dapp-store-approval.md)
 - [Solana dApp Store Publishing Kit](./publishing/README.md) · [Brand Kit](./design/brand/logo/brand-rationale.md)
 - [Privacy Policy](./PRIVACY.md) (`https://fairmark.trade/privacy`) · [Terms of Use](./TERMS.md) (`https://fairmark.trade/terms`) · [License (All Rights Reserved)](./LICENSE)
 
@@ -170,7 +170,5 @@ npm --prefix apps/api test
 ```
 
 ### Sharing a check
-
-[Web and API campaign](launch-kit/web-api/README.md) · [25-second demo](launch-kit/social-assets/web-api/wide.mp4) · [Assets and alt text](launch-kit/social-assets/README.md)
 
 Run `node scripts/generate-order-post.mjs` to print a dated X draft and a replay link for one simulated Nvidia buy. This sends a public check under the [terms](https://fairmark.trade/terms). It publishes nothing. Verify the decision, reasons, assumed fees and the exact mint before sharing. Inputs can predate the calculation. Check the generator offline with `node --test scripts/generate-order-post.test.mjs`.

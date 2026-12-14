@@ -121,7 +121,7 @@ These product tests set proposed targets. Neither industry benchmarks nor measur
 
 ### Business decision
 
-Keep individual analysis free. Test the [proposed $49 desk offer](./01a26e9dfd9a7a8a-desk-economics.md) on shared limits, approval history, alerts and dated review receipts. At $100,000 of reviewed monthly volume the price equals 4.9 bps. The unrelated Ethereum auction result cannot justify the offer. Alternatively a desk valuing review time at $60 per hour must save 49 minutes a month. Deduct measured data, delivery and support costs. Do not count unexecuted price gaps as revenue or savings.
+Keep individual analysis free. Test the proposed $49 desk offer on shared limits, approval history, alerts and dated review receipts. At $100,000 of reviewed monthly volume the price equals 4.9 bps. The unrelated Ethereum auction result cannot justify the offer. Alternatively a desk valuing review time at $60 per hour must save 49 minutes a month. Deduct measured data, delivery and support costs. Do not count unexecuted price gaps as revenue or savings.
 
 Keep the existing pilot threshold of three week-two returns and two explicit commitments from ten desks. If customers primarily want embedded checks, test an integration with a wallet team before investing in more chart features. If the majority need drawings and studies for daily work, revisit Advanced Charts under suitable terms. If data rights or forecast usage exceed budget, keep attributed snapshots and narrow the streaming scope.
 

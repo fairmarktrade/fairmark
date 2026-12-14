@@ -22,7 +22,7 @@ Read this flow before changing [the order API](../../apps/api/src/lib/order-rout
 
 ## Acceptance and rollout
 
-Exercise both directions with independently calculated amounts, risk boundaries, stale and missing evidence, pinned sells, route validation, provider failure, throttling and no raw data in v1. Check [order tests](../../apps/api/src/lib/order.test.ts) and existing API suite. Deploy the API first on [Hetzner](../../infra/mkr/README.md), verify legacy, healthy and invalid requests, then ship the browser and verify desktop and mobile against production. Roll back to the tagged previous image on regression.
+Exercise both directions with independently calculated amounts, risk boundaries, stale and missing evidence, pinned sells, route validation, provider failure, throttling and no raw data in v1. Check [order tests](../../apps/api/src/lib/order.test.ts) and existing API suite. Deploy the API first, verify legacy, healthy and invalid requests, then ship the browser and verify desktop and mobile against production. Roll back to the tagged previous image on regression.
 
 ## Terms and service disclosures
 
@@ -44,7 +44,7 @@ A check uses the first six Solana mints, moving any requested mint to the front 
 
 The [terminal](../../apps/api/src/web/main.ts) stores up to 100 watchlist identities and 20 order setups in local storage. Replay fetches a new result. Editing an order invalidates its check. Checks expire after two minutes by default. Optional Watch 60s pauses on hidden tabs, rechecks on return and signals decision changes in the page. No delivery after closing the tab. Browser screenshots and regression flows are generated with the [Chrome smoke script](../../apps/api/scripts/smoke.mjs).
 
-The [Desk pilot](../01a26e9dfd9a7a8a-desk-economics.md) is a demand test. The browser computes customer break-even locally. Email is user initiated. FairMark does not collect a trade or subscription fee.
+The Desk pilot is a demand test. The browser computes customer break-even locally. Email is user initiated. FairMark does not collect a trade or subscription fee.
 
 ## Sharing the terminal
 
