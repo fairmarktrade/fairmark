@@ -1,6 +1,6 @@
 // GENERATED FILE - DO NOT EDIT BY HAND.
 // Source: maikers-treasury/registry.json
-// sha256: 9bff72eea1143f5e582124faf050e0b13dde31b4ac1d85c6e6013fb6bb943d12
+// sha256: 63a67e3233296916a2ed884d5ba705ed7b2d3899eaf99c3a391d78fd902e3e6a
 // Regenerate with: node maikers-treasury/scripts/sync.mjs
 
 export const TREASURY_REGISTRY = {
@@ -29,7 +29,8 @@ export const TREASURY_REGISTRY = {
     "fogless": "Fogless subscription",
     "activate": "Agent activation paid through Solana Pay",
     "royalties": "Third-party marketplace royalties",
-    "zoofolio": "Zoofolio wallet swaps and liquidity positions"
+    "zoofolio": "Zoofolio wallet swaps and liquidity positions",
+    "plebtrade": "pleb.trade live swap fees"
   },
   "memo": {
     "prefix": "mk1",
