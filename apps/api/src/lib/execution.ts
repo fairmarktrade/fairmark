@@ -185,7 +185,7 @@ const buildSchema = z.object({
   cleanupInstruction: ixSchema.nullish(),
   otherInstructions: z.array(ixSchema).nullish(),
   tipInstruction: ixSchema.nullish(),
-  addressesByLookupTableAddress: z.record(z.array(z.string())).nullish(),
+  addressesByLookupTableAddress: z.record(z.string(), z.array(z.string())).nullish(),
 });
 type Build = z.infer<typeof buildSchema>;
 function ix(i: z.infer<typeof ixSchema>) {

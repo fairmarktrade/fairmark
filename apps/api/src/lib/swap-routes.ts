@@ -11,7 +11,7 @@ const quoteQuerySchema = z.object({
 
 const swapBuildSchema = z.object({
   userPublicKey: z.string().min(32),
-  quoteResponse: z.record(z.unknown()),
+  quoteResponse: z.record(z.string(), z.unknown()),
 });
 
 /** Jupiter quote and compact Version 0 swap build, kept out of the route entrypoint. */
