@@ -7,6 +7,7 @@ import { z } from "zod";
 import { CoinGeckoClient } from "./lib/coingecko.js";
 import { reconcileRwaMarket } from "./lib/consensus.js";
 import { registerOrderRoutes } from "./lib/order-routes.js";
+import { registerCrawlerRoutes } from "./lib/crawler-routes.js";
 import { loadTradingMarket } from "./lib/trading-market.js";
 import { buildPreflight } from "./lib/preflight.js";
 import { readPublicAsset, renderInstallHtml, renderLandingHtml, renderPrivacyHtml, renderStatusHtml, renderTermsHtml } from "./lib/public-pages.js";
@@ -45,6 +46,7 @@ const COMPUTED_DISCLAIMER =
   "Consensus marks, mint rankings, and risk labels are computed by FairMark from Coingecko API data.";
 
 registerTerminal(app);
+registerCrawlerRoutes(app);
 app.get("/seeker", (c) => {
   const isAndroid = /android/i.test(c.req.header("user-agent") ?? "");
   c.header("vary", "User-Agent");

@@ -1,5 +1,5 @@
 ---
-date: 2026-12-13
+date: 2026-12-25
 ---
 
 # FairMark Documentation Index
@@ -13,6 +13,7 @@ AI-agent browsing map for FairMark specifications, competitive research, archite
 | [Trading terminal and order API](./specs/01a26e9dfd997049-trading-terminal.md) | Covers wallet discovery, optional install links, the mainnet swap boundary, the buy and sell model, mint pinning, fee assumptions, failure handling and rollout. |
 | [FairMark RWA Reconciliation Spec](./specs/01a246a3947973bd-fairmark-rwa-reconciliation.md) | Defines FairMark's Global Consensus Mark engine, fake-OI filtering, Solana SPL mint ranking, Android OS surfaces, API contract, and PlantUML architecture diagrams. |
 | [Size-Aware Preflight Check](./specs/01a264045beb724f-preflight-size-aware-order-check.md) | Defines the ALLOW/WARN/BLOCK preflight, its depth and unit-mismatch thresholds, and the `?size`/`?mint` route contract. |
+| [Crawler and AI Agent Discovery Routes](./specs/01a2acac9bb7745f-crawler-and-agent-discovery.md) | Defines first-party `/robots.txt`, `/sitemap.xml`, `/llms.txt`, and `/SKILL.md` (`/skill.md`) discovery endpoints on `fairmark.trade`. |
 
 ## Stories
 

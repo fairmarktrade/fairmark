@@ -1,0 +1,20 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 13
+skinparam roundCorner 8
+
+rectangle "Search & AI Crawlers\n(Googlebot, OAI-SearchBot,\nPerplexityBot, MCP Agents)" as CLIENT
+rectangle "FairMark API (Hono)\nregisterCrawlerRoutes()" as API {
+  rectangle "GET /robots.txt\ntext/plain · Sitemap + bot rules" as ROBOTS
+  rectangle "GET /sitemap.xml\napplication/xml · canonical URLs" as SITEMAP
+  rectangle "GET /llms.txt\ntext/plain · API & data index" as LLMS
+  rectangle "GET /SKILL.md & /skill.md\ntext/markdown · agent workflow" as SKILL
+}
+
+CLIENT --> ROBOTS : crawl policy
+CLIENT --> SITEMAP : index discovery
+CLIENT --> LLMS : knowledge map
+CLIENT --> SKILL : tool instructions
+@enduml
