@@ -88,6 +88,12 @@
   "overrides": {
     "plist": "^5.0.1",
     "minimatch": "11.0.31",
-    "node-forge": "1.5.0"
+    "node-forge": "1.5.0",
+    "tar": "8.2.3",
+    "glob": "15.0.14",
+    "js-yaml": "4.3.3",
+    "@isaacs/nonrecursive-glob-match": "1.1.11",
+    "ws@<8.0.0": "7.5.16",
+    "ws@>=8.0.0": "8.23.4"
   }
 }
