@@ -87,7 +87,7 @@
   },
   "overrides": {
     "plist": "^5.0.1",
-    "minimatch": "11.0.13",
+    "minimatch": "11.0.31",
     "node-forge": "1.5.0"
   }
 }
